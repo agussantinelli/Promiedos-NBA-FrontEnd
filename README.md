@@ -1,309 +1,626 @@
 <h1 align="center">🏀 Promiedos NBA – FrontEnd</h1>
 
 <div align="center">
-
   <a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd" target="_blank" style="text-decoration: none;">
-    <img src="https://img.shields.io/badge/💻%20Repo%20Frontend-SvelteKit%20%7C%20TypeScript-FF3E00?style=for-the-badge&logo=svelte&logoColor=white" alt="Repo Frontend"/>
+    <img src="https://img.shields.io/badge/💻%20Repo%20Frontend-SvelteKit%202%20%7C%20Svelte%205-FF3E00?style=for-the-badge&logo=svelte&logoColor=white" alt="Repo Frontend"/>
   </a>
-
   <a href="https://github.com/agussantinelli/Promiedos-NBA-BackEnd" target="_blank" style="text-decoration: none;">
-    <img src="https://img.shields.io/badge/⚙️%20Repo%20Backend-Fastify%20%7C%20PostgreSQL-000000?style=for-the-badge&logo=fastify&logoColor=white" alt="Repo Backend"/>
+    <img src="https://img.shields.io/badge/⚙️%20Repo%20Backend-Fastify%205%20%7C%20PostgreSQL-000000?style=for-the-badge&logo=fastify&logoColor=white" alt="Repo Backend"/>
   </a>
-
   <a href="https://github.com/agussantinelli" target="_blank">
-    <img src="https://img.shields.io/badge/👤%20Agustín%20Santinelli-agussantinelli-000000?style=for-the-badge&logo=github&logoColor=white" alt="Agus"/>
+    <img src="https://img.shields.io/badge/👤%20Autor-Agustín%20Santinelli-181717?style=for-the-badge&logo=github&logoColor=white" alt="Autor"/>
   </a>
-
 </div>
 
 <div align="center">
-  <img src="https://img.shields.io/badge/SvelteKit-Framework-FF3E00?style=for-the-badge&logo=svelte&logoColor=white" alt="SvelteKit Badge"/>
-  <img src="https://img.shields.io/badge/TypeScript-Lenguaje-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript Badge"/>
-  <img src="https://img.shields.io/badge/Vite-Build%20Tool-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite Badge"/>
-  <img src="https://img.shields.io/badge/pnpm-Package%20Manager-F69220?style=for-the-badge&logo=pnpm&logoColor=white" alt="pnpm Badge"/>
+  <img src="https://img.shields.io/badge/Web%20Live-Pre--Production%20(Fase%200)-yellow?style=for-the-badge&logo=statuspage&logoColor=black" alt="Live Status"/>
+  <img src="https://img.shields.io/badge/Tests-0%20Unit%20%7C%200%20Int%20%7C%200%20E2E-lightgrey?style=for-the-badge&logo=vitest&logoColor=black" alt="Testing Status"/>
+  <img src="https://img.shields.io/badge/CI%2FCD-Pendiente%20(Fase%200)-informational?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI/CD Status"/>
+  <img src="https://img.shields.io/badge/A11y-WCAG%202.1%20Target-2ea44f?style=for-the-badge" alt="WCAG 2.1"/>
 </div>
 
 <div align="center">
-    <a href="https://drive.google.com/drive/folders/1EUGlDWBfIjM2IB9C-M7n3oqcy_gZE8f-" target="_blank">
-        <img src="https://img.shields.io/badge/📂%20Documentación%20del%20Proyecto-Google%20Drive-4285F4?style=for-the-badge&logo=googledrive&logoColor=white" alt="Docs Badge"/>
-    </a>
+  <img src="https://img.shields.io/badge/SvelteKit-2.50.2-FF3E00?style=for-the-badge&logo=svelte&logoColor=white" alt="SvelteKit"/>
+  <img src="https://img.shields.io/badge/Svelte-5.54.0%20(Runes)-FF3E00?style=for-the-badge&logo=svelte&logoColor=white" alt="Svelte 5"/>
+  <img src="https://img.shields.io/badge/Vite-7.3.1-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite"/>
+  <img src="https://img.shields.io/badge/TypeScript-5.9.3-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript"/>
+  <img src="https://img.shields.io/badge/pnpm-Package%20Manager-F69220?style=for-the-badge&logo=pnpm&logoColor=white" alt="pnpm"/>
 </div>
+
 <div align="center">
-  <img src="https://img.shields.io/badge/Copyright-All_Rights_Reserved-red?style=for-the-badge&logo=copyright&logoColor=white" alt="Copyright Badge"/>
+  <a href="https://drive.google.com/drive/folders/1EUGlDWBfIjM2IB9C-M7n3oqcy_gZE8f-" target="_blank">
+    <img src="https://img.shields.io/badge/📂%20Documentación%20del%20Proyecto-Google%20Drive-4285F4?style=for-the-badge&logo=googledrive&logoColor=white" alt="Google Drive Docs"/>
+  </a>
+  <img src="https://img.shields.io/badge/Copyright-All_Rights_Reserved-red?style=for-the-badge&logo=copyright&logoColor=white" alt="License"/>
 </div>
-<hr/>
-
-<h2>🎯 Objetivo del proyecto</h2>
-
-<p>
-  <strong>Promiedos NBA</strong> es una plataforma moderna en <strong>español</strong> que centraliza toda la información 
-  de la <strong>NBA</strong> en un solo lugar: resultados en vivo, estadísticas avanzadas, datos históricos, logros individuales 
-  y fichas completas de cada franquicia.
-</p>
-
-<p>
-  La idea es crear una web que hoy <strong>no existe en español</strong>, combinando el espíritu de sitios como Promiedos, 
-  Basketball Reference y ESPN Stats, aprovechando la reactividad y el rendimiento de <strong>SvelteKit</strong> para una experiencia de usuario fluida, rápida y con soporte SSR.
-</p>
 
 <hr/>
 
-<h2>🧱 Stack tecnológico (FrontEnd)</h2>
+<blockquote>
+  <p>
+    <strong>📌 Documentos Estratégicos del Ecosistema:</strong> Este repositorio centraliza tanto la visión del proyecto
+    (<a href="./MANIFEST.md"><strong><code>MANIFEST.md</code></strong></a>) como el plan maestro unificado
+    (<a href="./ROADMAP.md"><strong><code>ROADMAP.md</code></strong></a>) para ambos repositorios
+    (<code>Promiedos-NBA-FrontEnd</code> + <code>Promiedos-NBA-BackEnd</code>):
+  </p>
+  <ul>
+    <li><a href="./MANIFEST.md"><strong><code>MANIFEST.md</code></strong></a> <em>(centralizado aquí para ambos repos)</em></li>
+    <li><a href="./ROADMAP.md"><strong><code>ROADMAP.md</code></strong></a> <em>(centralizado aquí para ambos repos)</em></li>
+  </ul>
+</blockquote>
 
+<hr/>
+
+<h2>🎯 Objetivo, Propuesta de Valor y Etapas</h2>
+
+<p>
+  <strong>Promiedos NBA – FrontEnd</strong> es una plataforma web moderna en <strong>español</strong> construida con
+  <strong>SvelteKit 2</strong> y <strong>Svelte 5 (Runes mode)</strong> que centraliza resultados en vivo, boxscores,
+  estadísticas avanzadas, memoria histórica y fichas culturales de cada franquicia de la <strong>NBA</strong>.
+</p>
+
+<h3>Propuesta de Valor</h3>
+<ul>
+  <li><strong>Velocidad e inmediatez estilo Promiedos:</strong> Renderizado SSR + hidratación liviana sin Virtual DOM y precarga en hover (<code>data-sveltekit-preload-data="hover"</code>).</li>
+  <li><strong>Profundidad estadística en español:</strong> <code>PPG</code>, <code>APG</code>, <code>RPG</code>, <code>BPG</code>, <code>SPG</code>, <code>Stocks</code> (robos + tapones), eficiencia y rankings ordenables.</li>
+  <li><strong>Mobile-First y Accesible (WCAG 2.1):</strong> Scoreboards y tablas diseñadas primero para móvil, con touch targets <code>&gt;= 44×44px</code>, navegación por teclado y regiones <code>aria-live</code>.</li>
+  <li><strong>Preparado para escalar multi-liga:</strong> Arquitectura lista para incorporar JJOO, EuroLeague, EuroBasket, Liga ACB, Liga Nacional Argentina y G League.</li>
+</ul>
+
+<h3>Resumen de Etapas (FrontEnd)</h3>
 <table>
   <thead>
     <tr>
-      <th align="left">Componente</th>
-      <th align="left">Tecnología</th>
+      <th align="left">Fase</th>
+      <th align="left">Enfoque</th>
+      <th align="left">Estado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Fase 0</strong></td>
+      <td>Scaffold SvelteKit 2 + Svelte 5 (Runes), <code>.agent/</code> y <code>docs/</code></td>
+      <td>🟡 En progreso</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 1</strong></td>
+      <td>Layout accesible, <code>src/lib/services/</code>, Dashboard <code>/</code>, <code>/teams</code>, <code>/games/[id]</code> y Vitest</td>
+      <td>⬜ Pendiente</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 2</strong></td>
+      <td>Boxscores responsivos, <code>/players</code>, <code>/stats</code> (líderes + Stocks) y <code>/history</code></td>
+      <td>⬜ Pendiente</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 3</strong></td>
+      <td>Refresco en vivo accesible (<code>aria-live</code>, pausa en pestaña oculta) y estados degradados</td>
+      <td>⬜ Pendiente</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 4</strong></td>
+      <td>CSP/headers en <code>hooks.server.ts</code>, Sentry, suite E2E Playwright y deploy productivo</td>
+      <td>⬜ Pendiente</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 5</strong></td>
+      <td>Selector y vistas multi-liga (FIBA, EuroLeague, ACB, LNB, G League)</td>
+      <td>⬜ Pendiente</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr/>
+
+<h2>📄 Funcionalidades Principales y Recorrido por Rutas</h2>
+
+<h3>Estado Actual (Fase 0 — Implementado)</h3>
+<table>
+  <thead>
+    <tr>
+      <th align="left">Ruta</th>
+      <th align="left">Archivo</th>
+      <th align="left">Estado</th>
       <th align="left">Descripción</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><strong>Framework</strong></td>
-      <td>SvelteKit</td>
-      <td>Framework oficial de Svelte con SSR, routing y file-based pages.</td>
+      <td><code>/</code></td>
+      <td><code>src/routes/+page.svelte</code></td>
+      <td>🟡 Scaffold inicial</td>
+      <td>Pantalla base de SvelteKit (se reemplaza por Dashboard NBA en Fase 1).</td>
     </tr>
     <tr>
-      <td><strong>UI</strong></td>
-      <td>Svelte 5</td>
-      <td>Compilador reactivo que genera código DOM nativo, sin Virtual DOM.</td>
-    </tr>
-    <tr>
-      <td><strong>Lenguaje</strong></td>
-      <td>TypeScript</td>
-      <td>Tipado estático en todos los componentes y lógica de datos.</td>
-    </tr>
-    <tr>
-      <td><strong>Build Tool</strong></td>
-      <td>Vite</td>
-      <td>Dev server ultrarrápido con HMR y builds optimizados.</td>
-    </tr>
-    <tr>
-      <td><strong>Gestor de Paquetes</strong></td>
-      <td>pnpm</td>
-      <td>Eficiencia en la gestión de dependencias y tiempos de instalación reducidos.</td>
-    </tr>
-    <tr>
-      <td><strong>Consumo de API</strong></td>
-      <td>fetch nativo / SvelteKit load</td>
-      <td>Consumo de la REST API (Fastify) usando las funciones <code>load</code> de SvelteKit.</td>
+      <td>Layout Raíz</td>
+      <td><code>src/routes/+layout.svelte</code></td>
+      <td>🟡 Scaffold inicial</td>
+      <td>Favicon + <code>{@render children()}</code> usando <code>$props()</code> de Svelte 5.</td>
     </tr>
   </tbody>
 </table>
 
-<hr/>
-
-<h2>📄 Contenido y secciones principales</h2>
-
-<h3>📊 Resultados y estadísticas en tiempo real</h3>
-<ul>
-  <li>Resultados de la <strong>NBA actualizados en el momento</strong>.</li>
-  <li>Detalle de cada partido:
-    <ul>
-      <li>Score por cuarto, prórrogas, boxscore básico.</li>
-      <li>Mejores jugadores del partido.</li>
-    </ul>
-  </li>
-  <li>Sección de <strong>partidos del día</strong> y calendario dinámico.</li>
-</ul>
-
-<h3>📈 Estadísticas de jugadores y equipos</h3>
-<ul>
-  <li>Estadísticas individuales filtrables:
-    <ul>
-      <li><strong>PPG</strong>, <strong>APG</strong>, <strong>RPG</strong>, <strong>BPG</strong>, <strong>SPG</strong>.</li>
-      <li><strong>Stocks</strong> (robos + tapones).</li>
-      <li>Métricas avanzadas procesadas en el cliente para mayor velocidad.</li>
-    </ul>
-  </li>
-  <li>Rankings en tiempo real ordenados por distintas métricas.</li>
-</ul>
-
-<h3>🏆 Logros individuales e historia</h3>
-<ul>
-  <li>Secciones históricas dinámicas:
-    <ul>
-      <li><strong>MVP</strong>, <strong>All-Star</strong>, <strong>Hall of Fame</strong>.</li>
-      <li>Premios adicionales (DPOY, ROY, etc.) con vistas de detalle.</li>
-    </ul>
-  </li>
-</ul>
-
-<h3>🏟️ Páginas dinámicas por equipo</h3>
-<ul>
-  <li>Ficha completa de cada franquicia mediante rutas dinámicas de SvelteKit:
-    <ul>
-      <li>Datos históricos, campeonatos y finales.</li>
-      <li>Información visual de estadios e infraestructura.</li>
-      <li>Cultura y jugadores emblemáticos presentados de forma interactiva.</li>
-    </ul>
-  </li>
-</ul>
-
-<hr/>
-
-<h2>🧩 Arquitectura del FrontEnd (SvelteKit)</h2>
-
-<ul>
-  <li><strong>File-based Routing (SvelteKit):</strong> Páginas en <code>src/routes/</code> — Dashboard, Teams, GameDetail, Players, History.</li>
-  <li><strong>Componentes Svelte:</strong> Organizados en <code>src/lib/components/</code>.</li>
-  <li><strong>Servicios:</strong> Centralizados en <code>src/lib/services/</code> para llamadas a la API Fastify.</li>
-  <li><strong>Tipos:</strong> Definiciones TypeScript compartidas en <code>src/lib/types/</code>.</li>
-</ul>
-
-<hr/>
-
-<h2>📁 Estructura del Proyecto</h2>
-
-<pre><code>Promiedos-NBA-FrontEnd/
-├── src/
-│   ├── lib/
-│   │   ├── components/                          # Componentes Svelte reutilizables
-│   │   │   ├── common/                          # Botones, Spinners, Modales
-│   │   │   ├── layout/                          # Navbar, Sidebar, Footer
-│   │   │   └── widgets/                         # Tablas de stats, scoreboards
-│   │   ├── services/                            # Comunicación con API Fastify (fetch)
-│   │   ├── types/                               # Interfaces y definiciones TS
-│   │   └── utils/                               # Helpers de formateo
-│   ├── routes/                                  # Páginas SvelteKit (file-based routing)
-│   │   ├── +layout.svelte                       # Layout raíz
-│   │   ├── +page.svelte                         # Dashboard (Home)
-│   │   ├── teams/                               # Listado y detalle de equipos
-│   │   ├── players/                             # Listado y detalle de jugadores
-│   │   └── history/                             # Sección histórica
-│   └── app.html                                 # Template HTML base
-├── static/                                      # Archivos estáticos
-├── .gitignore
-├── package.json
-├── pnpm-lock.yaml
-├── svelte.config.js                             # Configuración de SvelteKit
-├── tsconfig.json
-└── vite.config.ts                               # Configuración de Vite
-</code></pre>
-
-<hr/>
-
-<h2>🛠️ Skills Especializadas</h2>
-<p>Ubicadas en <code>.agent/skills/</code>, son guías técnicas que definen cómo se deben construir las diferentes partes del sistema:</p>
-
-<ul>
-    <li><b>⚡ svelte5:</b> Reglas para componentes Svelte 5 (runes, <code>$state</code>, <code>$props</code>) y arquitectura de rutas SvelteKit.</li>
-    <li><b>📱 responsive-design:</b> Diseño mobile-first, breakpoints consistentes y layouts fluidos para Promiedos-NBA.</li>
-    <li><b>🧹 code-quality:</b> Política "Sin Comentarios", naming conventions (Svelte/SvelteKit) y fetch centralizado en <code>src/lib/services/</code>.</li>
-    <li><b>♿ accessibility:</b> Reglas obligatorias para garantizar la accesibilidad web (A11y) en Promiedos-NBA (WCAG 2.1).</li>
-    <li><b>🔄 readme-auto-sync:</b> Sincronización obligatoria del README cuando cambia la estructura, el stack o los comandos.</li>
-    <li><b>📚 global-skills:</b> Índice maestro de todas las skills de diseño disponibles en el proyecto.</li>
-</ul>
-
-<hr/>
-
-<h2>📌 Futuras extensiones</h2>
-
-<p>
-  La arquitectura de Promiedos NBA está pensada para poder expandirse a otras competiciones de baloncesto:
-</p>
-
-<ul>
-  <li>Juegos Olímpicos (JJOO).</li>
-  <li>EuroBasket.</li>
-  <li>EuroLeague.</li>
-  <li>Liga ACB.</li>
-  <li>Liga Nacional Argentina.</li>
-  <li>G League.</li>
-  <li>Otras ligas y torneos FIBA.</li>
-</ul>
-
-<hr/>
-
-<h2>🚀 Puesta en marcha (dev)</h2>
-
-<pre><code>pnpm install
-pnpm dev
-# Aplicación disponible en http://localhost:5173
-</code></pre>
-
-<p>El proyecto está configurado para desplegarse en plataformas con soporte SSR (Vercel, Netlify, etc.) mediante <code>@sveltejs/adapter-auto</code>.</p>
-
-<hr/>
-
-<h2>💻 Comandos pnpm disponibles</h2>
-
+<h3>Rutas Planificadas (Fases 1–3)</h3>
 <table>
   <thead>
     <tr>
-      <th>Comando</th>
-      <th>Descripción</th>
+      <th align="left">Módulo</th>
+      <th align="left">Rutas SvelteKit</th>
+      <th align="left">Endpoints BackEnd Consumidos</th>
+      <th align="left">Fase</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><p><code>pnpm dev</code></p></td>
-      <td>Inicia el servidor de desarrollo local de <b>Vite</b> con HMR en <code>localhost:5173</code>.</td>
+      <td><strong>Dashboard / Partidos del Día</strong></td>
+      <td><code>/</code></td>
+      <td><code>GET /api/games/today</code>, <code>/api/games/by-date</code>, <code>/api/games/live</code></td>
+      <td>Fase 1 / 3</td>
     </tr>
     <tr>
-      <td><p><code>pnpm build</code></p></td>
-      <td>Construye la aplicación optimizada para producción con <b>SvelteKit</b>.</td>
+      <td><strong>Detalle y Boxscore</strong></td>
+      <td><code>/games/[id]</code></td>
+      <td><code>GET /api/games/:id</code></td>
+      <td>Fase 1 / 2</td>
     </tr>
     <tr>
-      <td><p><code>pnpm preview</code></p></td>
-      <td>Previsualiza localmente la versión de producción generada.</td>
+      <td><strong>Franquicias (Equipos)</strong></td>
+      <td><code>/teams</code>, <code>/teams/[id]</code></td>
+      <td><code>GET /api/teams</code>, <code>/api/teams/:id</code>, <code>/api/teams/:id/stats</code></td>
+      <td>Fase 1 / 2</td>
     </tr>
     <tr>
-      <td><p><code>pnpm check</code></p></td>
-      <td>Ejecuta <b>svelte-kit sync</b> y verifica tipos con <code>svelte-check</code>.</td>
+      <td><strong>Jugadores</strong></td>
+      <td><code>/players</code>, <code>/players/[id]</code></td>
+      <td><code>GET /api/players</code>, <code>/api/players/:id</code>, <code>/api/players/:id/stats</code></td>
+      <td>Fase 2</td>
     </tr>
     <tr>
-      <td><p><code>pnpm check:watch</code></p></td>
-      <td>Igual que <code>check</code> pero en modo observación continua.</td>
+      <td><strong>Rankings y Líderes</strong></td>
+      <td><code>/stats</code></td>
+      <td><code>GET /api/stats/leaders?metric=...</code></td>
+      <td>Fase 2</td>
+    </tr>
+    <tr>
+      <td><strong>Historia y Logros</strong></td>
+      <td><code>/history</code></td>
+      <td><code>GET /api/history/mvps</code>, <code>/champions</code>, <code>/hall-of-fame</code>, <code>/all-star</code></td>
+      <td>Fase 2</td>
     </tr>
   </tbody>
 </table>
 
-<hr />
+<p>👉 Ver diseño UI, breakpoints y catálogo vivo en <a href="./docs/code/04_UI_SYSTEM_AND_ROUTES.md"><strong><code>docs/code/04_UI_SYSTEM_AND_ROUTES.md</code></strong></a>.</p>
+
+<hr/>
+
+<h2>🧱 Stack Técnico y Capas del Sistema</h2>
+
+<h3>Tecnologías y Versiones Exactas (<code>package.json</code>)</h3>
+<table>
+  <thead>
+    <tr>
+      <th align="left">Capa</th>
+      <th align="left">Tecnología</th>
+      <th align="left">Versión</th>
+      <th align="left">Propósito</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Framework Web</strong></td>
+      <td><code>@sveltejs/kit</code></td>
+      <td><code>^2.50.2</code></td>
+      <td>File-based routing, SSR/CSR, <code>load</code> functions y error boundaries.</td>
+    </tr>
+    <tr>
+      <td><strong>Compilador UI</strong></td>
+      <td><code>svelte</code></td>
+      <td><code>^5.54.0</code></td>
+      <td>Reactividad con <strong>Runes mode obligatorio</strong> (<code>$state</code>, <code>$derived</code>, <code>$effect</code>, <code>$props</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>Build Tool / Dev Server</strong></td>
+      <td><code>vite</code></td>
+      <td><code>^7.3.1</code></td>
+      <td>HMR ultrarrápido y empaquetado optimizado de producción.</td>
+    </tr>
+    <tr>
+      <td><strong>Plugin Compilación</strong></td>
+      <td><code>@sveltejs/vite-plugin-svelte</code></td>
+      <td><code>^6.2.4</code></td>
+      <td>Integración oficial de Svelte 5 con Vite 7.</td>
+    </tr>
+    <tr>
+      <td><strong>Adapter Deploy</strong></td>
+      <td><code>@sveltejs/adapter-auto</code></td>
+      <td><code>^7.0.0</code></td>
+      <td>Adaptador automático inicial (se fijará adapter de plataforma en Fase 4).</td>
+    </tr>
+    <tr>
+      <td><strong>Lenguaje</strong></td>
+      <td><code>typescript</code></td>
+      <td><code>^5.9.3</code></td>
+      <td>Tipado estático estricto (<code>strict: true</code>, <code>checkJs: true</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>Static Check &amp; A11y</strong></td>
+      <td><code>svelte-check</code></td>
+      <td><code>^4.4.2</code></td>
+      <td>Validación de tipos TypeScript y advertencias de accesibilidad Svelte.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Capas del Sistema</h3>
+<ol>
+  <li><strong>Routing &amp; Loaders (<code>src/routes/</code>):</strong> Páginas SvelteKit y <code>load</code> functions (<code>+page.ts</code> / <code>+page.server.ts</code>). Nunca hacer <code>fetch</code> directo en <code>onMount</code>.</li>
+  <li><strong>Services Layer (<code>src/lib/services/</code> — Fase 1):</strong> Cliente HTTP tipado y consumo exclusivo de la API <code>Promiedos-NBA-BackEnd</code>.</li>
+  <li><strong>UI Components (<code>src/lib/components/</code> — Fase 1):</strong> Componentes Svelte 5 con CSS scoped (<code>common/</code>, <code>layout/</code>, <code>widgets/</code>).</li>
+  <li><strong>Types &amp; Utils (<code>src/lib/types/</code>, <code>src/lib/utils/</code> — Fase 1):</strong> Contratos DTO compartidos y funciones puras de formateo NBA.</li>
+</ol>
+
+<p>
+  👉 Profundizar en <a href="./docs/code/01_ARCHITECTURE.md"><strong><code>docs/code/01_ARCHITECTURE.md</code></strong></a> y
+  <a href="./docs/tech/01_FRONTEND_STACK.md"><strong><code>docs/tech/01_FRONTEND_STACK.md</code></strong></a>.
+</p>
+
+<hr/>
+
+<h2>🧪 Estrategia de Testing</h2>
+
+<blockquote>
+  <p><strong>Estado real actual (Fase 0):</strong> El repositorio está en etapa fundacional sin test runner configurado aún (Vitest se integra en <strong>Fase 1</strong> y Playwright en <strong>Fase 4</strong>).</p>
+</blockquote>
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">Nivel</th>
+      <th align="left">Conteo Real Actual</th>
+      <th align="left">Estrategia / Herramienta Objetivo</th>
+      <th align="left">Regla de Cobertura</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Unit Tests</strong></td>
+      <td><code>0</code> archivos / <code>0</code> tests</td>
+      <td>Vitest + <code>@testing-library/svelte</code></td>
+      <td><strong>Obligatorio 1:1</strong> para <code>src/lib/services/</code>, <code>src/lib/utils/</code> y widgets críticos (<code>test-enforcement</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>Integration Tests</strong></td>
+      <td><code>0</code> archivos / <code>0</code> tests</td>
+      <td>Vitest sobre <code>load</code> functions (<code>+page.ts</code>)</td>
+      <td>Contratos HTTP con BackEnd y propagación de errores <code>404</code>/<code>500</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>E2E Tests</strong></td>
+      <td><code>0</code> archivos / <code>0</code> tests</td>
+      <td>Playwright CLI headless (Fase 4)</td>
+      <td>Flujos críticos completos en viewports móvil (<code>375px</code>) y desktop (<code>1280px</code>).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Comandos de Verificación y Calidad</h3>
+<pre><code># Chequeo estático de tipos TypeScript y accesibilidad Svelte (disponible hoy)
+pnpm check
+
+# Build de producción (disponible hoy)
+pnpm build
+
+# Suites automatizadas (se habilitarán en Fase 1 y Fase 4)
+# pnpm test
+# pnpm test:unit
+# pnpm test:integration
+# pnpm test:e2e
+</code></pre>
+
+<p>👉 Ver guía completa en <a href="./docs/guides/02_TESTING.md"><strong><code>docs/guides/02_TESTING.md</code></strong></a>.</p>
+
+<hr/>
+
+<h2>📁 Estructura Real del Proyecto</h2>
+
+<pre><code>Promiedos-NBA-FrontEnd/
+├── .agent/
+│   ├── AGENTS.md                           # Guía operativa maestra para agentes IA y devs
+│   └── skills/                             # Skills normativas atómicas (18 skills)
+│       ├── accessibility/SKILL.md
+│       ├── code-quality/SKILL.md
+│       ├── e2e-testing/SKILL.md
+│       ├── global-context/SKILL.md
+│       ├── global-skills/SKILL.md
+│       ├── integration-testing/SKILL.md
+│       ├── naming-conventions/SKILL.md
+│       ├── nba-domain/SKILL.md
+│       ├── no-browser/SKILL.md
+│       ├── observability/SKILL.md
+│       ├── production-deploy/SKILL.md
+│       ├── readme-auto-sync/SKILL.md
+│       ├── responsive-design/SKILL.md
+│       ├── security/SKILL.md
+│       ├── skill-generator/SKILL.md
+│       ├── svelte5/SKILL.md
+│       ├── test/SKILL.md
+│       └── test-enforcement/SKILL.md
+├── .vscode/
+│   └── extensions.json
+├── docs/
+│   ├── code/
+│   │   ├── 01_ARCHITECTURE.md              # Capas SSR/CSR, árbol, encastre y navegación
+│   │   ├── 02_MODULES_AND_DOMAIN.md        # Módulos NBA, Runes y estado/caché cliente
+│   │   ├── 03_SECURITY.md                  # XSS, PUBLIC_* vs privadas, CSP y CORS
+│   │   ├── 04_UI_SYSTEM_AND_ROUTES.md      # Rutas SvelteKit, breakpoints CSS y WCAG 2.1
+│   │   └── 05_DESIGN_DECISIONS.md          # ADRs numerados (ADR-01..ADR-05)
+│   ├── tech/
+│   │   ├── 01_FRONTEND_STACK.md            # Stack completo, versiones y scripts
+│   │   ├── 02_SVELTE5_AND_SVELTEKIT_ENGINE.md # Runes mode, SSR, preloading y alias
+│   │   ├── 03_API_INTEGRATION_AND_RESILIENCE.md # Servicios HTTP, timeouts y live refresh
+│   │   └── 04_OBSERVABILITY_AND_HOSTING.md # +error.svelte, hooks, Sentry y adapters edge
+│   └── guides/
+│       ├── 01_GETTING_STARTED.md           # Setup local paso a paso
+│       ├── 02_TESTING.md                   # Pirámide de pruebas y auditoría
+│       ├── 03_CONVENTIONS.md               # Convenciones Svelte 5 / TS / CSS
+│       ├── 04_RESPONSIVE_AND_A11Y_AUDIT.md # Guía mobile-first y checklist WCAG 2.1
+│       ├── 05_PRODUCTION_DEPLOY.md         # Manual de deploy en producción
+│       └── 06_TROUBLESHOOTING_RUNBOOK.md   # Runbook de incidencias y diagnóstico
+├── src/
+│   ├── lib/
+│   │   ├── assets/
+│   │   │   └── favicon.svg
+│   │   └── index.ts
+│   ├── routes/
+│   │   ├── +layout.svelte                  # Layout raíz Svelte 5 ($props)
+│   │   └── +page.svelte                    # Página inicial (scaffold Fase 0)
+│   ├── app.d.ts
+│   └── app.html
+├── static/
+├── .gitignore
+├── .npmrc
+├── LICENSE                                 # Copyright All Rights Reserved
+├── MANIFEST.md                             # Visión, alcance y DoD (centralizado para ambos repos)
+├── package.json
+├── pnpm-lock.yaml
+├── README.md
+├── ROADMAP.md                              # Plan maestro por fases (centralizado para ambos repos)
+├── svelte.config.js                        # Configuración SvelteKit + runes: true
+├── tsconfig.json
+└── vite.config.ts
+</code></pre>
+
+<hr/>
+
+<h2>📚 Índice de Documentación y Gobierno IA</h2>
+
+<h3>Documentos Estratégicos</h3>
+<ul>
+  <li><a href="./MANIFEST.md"><strong><code>MANIFEST.md</code></strong></a> — Visión, problema, propuesta de valor, alcance (In/Out of Scope) y Definition of Done para <strong>ambos repos</strong>.</li>
+  <li><a href="./ROADMAP.md"><strong><code>ROADMAP.md</code></strong></a> — Plan maestro ejecutable por fases para <strong>ambos repos</strong> (<code>FrontEnd</code> + <code>BackEnd</code>) y contexto rápido para nuevas sesiones.</li>
+</ul>
+
+<h3>Documentación para Agentes IA (<code>.agent/</code>)</h3>
+<ul>
+  <li><a href="./.agent/AGENTS.md"><strong><code>.agent/AGENTS.md</code></strong></a> — Guía operativa maestra, reglas arquitectónicas y catálogo numerado de skills.</li>
+  <li><a href="./.agent/skills/global-skills/SKILL.md"><strong><code>.agent/skills/global-skills/SKILL.md</code></strong></a> — Índice central de las 18 skills normativas del FrontEnd.</li>
+</ul>
+
+<h3>Documentación Técnica Profunda (<code>docs/</code>)</h3>
+<ul>
+  <li>
+    <strong>Código y Arquitectura (<a href="./docs/code/"><code>docs/code/</code></a>):</strong>
+    <a href="./docs/code/01_ARCHITECTURE.md"><code>01_ARCHITECTURE.md</code></a> ·
+    <a href="./docs/code/02_MODULES_AND_DOMAIN.md"><code>02_MODULES_AND_DOMAIN.md</code></a> ·
+    <a href="./docs/code/03_SECURITY.md"><code>03_SECURITY.md</code></a> ·
+    <a href="./docs/code/04_UI_SYSTEM_AND_ROUTES.md"><code>04_UI_SYSTEM_AND_ROUTES.md</code></a> ·
+    <a href="./docs/code/05_DESIGN_DECISIONS.md"><code>05_DESIGN_DECISIONS.md</code></a>
+  </li>
+  <li>
+    <strong>Tecnologías e Integraciones (<a href="./docs/tech/"><code>docs/tech/</code></a>):</strong>
+    <a href="./docs/tech/01_FRONTEND_STACK.md"><code>01_FRONTEND_STACK.md</code></a> ·
+    <a href="./docs/tech/02_SVELTE5_AND_SVELTEKIT_ENGINE.md"><code>02_SVELTE5_AND_SVELTEKIT_ENGINE.md</code></a> ·
+    <a href="./docs/tech/03_API_INTEGRATION_AND_RESILIENCE.md"><code>03_API_INTEGRATION_AND_RESILIENCE.md</code></a> ·
+    <a href="./docs/tech/04_OBSERVABILITY_AND_HOSTING.md"><code>04_OBSERVABILITY_AND_HOSTING.md</code></a>
+  </li>
+  <li>
+    <strong>Guías Prácticas y Operación (<a href="./docs/guides/"><code>docs/guides/</code></a>):</strong>
+    <a href="./docs/guides/01_GETTING_STARTED.md"><code>01_GETTING_STARTED.md</code></a> ·
+    <a href="./docs/guides/02_TESTING.md"><code>02_TESTING.md</code></a> ·
+    <a href="./docs/guides/03_CONVENTIONS.md"><code>03_CONVENTIONS.md</code></a> ·
+    <a href="./docs/guides/04_RESPONSIVE_AND_A11Y_AUDIT.md"><code>04_RESPONSIVE_AND_A11Y_AUDIT.md</code></a> ·
+    <a href="./docs/guides/05_PRODUCTION_DEPLOY.md"><code>05_PRODUCTION_DEPLOY.md</code></a> ·
+    <a href="./docs/guides/06_TROUBLESHOOTING_RUNBOOK.md"><code>06_TROUBLESHOOTING_RUNBOOK.md</code></a>
+  </li>
+</ul>
+
+<hr/>
+
+<h2>🗺️ Resumen de Roadmap</h2>
+
+<p>Plan maestro unificado (FrontEnd + BackEnd) alojado en <a href="./ROADMAP.md"><strong><code>ROADMAP.md</code></strong></a>:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">Fase</th>
+      <th align="left">Objetivo</th>
+      <th align="left">Estado</th>
+      <th align="left">Referencia</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Fase 0</strong></td>
+      <td>Fundación, documentación y gobierno técnico</td>
+      <td>🟡 En progreso</td>
+      <td><a href="./ROADMAP.md#fase-0--fundación-y-gobierno-técnico">Ver Fase 0</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 1</strong></td>
+      <td>Layout base, servicios API, Dashboard <code>/</code>, <code>/teams</code>, <code>/games/[id]</code> + Vitest</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="./ROADMAP.md#fase-1--core-nba--testing-baseline">Ver Fase 1</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 2</strong></td>
+      <td>Boxscores responsivos, <code>/players</code>, <code>/stats</code> y <code>/history</code></td>
+      <td>⬜ Pendiente</td>
+      <td><a href="./ROADMAP.md#fase-2--estadísticas-boxscores-e-historia">Ver Fase 2</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 3</strong></td>
+      <td>Actualización en vivo accesible y estados degradados</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="./ROADMAP.md#fase-3--datos-en-vivo-ingesta-y-caché">Ver Fase 3</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 4</strong></td>
+      <td>CSP/OWASP, Sentry, E2E Playwright y despliegue productivo</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="./ROADMAP.md#fase-4--hardening-observabilidad-y-producción">Ver Fase 4</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 5</strong></td>
+      <td>Expansión multi-liga (JJOO, EuroLeague, ACB, LNB, G League)</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="./ROADMAP.md#fase-5--expansión-multi-liga">Ver Fase 5</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<hr/>
+
+<h2>☁️ Deploy en Producción</h2>
+
+<h3>Arquitectura Cloud Objetivo (Fase 4)</h3>
+<ul>
+  <li><strong>Hosting SSR / Edge:</strong> Vercel (recomendado), Cloudflare Pages o Netlify, fijando el adapter oficial correspondiente en <code>svelte.config.js</code> en reemplazo de <code>@sveltejs/adapter-auto</code>.</li>
+  <li><strong>Comunicación API:</strong> HTTPS hacia <code>Promiedos-NBA-BackEnd</code> con origen exacto autorizado en <code>CORS_ORIGIN</code>.</li>
+</ul>
+
+<h3>Variables de Entorno Productivas</h3>
+<table>
+  <thead>
+    <tr>
+      <th align="left">Variable</th>
+      <th align="left">Requerida</th>
+      <th align="left">Ejemplo / Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>PUBLIC_API_URL</code></td>
+      <td>✅ Sí (Fase 1+)</td>
+      <td><code>https://api.promiedos-nba.example.com</code> (sin barra final)</td>
+    </tr>
+    <tr>
+      <td><code>PUBLIC_SENTRY_DSN</code></td>
+      <td>Opcional (Fase 4)</td>
+      <td>DSN público de Sentry para monitoreo de errores</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  👉 Manual detallado en <a href="./docs/guides/05_PRODUCTION_DEPLOY.md"><strong><code>docs/guides/05_PRODUCTION_DEPLOY.md</code></strong></a> y
+  <a href="./docs/guides/06_TROUBLESHOOTING_RUNBOOK.md"><strong><code>docs/guides/06_TROUBLESHOOTING_RUNBOOK.md</code></strong></a>.
+</p>
+
+<hr/>
+
+<h2>🔧 Setup Local Paso a Paso</h2>
+
+<h3>1️⃣ Requisitos Previos</h3>
+<ul>
+  <li><strong>Node.js</strong> <code>&gt;= 22.x</code></li>
+  <li><strong>pnpm</strong> <code>&gt;= 9.x</code></li>
+  <li><code>Promiedos-NBA-BackEnd</code> corriendo en <code>http://localhost:3000</code> (a partir de Fase 1)</li>
+</ul>
+
+<h3>2️⃣ Clonar e Instalar</h3>
+<pre><code>git clone https://github.com/agussantinelli/Promiedos-NBA-FrontEnd.git
+cd Promiedos-NBA-FrontEnd
+pnpm install
+</code></pre>
+
+<h3>3️⃣ Configurar <code>.env</code> (desde Fase 1)</h3>
+<pre><code>PUBLIC_API_URL=http://localhost:3000
+</code></pre>
+
+<h3>4️⃣ Validar Tipos y Levantar Desarrollo</h3>
+<pre><code>pnpm check
+pnpm dev
+# Aplicación disponible en http://localhost:5173
+</code></pre>
+
+<h3>💻 Comandos <code>pnpm</code> Disponibles</h3>
+<table>
+  <thead>
+    <tr>
+      <th align="left">Comando</th>
+      <th align="left">Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pnpm dev</code></td>
+      <td>Inicia Vite dev server con HMR en <code>http://localhost:5173</code>.</td>
+    </tr>
+    <tr>
+      <td><code>pnpm build</code></td>
+      <td>Compila la aplicación optimizada para producción con SvelteKit.</td>
+    </tr>
+    <tr>
+      <td><code>pnpm preview</code></td>
+      <td>Previsualiza localmente el build de producción.</td>
+    </tr>
+    <tr>
+      <td><code>pnpm prepare</code></td>
+      <td>Sincroniza tipos internos de rutas (<code>svelte-kit sync</code>).</td>
+    </tr>
+    <tr>
+      <td><code>pnpm check</code></td>
+      <td>Ejecuta <code>svelte-kit sync</code> y valida tipos + A11y con <code>svelte-check</code>.</td>
+    </tr>
+    <tr>
+      <td><code>pnpm check:watch</code></td>
+      <td>Ejecuta <code>svelte-check</code> en modo observación continua.</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr/>
 
 <h2>📬 Contacto</h2>
 
 <div align="center">
-  
-  <img src="https://img.shields.io/badge/Autor-Agustín%20Santinelli-2b3137?style=for-the-badge&logo=person&logoColor=white" alt="Autor"/>
-
+  <img src="https://img.shields.io/badge/Autor-Agustín%20Santinelli-2b3137?style=for-the-badge" alt="Autor"/>
   <a href="mailto:agustinsantinelli@gmail.com">
     <img src="https://img.shields.io/badge/Email-agustinsantinelli%40gmail.com-D14836?style=for-the-badge&logo=gmail&logoColor=white" alt="Email"/>
   </a>
-
   <a href="https://github.com/agussantinelli" target="_blank">
     <img src="https://img.shields.io/badge/GitHub-@agussantinelli-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/>
   </a>
-
 </div>
-<hr>
+
+<hr/>
 
 <h2 align="left">⚖️ Licencia y Propiedad Intelectual</h2>
 
 <p align="left">
-  Este proyecto es <b>propiedad intelectual privada</b> de Agustín Santinelli. No se otorga ninguna licencia de uso abierto. Puedes consultar los términos detallados en el archivo 
-  <a href="LICENSE"><code>LICENSE</code></a> incluido en este repositorio.
+  Este proyecto es <strong>propiedad intelectual privada</strong> de Agustín Santinelli. No se otorga ninguna licencia de uso abierto.
+  Puedes consultar los términos detallados en el archivo <a href="./LICENSE"><code>LICENSE</code></a> incluido en este repositorio.
 </p>
 
 <p align="left">
-  <i>
-    ⚠️ <b>Restricción Firme:</b> Queda terminantemente prohibida la copia, reproducción, distribución o modificación de este código sin autorización expresa del autor. Este repositorio se publica exclusivamente como exhibición de portafolio profesional.
-  </i>
-</p>
-<hr />
-
-<h2 align="left">🚫 Copyright Total</h2>
-
-<p align="left">
-  Este proyecto es propiedad intelectual exclusiva de <b>Agustín Santinelli</b>. No se aceptan contribuciones externas o forks para su uso público sin previo acuerdo por escrito.
+  <em>
+    ⚠️ <strong>Restricción Firme:</strong> Queda terminantemente prohibida la copia, reproducción, distribución o modificación de este código
+    sin autorización expresa del autor. Este repositorio se publica exclusivamente como exhibición de portafolio profesional.
+  </em>
 </p>
 
-<p align="left">
-  Si tienes sugerencias directas o deseas explorar colaboraciones comerciales, por favor contacta al autor: 
-  <a href="mailto:agustinsantinelli@gmail.com">agustinsantinelli@gmail.com</a>.
-</p>
-
-<hr />
+<hr/>
 
 <p><em>Promiedos NBA – Estadísticas, historia y cultura del baloncesto en la NBA, en español.</em></p>
