@@ -340,9 +340,10 @@ pnpm build
 │   │   └── 05_DESIGN_DECISIONS.md          # ADRs numerados (ADR-01..ADR-05)
 │   ├── tech/
 │   │   ├── 01_FRONTEND_STACK.md            # Stack completo, versiones y scripts
-│   │   ├── 02_SVELTE5_AND_SVELTEKIT_ENGINE.md # Runes mode, SSR, preloading y alias
-│   │   ├── 03_API_INTEGRATION_AND_RESILIENCE.md # Servicios HTTP, timeouts y live refresh
-│   │   └── 04_OBSERVABILITY_AND_HOSTING.md # +error.svelte, hooks, Sentry y adapters edge
+│   │   ├── 02_SVELTE5.md                   # Svelte 5, Runes mode, snippets y CSS scoped
+│   │   ├── 03_SVELTEKIT.md                 # Routing, SSR/CSR, load functions y adapters
+│   │   ├── 04_API_INTEGRATION_AND_RESILIENCE.md # Servicios HTTP, timeouts y live refresh
+│   │   └── 05_OBSERVABILITY_AND_HOSTING.md # +error.svelte, hooks, Sentry y edge hosting
 │   └── guides/
 │       ├── 01_GETTING_STARTED.md           # Setup local paso a paso
 │       ├── 02_TESTING.md                   # Pirámide de pruebas y auditoría
@@ -403,9 +404,10 @@ pnpm build
   <li>
     <strong>Tecnologías e Integraciones (<a href="./docs/tech/"><code>docs/tech/</code></a>):</strong>
     <a href="./docs/tech/01_FRONTEND_STACK.md"><code>01_FRONTEND_STACK.md</code></a> ·
-    <a href="./docs/tech/02_SVELTE5_AND_SVELTEKIT_ENGINE.md"><code>02_SVELTE5_AND_SVELTEKIT_ENGINE.md</code></a> ·
-    <a href="./docs/tech/03_API_INTEGRATION_AND_RESILIENCE.md"><code>03_API_INTEGRATION_AND_RESILIENCE.md</code></a> ·
-    <a href="./docs/tech/04_OBSERVABILITY_AND_HOSTING.md"><code>04_OBSERVABILITY_AND_HOSTING.md</code></a>
+    <a href="./docs/tech/02_SVELTE5.md"><code>02_SVELTE5.md</code></a> ·
+    <a href="./docs/tech/03_SVELTEKIT.md"><code>03_SVELTEKIT.md</code></a> ·
+    <a href="./docs/tech/04_API_INTEGRATION_AND_RESILIENCE.md"><code>04_API_INTEGRATION_AND_RESILIENCE.md</code></a> ·
+    <a href="./docs/tech/05_OBSERVABILITY_AND_HOSTING.md"><code>05_OBSERVABILITY_AND_HOSTING.md</code></a>
   </li>
   <li>
     <strong>Guías Prácticas y Operación (<a href="./docs/guides/"><code>docs/guides/</code></a>):</strong>
