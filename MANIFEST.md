@@ -116,7 +116,7 @@ flowchart LR
 
 | Fase | Nombre | Objetivo Principal | Estado |
 |---|---|---|---|
-| **Fase 0** | Fundación, Stack y Gobierno Técnico | Scaffolds Bun+Elysia+Kysely y SvelteKit+Svelte 5, `MANIFEST.md`, `ROADMAP.md`, `.agent/`, `docs/`, linters y CI base. | 🟡 En progreso |
+| **Fase 0** | Fundación, Stack y Gobierno Técnico | Scaffolds Bun+Elysia+Kysely y SvelteKit+Svelte 5, `MANIFEST.md`, `ROADMAP.md`, `.agent/`, `docs/`, linters y CI base. | ✅ Completada |
 | **Fase 1** | Base de Datos, Migraciones y Seeds NBA | PostgreSQL local, `001` + `002` (`leagues`, `seasons`, franquicias, partidos), índices y `seed.ts` idempotente. | ⬜ Pendiente |
 | **Fase 2** | BackEnd Core API & Testing (`bun test`) | `createApp()`, servicios (`teams`, `games`, `players`), plugins Elysia/TypeBox y tests Unit 1:1 + Integration. | ⬜ Pendiente |
 | **Fase 3** | FrontEnd Layout, Diseño Base y Vistas Core | Navbar/Footer WCAG 2.1, `+error.svelte`, `api-client`, Vitest 1:1, Dashboard `/`, `/teams`, `/teams/[id]`, `/games/[id]`. | ⬜ Pendiente |
