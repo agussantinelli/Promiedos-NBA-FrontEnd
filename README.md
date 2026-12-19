@@ -36,21 +36,6 @@
 
 <hr/>
 
-<blockquote>
-  <p>
-    <strong>📌 Documentos Estratégicos del Ecosistema:</strong> Este repositorio centraliza tanto la visión del proyecto
-    (<a href="./MANIFEST.md"><strong><code>MANIFEST.md</code></strong></a>) como el plan maestro unificado
-    (<a href="./ROADMAP.md"><strong><code>ROADMAP.md</code></strong></a>) para ambos repositorios
-    (<code>Promiedos-NBA-FrontEnd</code> + <code>Promiedos-NBA-BackEnd</code>):
-  </p>
-  <ul>
-    <li><a href="./MANIFEST.md"><strong><code>MANIFEST.md</code></strong></a> <em>(centralizado aquí para ambos repos)</em></li>
-    <li><a href="./ROADMAP.md"><strong><code>ROADMAP.md</code></strong></a> <em>(centralizado aquí para ambos repos)</em></li>
-  </ul>
-</blockquote>
-
-<hr/>
-
 <h2>🎯 Objetivo, Propuesta de Valor y Etapas</h2>
 
 <p>
@@ -307,10 +292,8 @@
 <h3>Comandos de Verificación y Calidad</h3>
 <pre><code># Chequeo estático de tipos TypeScript y accesibilidad Svelte (disponible hoy)
 pnpm check
-
 # Build de producción (disponible hoy)
 pnpm build
-
 # Suites automatizadas (se habilitarán en Fase 1 y Fase 4)
 # pnpm test
 # pnpm test:unit
