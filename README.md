@@ -5,7 +5,7 @@
     <img src="https://img.shields.io/badge/💻%20Repo%20Frontend-SvelteKit%202%20%7C%20Svelte%205-FF3E00?style=for-the-badge&logo=svelte&logoColor=white" alt="Repo Frontend"/>
   </a>
   <a href="https://github.com/agussantinelli/Promiedos-NBA-BackEnd" target="_blank" style="text-decoration: none;">
-    <img src="https://img.shields.io/badge/⚙️%20Repo%20Backend-Fastify%205%20%7C%20PostgreSQL-000000?style=for-the-badge&logo=fastify&logoColor=white" alt="Repo Backend"/>
+    <img src="https://img.shields.io/badge/⚙️%20Repo%20Backend-Bun%20%7C%20Elysia%20%7C%20PostgreSQL-000000?style=for-the-badge&logo=bun&logoColor=white" alt="Repo Backend"/>
   </a>
   <a href="https://github.com/agussantinelli" target="_blank">
     <img src="https://img.shields.io/badge/👤%20Autor-Agustín%20Santinelli-181717?style=for-the-badge&logo=github&logoColor=white" alt="Autor"/>
@@ -195,19 +195,19 @@
     <tr>
       <td><strong>Framework Web</strong></td>
       <td><code>@sveltejs/kit</code></td>
-      <td><code>^2.50.2</code></td>
+      <td><code>^2.70.4</code></td>
       <td>File-based routing, SSR/CSR, <code>load</code> functions y error boundaries.</td>
     </tr>
     <tr>
       <td><strong>Compilador UI</strong></td>
       <td><code>svelte</code></td>
-      <td><code>^5.54.0</code></td>
+      <td><code>^5.61.1</code></td>
       <td>Reactividad con <strong>Runes mode obligatorio</strong> (<code>$state</code>, <code>$derived</code>, <code>$effect</code>, <code>$props</code>).</td>
     </tr>
     <tr>
       <td><strong>Build Tool / Dev Server</strong></td>
       <td><code>vite</code></td>
-      <td><code>^7.3.1</code></td>
+      <td><code>^7.3.8</code></td>
       <td>HMR ultrarrápido y empaquetado optimizado de producción.</td>
     </tr>
     <tr>
@@ -219,7 +219,7 @@
     <tr>
       <td><strong>Adapter Deploy</strong></td>
       <td><code>@sveltejs/adapter-auto</code></td>
-      <td><code>^7.0.0</code></td>
+      <td><code>^7.0.1</code></td>
       <td>Adaptador automático inicial (se fijará adapter de plataforma en Fase 4).</td>
     </tr>
     <tr>
@@ -231,7 +231,7 @@
     <tr>
       <td><strong>Static Check &amp; A11y</strong></td>
       <td><code>svelte-check</code></td>
-      <td><code>^4.4.2</code></td>
+      <td><code>^4.8.1</code></td>
       <td>Validación de tipos TypeScript y advertencias de accesibilidad Svelte.</td>
     </tr>
   </tbody>
