@@ -9,15 +9,15 @@
 
 | Dimensión | Estado Actual Real |
 |---|---|
-| **Fase Activa** | **Fase 0 — Fundación, Stack y Gobierno Técnico** (scaffolds migrados y documentación completa; sin lógica de negocio aún) |
+| **Fase Activa** | **Fase 0 ✅ Completada** → Próxima: **Fase 1 — Base de Datos, Migraciones y Seeds NBA** |
 | **Repo BackEnd** | `Promiedos-NBA-BackEnd` — **Bun `1.5.0`**, **Elysia `^1.4.33`**, `@elysiajs/cors ^1.4.3`, **Kysely `^0.29.10`**, `kysely-postgres-js ^5.1.0`, `postgres ^3.4.11`, TypeScript `^5.9.3`, Prettier `^3.10.3`. |
 | **Repo FrontEnd** | `Promiedos-NBA-FrontEnd` — **SvelteKit `^2.70.4`**, **Svelte `^5.61.1`** (Runes mode forzado), **Vite `^7.3.8`**, `svelte-check ^4.8.1`, `@sveltejs/adapter-auto ^7.0.1`, TypeScript `^5.9.3`, `pnpm 12.28.0`. |
-| **Estado BackEnd** | `src/index.ts` (Bun + Elysia + CORS + `GET /health`), `src/db/index.ts` (`Kysely` + `PostgresJSDialect` + `CamelCasePlugin`), `src/db/schema.ts` (`teams`, `players`, `games`, `player_stats`), `src/db/migrations/001_initial_schema.ts` y `src/db/migrate.ts`. Sin `src/routes/` ni `src/services/` aún. |
-| **Estado FrontEnd** | Scaffold inicial de SvelteKit (`+layout.svelte` + `+page.svelte` de bienvenida). Sin `src/app.css`, `src/lib/components/`, `src/lib/services/` ni rutas de dominio aún. |
-| **Testing Actual** | **BackEnd:** Unit `0` / Integration `0` / E2E `0` (`bun test` integrado). **FrontEnd:** Unit `0` / Integration `0` / E2E `0` (Vitest + Playwright pendientes; verificación actual vía `pnpm check`). |
+| **Estado BackEnd** | `src/index.ts` (Bun + Elysia + CORS + `GET /health`), `src/utils/env.ts` (+ `.spec.ts`), `src/db/index.ts` (`Kysely` + `PostgresJSDialect` + `CamelCasePlugin`), `src/db/schema.ts`, `src/db/migrations/001_initial_schema.ts`, `src/db/migrate.ts`, ESLint y CI base. Sin `src/routes/` ni `src/services/` aún. |
+| **Estado FrontEnd** | Scaffold SvelteKit (`+layout.svelte` + `+page.svelte`), `src/app.html` (`lang="es"`), `src/app.css` (tokens/breakpoints), ESLint + Prettier, `.env.example` y CI base. Sin `src/lib/components/`, `src/lib/services/` ni rutas de dominio aún. |
+| **Testing Actual** | **BackEnd:** Unit `1` archivo / `5` tests (`bun test`: `env.spec.ts`) · Integration `0` · E2E `0`. **FrontEnd:** Unit `0` / Integration `0` / E2E `0` (Vitest en Fase 3; `pnpm check` y `pnpm lint` en verde). |
 | **Puertos Locales** | BackEnd: `http://localhost:3000` (`GET /health`) · FrontEnd: `http://localhost:5173` · PostgreSQL: `localhost:5432` |
-| **Reglas Críticas** | 1) `no-browser` activa: **nunca** usar el subagente de navegador. 2) `README.md` de ambos repos **siempre en HTML puro**. 3) Cobertura 1:1 `.spec.ts` en lógica de negocio desde Fase 2. |
-| **Próximo Paso Inmediato** | Completar cierre de **Fase 0** (`.env.example`, ESLint en BackEnd, Prettier+ESLint y `src/app.css` en FrontEnd, CI base) e iniciar **Fase 1**: levantar PostgreSQL, ejecutar `001_initial_schema.ts`, crear migración `002` y `seed.ts`. |
+| **Reglas Críticas** | 1) `no-browser` activa: **nunca** usar el subagente de navegador. 2) `README.md` de ambos repos **siempre en HTML puro**. 3) Cobertura 1:1 `.spec.ts` en lógica de negocio. |
+| **Próximo Paso Inmediato** | Iniciar **Fase 1**: levantar PostgreSQL local, ejecutar `001_initial_schema.ts` (`bun run db:migrate`), crear migración `002` (`leagues`, `seasons`, franquicias/partidos, índices) y `src/db/seed.ts` idempotente. |
 
 ---
 
@@ -44,7 +44,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 | Fase | Nombre | Alcance Principal | Estado |
 |---|---|---|---|
-| **Fase 0** | Fundación, Stack y Gobierno Técnico | Scaffolds Bun+Elysia+Kysely y SvelteKit+Svelte 5, `MANIFEST.md`, `ROADMAP.md`, `.agent/`, `docs/`, linters y CI base. | 🟡 En progreso |
+| **Fase 0** | Fundación, Stack y Gobierno Técnico | Scaffolds Bun+Elysia+Kysely y SvelteKit+Svelte 5, `MANIFEST.md`, `ROADMAP.md`, `.agent/`, `docs/`, linters y CI base. | ✅ Completada |
 | **Fase 1** | Base de Datos, Migraciones y Seeds NBA | PostgreSQL local, `001` + `002` (`leagues`, `seasons`, franquicias, partidos), índices y `seed.ts` idempotente. | ⬜ Pendiente |
 | **Fase 2** | BackEnd Core API & Testing (`bun test`) | `createApp()`, servicios (`teams`, `games`, `players`), plugins Elysia/TypeBox y tests Unit 1:1 + Integration. | ⬜ Pendiente |
 | **Fase 3** | FrontEnd Layout, Diseño Base y Vistas Core | Navbar/Footer WCAG 2.1, `+error.svelte`, `api-client`, Vitest 1:1, Dashboard `/`, `/teams`, `/teams/[id]`, `/games/[id]`. | ⬜ Pendiente |
@@ -67,20 +67,20 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 - [x] Instalar **Bun `1.5.0`** y migrar dependencias a **Elysia `^1.4.33`** + **`@elysiajs/cors ^1.4.3`** (`src/index.ts` con `GET /health`).
 - [x] Migrar capa de datos a **Kysely `^0.29.10`** + **`kysely-postgres-js ^5.1.0`** + `postgres ^3.4.11` con `CamelCasePlugin` (`src/db/index.ts`).
 - [x] Definir tipos iniciales en `src/db/schema.ts` (`teams`, `players`, `games`, `player_stats`), migración `src/db/migrations/001_initial_schema.ts` y runner `src/db/migrate.ts`.
-- [ ] Crear `.env.example` versionado (`DATABASE_URL`, `PORT`, `HOST`, `CORS_ORIGIN`, `NODE_ENV`) y helper de validación de env vars al arranque.
-- [ ] Instalar y configurar `eslint` + `typescript-eslint` para que `bun run lint` pase sin errores.
+- [x] Crear `.env.example` versionado (`DATABASE_URL`, `PORT`, `HOST`, `CORS_ORIGIN`, `NODE_ENV`) y helper de validación de env vars al arranque (`src/utils/env.ts` + `src/utils/env.spec.ts`).
+- [x] Instalar y configurar `eslint` + `typescript-eslint` para que `bun run lint` pase sin errores.
 
 #### 0.2 FrontEnd — Scaffold SvelteKit 2 + Svelte 5 (`Promiedos-NBA-FrontEnd`)
 - [x] Inicializar SvelteKit `^2.70.4` + Svelte `^5.61.1` (Runes mode forzado en `svelte.config.js`) + Vite `^7.3.8` + TypeScript `^5.9.3`.
-- [ ] Actualizar `src/app.html` (`lang="es"`, metadatos base) y crear `src/app.css` con reset accesible, tipografía (`tabular-nums`) y variables de breakpoints (`--bp-sm: 640px`, `--bp-md: 768px`, `--bp-lg: 1024px`, `--bp-xl: 1280px`).
-- [ ] Crear `.env.example` con `PUBLIC_API_URL=http://localhost:3000`.
-- [ ] Instalar y configurar Prettier + ESLint (`eslint-plugin-svelte`, `prettier-plugin-svelte`).
+- [x] Actualizar `src/app.html` (`lang="es"`, metadatos base) y crear `src/app.css` con reset accesible, tipografía (`tabular-nums`) y variables de breakpoints (`--bp-sm: 640px`, `--bp-md: 768px`, `--bp-lg: 1024px`, `--bp-xl: 1280px`).
+- [x] Crear `.env.example` con `PUBLIC_API_URL=http://localhost:3000`.
+- [x] Instalar y configurar Prettier + ESLint (`eslint-plugin-svelte`, `prettier-plugin-svelte`).
 
 #### 0.3 Gobierno IA, Documentación y CI Base (Ambos Repos)
 - [x] Centralizar `MANIFEST.md` y `ROADMAP.md` en `Promiedos-NBA-FrontEnd` cubriendo ambos repositorios.
 - [x] Estructurar `README.md` en HTML puro, `.agent/AGENTS.md`, skills atómicas (`17` en BackEnd, `18` en FrontEnd) y `docs/` (`code/`, `tech/`, `guides/`).
-- [ ] Configurar GitHub Actions base en ambos repositorios (`typecheck`/`check`, `lint`, `build`).
-- [ ] Actualizar Node.js local de `22.11.0` a `>= 22.12.0` (o `24 LTS`) para alinear con `vite 7.3.8`.
+- [x] Configurar GitHub Actions base en ambos repositorios (`typecheck`/`check`, `lint`, `test`, `build`).
+- [ ] *(Opcional entorno local)* Actualizar Node.js local de `22.11.0` a `>= 22.13.0` (o `24 LTS`) para eliminar warnings de engine en `vite`/`eslint`.
 
 > **Criterio de verificación (Cierre Fase 0):**
 > Ambos repos compilan limpio (`bun run typecheck && bun run build` en BackEnd; `pnpm check && pnpm build` en FrontEnd), `lint` ejecuta en verde, existe `.env.example` y el CI base pasa sin errores.
