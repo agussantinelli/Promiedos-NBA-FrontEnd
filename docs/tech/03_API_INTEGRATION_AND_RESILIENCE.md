@@ -1,4 +1,4 @@
-# 🌐 Integración con la API Fastify y Resiliencia
+# 🌐 Integración con la API Elysia y Resiliencia
 
 > **Documento:** `docs/tech/03_API_INTEGRATION_AND_RESILIENCE.md` · **Contrato fuente:** [`Promiedos-NBA-BackEnd/docs/code/04_API_ENDPOINTS.md`](https://github.com/agussantinelli/Promiedos-NBA-BackEnd/blob/main/docs/code/04_API_ENDPOINTS.md)
 

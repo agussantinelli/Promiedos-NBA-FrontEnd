@@ -13,7 +13,7 @@ flowchart TD
     User["Usuario (Mobile / Desktop)"] --> Kit["SvelteKit File-Based Router\nsrc/routes/ (+layout.svelte, +page.svelte, +error.svelte)"]
     Kit --> Load["Data Loaders\n+page.ts / +page.server.ts (load)"]
     Load --> Services["Services Layer\nsrc/lib/services/ (fetch inyectado)"]
-    Services -- "HTTP / JSON" --> API["Promiedos-NBA-BackEnd\nFastify v5 REST API"]
+    Services -- "HTTP / JSON" --> API["Promiedos-NBA-BackEnd\nBun + Elysia REST API"]
     Kit --> Components["UI Components\nsrc/lib/components/ (common, layout, widgets)"]
     Components --> Utils["Pure Utilities & Types\nsrc/lib/utils/ · src/lib/types/"]
     Services --> Utils
@@ -84,7 +84,7 @@ sequenceDiagram
     participant K as SvelteKit Router
     participant L as +page.ts (load)
     participant S as src/lib/services/
-    participant B as BackEnd Fastify API
+    participant B as BackEnd Elysia API
 
     U->>K: Ingresa o hace hover (preload-data="hover")
     K->>L: Ejecuta load({ fetch, params, url })
