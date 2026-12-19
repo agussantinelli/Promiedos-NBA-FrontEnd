@@ -10,9 +10,9 @@
 
 ## 1. Intención y Visión del Proyecto
 
-**Promiedos NBA** nace con la intención de construir **la plataforma web de referencia en español** para seguir toda la actualidad e historia de la **NBA** (y, en etapas posteriores, del baloncesto internacional y argentino), combinando en un solo producto:
+**Promiedos NBA** nace inspirado en la icónica página argentina de fútbol **Promiedos**, trasladando ese espíritu de simplicidad, velocidad e información directa al mundo del baloncesto. La intención es construir **la plataforma web de referencia en español** para seguir toda la actualidad e historia de la **NBA** (y, en etapas posteriores, del baloncesto internacional y argentino), combinando en un solo producto:
 
-1. **La inmediatez y lectura directa de *Promiedos*:** Entrar y ver al instante los partidos de hoy, horarios locales, marcadores en vivo y tablas limpias sin ruido visual ni publicidad invasiva.
+1. **La inmediatez y lectura directa de *Promiedos* (página argentina de fútbol):** Entrar y ver al instante los partidos de hoy, horarios locales, marcadores en vivo y tablas limpias sin ruido visual ni publicidad invasiva.
 2. **La profundidad histórica de *Basketball Reference*:** Archivo navegable de campeones, finales, premios individuales (`MVP`, `FMVP`, `DPOY`, `ROY`, `All-Star`, `Hall of Fame`), récords y trayectoria de cada franquicia.
 3. **La claridad estadística moderna de *ESPN Stats*:** Boxscores completos, líderes de la temporada y métricas avanzadas como `PPG`, `APG`, `RPG`, `BPG`, `SPG` y **`Stocks`** (`STL + BLK`).
 4. **Identidad cultural e idiosincrasia en español:** Fichas ricas de cada franquicia (historia, estadio, colores, cultura y jugadores emblemáticos) redactadas pensando en el público hispanohablante.
