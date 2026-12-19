@@ -13,7 +13,7 @@
 
 | Fase | Resumen FrontEnd | Estado |
 |---|---|---|
-| **Fase 0** | Scaffold SvelteKit 2 + Svelte 5, documentación técnica (`docs/`) y gobierno `.agent/` | 🟡 En progreso |
+| **Fase 0** | Scaffold SvelteKit 2 + Svelte 5, documentación técnica (`docs/`) y gobierno `.agent/` | ✅ Completada |
 | **Fase 1** | Layout accesible, `src/lib/services/`, Dashboard de partidos, `/teams`, `/games/[id]` y Vitest | ⬜ Pendiente |
 | **Fase 2** | Boxscores responsivos, `/players`, `/stats` (líderes + Stocks) y `/history` | ⬜ Pendiente |
 | **Fase 3** | Refresco en vivo accesible (`aria-live`, pausa en pestaña oculta) y estados degradados | ⬜ Pendiente |
