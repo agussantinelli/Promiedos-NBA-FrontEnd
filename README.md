@@ -13,9 +13,9 @@
 </div>
 
 <div align="center">
-  <img src="https://img.shields.io/badge/Web%20Live-Pre--Production%20(Fase%200)-yellow?style=for-the-badge&logo=statuspage&logoColor=black" alt="Live Status"/>
+  <img src="https://img.shields.io/badge/Web%20Live-Pre--Production%20(Fase%200%20%E2%9C%85)-yellow?style=for-the-badge&logo=statuspage&logoColor=black" alt="Live Status"/>
   <img src="https://img.shields.io/badge/Tests-0%20Unit%20%7C%200%20Int%20%7C%200%20E2E-lightgrey?style=for-the-badge&logo=vitest&logoColor=black" alt="Testing Status"/>
-  <img src="https://img.shields.io/badge/CI%2FCD-Pendiente%20(Fase%200)-informational?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI/CD Status"/>
+  <img src="https://img.shields.io/badge/CI%2FCD-GitHub%20Actions%20(CI%20Base)-2ea44f?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI/CD Status"/>
   <img src="https://img.shields.io/badge/A11y-WCAG%202.1%20Target-2ea44f?style=for-the-badge" alt="WCAG 2.1"/>
 </div>
 
@@ -65,7 +65,7 @@
     <tr>
       <td><strong>Fase 0</strong></td>
       <td>Scaffold SvelteKit 2 + Svelte 5 (Runes), <code>.agent/</code> y <code>docs/</code></td>
-      <td>🟡 En progreso</td>
+      <td>✅ Completada</td>
     </tr>
     <tr>
       <td><strong>Fase 1</strong></td>
@@ -329,6 +329,9 @@ pnpm build
 │       ├── svelte5/SKILL.md
 │       ├── test/SKILL.md
 │       └── test-enforcement/SKILL.md
+├── .github/
+│   └── workflows/
+│       └── ci.yml                          # CI base (check, lint, build)
 ├── .vscode/
 │   └── extensions.json
 ├── docs/
@@ -359,11 +362,15 @@ pnpm build
 │   ├── routes/
 │   │   ├── +layout.svelte                  # Layout raíz Svelte 5 ($props)
 │   │   └── +page.svelte                    # Página inicial (scaffold Fase 0)
+│   ├── app.css                             # Design tokens, breakpoints y reset accesible
 │   ├── app.d.ts
-│   └── app.html
+│   └── app.html                            # Template HTML base (lang="es")
 ├── static/
+├── .env.example                            # Plantilla versionada de variables públicas
 ├── .gitignore
 ├── .npmrc
+├── .prettierrc                             # Configuración Prettier + plugin Svelte
+├── eslint.config.js                        # Configuración ESLint + plugin Svelte
 ├── LICENSE                                 # Copyright All Rights Reserved
 ├── MANIFEST.md                             # Visión, alcance y DoD (centralizado para ambos repos)
 ├── package.json
@@ -439,7 +446,7 @@ pnpm build
     <tr>
       <td><strong>Fase 0</strong></td>
       <td>Fundación, stack y gobierno técnico</td>
-      <td>🟡 En progreso</td>
+      <td>✅ Completada</td>
       <td><a href="./ROADMAP.md#fase-0--fundación-stack-y-gobierno-técnico">Ver Fase 0</a></td>
     </tr>
     <tr>
