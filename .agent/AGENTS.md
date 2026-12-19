@@ -1,0 +1,135 @@
+# 🤖 Promiedos-NBA FrontEnd — Guía Maestra Operativa (AGENTS.md)
+
+> **Punto de entrada obligatorio para agentes IA y desarrolladores del FrontEnd.**
+> Documentos estratégicos centrales del ecosistema (en este repo, cubren ambos repositorios):
+> - **Visión y Alcance:** [`MANIFEST.md`](../MANIFEST.md) — único manifesto del proyecto, involucra FrontEnd y BackEnd.
+> - **Plan Maestro por Fases:** [`ROADMAP.md`](../ROADMAP.md) — único roadmap del proyecto, involucra FrontEnd y BackEnd.
+
+---
+
+## 1. Descripción del Proyecto y Resumen de Etapas
+
+**Promiedos-NBA FrontEnd** es la aplicación web SSR/CSR en **español** del ecosistema **Promiedos NBA**, construida con **SvelteKit 2**, **Svelte 5 (Runes mode)**, **Vite 7** y **TypeScript strict**. Consume exclusivamente la API REST expuesta por [`Promiedos-NBA-BackEnd`](https://github.com/agussantinelli/Promiedos-NBA-BackEnd) para mostrar resultados del día y en vivo, boxscores, rankings de estadísticas (`PPG`, `APG`, `RPG`, `BPG`, `SPG`, `Stocks`), fichas de franquicias y memoria histórica de la NBA.
+
+| Fase | Resumen FrontEnd | Estado |
+|---|---|---|
+| **Fase 0** | Scaffold SvelteKit 2 + Svelte 5, documentación técnica (`docs/`) y gobierno `.agent/` | 🟡 En progreso |
+| **Fase 1** | Layout accesible, `src/lib/services/`, Dashboard de partidos, `/teams`, `/games/[id]` y Vitest | ⬜ Pendiente |
+| **Fase 2** | Boxscores responsivos, `/players`, `/stats` (líderes + Stocks) y `/history` | ⬜ Pendiente |
+| **Fase 3** | Refresco en vivo accesible (`aria-live`, pausa en pestaña oculta) y estados degradados | ⬜ Pendiente |
+| **Fase 4** | CSP/headers en `hooks.server.ts`, observabilidad (Sentry), E2E Playwright y deploy productivo | ⬜ Pendiente |
+| **Fase 5** | Selector y vistas multi-liga (JJOO, EuroLeague, ACB, LNB, G League) | ⬜ Pendiente |
+
+---
+
+## 2. Stack Tecnológico
+
+| Tecnología | Versión (`package.json`) | Rol en el Sistema |
+|---|---|---|
+| **SvelteKit** | `@sveltejs/kit ^2.50.2` | Framework full-stack web: file-based routing, SSR, `load` functions y error boundaries. |
+| **Svelte 5** | `svelte ^5.54.0` | Compilador UI reactivo sin Virtual DOM con **Runes mode obligatorio** (`svelte.config.js`). |
+| **Vite** | `vite ^7.3.1` | Dev server con HMR y bundler de producción. |
+| **Adapter Auto** | `@sveltejs/adapter-auto ^7.0.0` | Adaptador automático de despliegue (se fijará por plataforma en Fase 4). |
+| **Vite Plugin Svelte** | `@sveltejs/vite-plugin-svelte ^6.2.4` | Integración oficial de compilación Svelte en Vite. |
+| **TypeScript** | `typescript ^5.9.3` | Tipado estático estricto (`strict: true`, `checkJs: true`). |
+| **svelte-check** | `svelte-check ^4.4.2` | Verificación de tipos y diagnósticos A11y en archivos `.svelte` y `.ts`. |
+| **pnpm** | `>= 9.x` | Gestor de paquetes oficial del repositorio. |
+
+---
+
+## 3. Estructura Real de Directorios y Archivos Clave
+
+```text
+Promiedos-NBA-FrontEnd/
+├── .agent/
+│   ├── AGENTS.md                 # Esta guía operativa
+│   └── skills/<skill>/SKILL.md   # 18 skills normativas atómicas
+├── docs/
+│   ├── code/                     # Arquitectura, módulos/dominio, seguridad, UI/rutas y ADRs
+│   ├── tech/                     # Stack, motor Svelte 5/Kit, integración API y hosting
+│   └── guides/                   # Setup, testing, convenciones, responsive/A11y, deploy y runbook
+├── src/
+│   ├── lib/
+│   │   ├── assets/favicon.svg    # Asset inicial
+│   │   └── index.ts              # Entrypoint de $lib
+│   ├── routes/
+│   │   ├── +layout.svelte        # Layout raíz (Svelte 5 $props + children snippet)
+│   │   └── +page.svelte          # Página inicial (scaffold de Fase 0)
+│   ├── app.d.ts                  # Definiciones globales de SvelteKit
+│   └── app.html                  # Template HTML base
+├── static/                       # Archivos estáticos públicos
+├── svelte.config.js              # Configuración SvelteKit + runes: true forzado
+├── vite.config.ts                # Configuración Vite
+├── tsconfig.json
+├── LICENSE
+├── MANIFEST.md                   # Documento rector unificado (FrontEnd + BackEnd)
+├── package.json
+├── README.md
+└── ROADMAP.md                    # Plan maestro unificado (FrontEnd + BackEnd)
+```
+
+> **Carpetas planificadas desde Fase 1:** `src/app.css`, `src/lib/components/` (`common/`, `layout/`, `widgets/`), `src/lib/services/`, `src/lib/types/`, `src/lib/utils/`, `src/routes/teams/`, `src/routes/games/[id]/`, `src/routes/players/`, `src/routes/stats/`, `src/routes/history/`, `tests/e2e/`.
+
+---
+
+## 4. Comandos Principales y Variables de Entorno
+
+### Comandos `pnpm`
+- `pnpm dev` — Inicia Vite dev server en `http://localhost:5173`.
+- `pnpm build` — Genera el build optimizado de producción con SvelteKit.
+- `pnpm preview` — Previsualiza localmente el build de producción.
+- `pnpm check` — Ejecuta `svelte-kit sync && svelte-check --tsconfig ./tsconfig.json`.
+- `pnpm check:watch` — Verificación de tipos y A11y en modo watch.
+- `pnpm prepare` — Sincroniza tipos generados por SvelteKit (`svelte-kit sync`).
+- *Testing (desde Fase 1 / Fase 4):* `pnpm test`, `pnpm test:unit`, `pnpm test:integration`, `pnpm test:e2e`.
+
+### Variables de Entorno (`.env` — a partir de Fase 1)
+| Variable | Prefijo / Alcance | Valor Local Ejemplo | Notas |
+|---|---|---|---|
+| `PUBLIC_API_URL` | Pública (`$env/static/public`) | `http://localhost:3000` | URL base de `Promiedos-NBA-BackEnd`. Nunca incluir secretos bajo `PUBLIC_`. |
+| `PUBLIC_SENTRY_DSN` | Pública *(Fase 4)* | `https://...@sentry.io/...` | Opcional para telemetría de errores en cliente. |
+
+---
+
+## 5. Reglas Arquitectónicas Fundamentales
+
+1. **Dependencias entre Capas:**
+   - `src/routes/**/+page.ts` (`load`) → `src/lib/services/**` → API Fastify (`Promiedos-NBA-BackEnd`).
+   - `src/routes/**/+page.svelte` recibe `data` de `load` y compone `src/lib/components/**`.
+   - **Prohibido** hacer `fetch()` directo dentro de `onMount` o en componentes `.svelte`; todo consumo HTTP vive en `src/lib/services/`.
+2. **Svelte 5 Runes Obligatorio:**
+   - `svelte.config.js` fuerza `runes: true` en todo el proyecto. Usar exclusivamente `$state()`, `$derived()`, `$effect()` y `$props()` con `<script lang="ts">`.
+3. **Estilos, Mobile-First y Accesibilidad (WCAG 2.1):**
+   - CSS nativo scoped (`<style>`) + tokens en `src/app.css`. Prohibido agregar frameworks CSS externos salvo acuerdo explícito.
+   - Diseño **mobile-first** con touch targets `>= 44×44px` y cumplimiento estricto de `accessibility` (`aria-label`, `aria-hidden`, `aria-live`, landmarks, teclado).
+4. **Testing 1:1 (`test-enforcement`):**
+   - Todo archivo en `src/lib/services/` y `src/lib/utils/` debe incluir su archivo hermano `<nombre>.spec.ts` en el mismo cambio (una vez instalado Vitest en Fase 1).
+5. **Calidad y Zero-Noise (`code-quality`):**
+   - Política estricta **Sin Comentarios** en código productivo, sin código muerto, sin `any` y props siempre tipadas.
+6. **Prohibición del Navegador (`no-browser`):**
+   - Prohibición absoluta de invocar el subagente del navegador en todo el ecosistema Promiedos-NBA.
+
+---
+
+## 6. Catálogo Numerado de Skills
+
+| # | Skill | Propósito | Archivo |
+|---|---|---|---|
+| 01 | `global-context` | Directriz maestra arquitectónica del FrontEnd y flujo obligatorio | [SKILL.md](./skills/global-context/SKILL.md) |
+| 02 | `global-skills` | Índice maestro de skills del FrontEnd | [SKILL.md](./skills/global-skills/SKILL.md) |
+| 03 | `skill-generator` | Estándar y plantilla para crear y registrar nuevas skills | [SKILL.md](./skills/skill-generator/SKILL.md) |
+| 04 | `readme-auto-sync` | Sincronización de `README.md`, `AGENTS.md` y coordinación con `ROADMAP.md`/`MANIFEST.md` | [SKILL.md](./skills/readme-auto-sync/SKILL.md) |
+| 05 | `code-quality` | Política Sin Comentarios, Zero-Noise, props tipadas y fetch centralizado | [SKILL.md](./skills/code-quality/SKILL.md) |
+| 06 | `naming-conventions` | Convenciones de componentes Svelte, rutas SvelteKit, servicios y CSS | [SKILL.md](./skills/naming-conventions/SKILL.md) |
+| 07 | `svelte5` | Runes (`$state`, `$derived`, `$effect`, `$props`), `load` functions y CSS scoped | [SKILL.md](./skills/svelte5/SKILL.md) |
+| 08 | `responsive-design` | Diseño mobile-first, breakpoints CSS, touch targets y scoreboards móviles | [SKILL.md](./skills/responsive-design/SKILL.md) |
+| 09 | `accessibility` | Estándar WCAG 2.1: `aria-label`, `aria-hidden`, teclado, `aria-live` y landmarks | [SKILL.md](./skills/accessibility/SKILL.md) |
+| 10 | `nba-domain` | Presentación del dominio NBA en español: marcadores, boxscores y Stocks | [SKILL.md](./skills/nba-domain/SKILL.md) |
+| 11 | `security` | Prevención XSS, variables `PUBLIC_` vs privadas, CSP y validación de API | [SKILL.md](./skills/security/SKILL.md) |
+| 12 | `observability` | Error boundaries (`+error.svelte`), hooks SvelteKit y Sentry | [SKILL.md](./skills/observability/SKILL.md) |
+| 13 | `test` | Estándares de testing unitario con Vitest + Testing Library Svelte | [SKILL.md](./skills/test/SKILL.md) |
+| 14 | `test-enforcement` | Cobertura 1:1 obligatoria en `src/lib/services/` y `src/lib/utils/` | [SKILL.md](./skills/test-enforcement/SKILL.md) |
+| 15 | `integration-testing` | Tests de integración de `load` functions y contratos con API Fastify | [SKILL.md](./skills/integration-testing/SKILL.md) |
+| 16 | `e2e-testing` | Tests End-to-End con Playwright en viewports móvil y desktop | [SKILL.md](./skills/e2e-testing/SKILL.md) |
+| 17 | `production-deploy` | Adapters SvelteKit, variables productivas, build, preview y verificación CORS | [SKILL.md](./skills/production-deploy/SKILL.md) |
+| 18 | `no-browser` | Prohibición absoluta del subagente del navegador en Promiedos-NBA | [SKILL.md](./skills/no-browser/SKILL.md) |
