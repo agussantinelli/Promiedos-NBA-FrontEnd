@@ -3,7 +3,7 @@
 > **Documento rector único y centralizado del ecosistema Promiedos NBA.**
 > Ubicado en `Promiedos-NBA-FrontEnd` e involucra de forma integral a ambos repositorios del sistema:
 > - **FrontEnd:** [`Promiedos-NBA-FrontEnd`](https://github.com/agussantinelli/Promiedos-NBA-FrontEnd) — Web App SSR/CSR (SvelteKit 2 + Svelte 5 + Vite 7 + TypeScript)
-> - **BackEnd:** [`Promiedos-NBA-BackEnd`](https://github.com/agussantinelli/Promiedos-NBA-BackEnd) — API REST (Fastify v5 + Drizzle ORM + PostgreSQL + TypeScript)
+> - **BackEnd:** [`Promiedos-NBA-BackEnd`](https://github.com/agussantinelli/Promiedos-NBA-BackEnd) — API REST (Bun + Elysia + Kysely + PostgreSQL + TypeScript)
 > - **Plan Maestro Ejecutable:** [`ROADMAP.md`](./ROADMAP.md)
 
 ---
@@ -30,7 +30,7 @@ Actualmente, los aficionados hispanohablantes de la NBA enfrentan tres friccione
 
 ## 3. Propuesta de Valor
 
-- **Ultra-rápido por diseño:** BackEnd minimalista en **Fastify v5 + Drizzle ORM + PostgreSQL** y FrontEnd compilado en **SvelteKit 2 + Svelte 5 (Runes mode)** sin Virtual DOM, con SSR inicial y precarga en hover.
+- **Ultra-rápido por diseño:** BackEnd nativo en **Bun + Elysia + Kysely + PostgreSQL** y FrontEnd compilado en **SvelteKit 2 + Svelte 5 (Runes mode)** sin Virtual DOM, con SSR inicial y precarga en hover.
 - **Mobile-First y Accesible (WCAG 2.1):** Scoreboards, selectores de fecha y boxscores pensados primero para móvil, con touch targets `>= 44×44px`, navegación completa por teclado y anuncios en vivo (`aria-live`).
 - **Estadísticas y métricas claras:** Promedios y totales calculados de forma determinista y sin errores de borde (`Stocks`, `PPG`, `APG`, `RPG`, `BPG`, `SPG`, `MPG`).
 - **Arquitectura preparada para escalar:** Modelo relacional y componentes desacoplados listos para crecer de NBA hacia **JJOO**, **EuroLeague**, **EuroBasket**, **Liga ACB**, **Liga Nacional Argentina (LNB)** y **G League**.
@@ -54,25 +54,23 @@ Actualmente, los aficionados hispanohablantes de la NBA enfrentan tres friccione
 ### 4.2 BackEnd (`Promiedos-NBA-BackEnd`)
 | Capa | Tecnología | Versión (`package.json`) | Rol en el Ecosistema |
 |---|---|---|---|
-| **Runtime** | Node.js (ESM) | `>= 22.x` (`@types/node ^22.10.7`) | Ejecución JavaScript ESM (`"type": "module"`). |
-| **Framework HTTP** | `fastify` | `^5.3.3` | API REST de alto rendimiento, plugins por dominio, JSON Schema (AJV) y Pino logger. |
-| **CORS** | `@fastify/cors` | `^10.0.2` | Control estricto de orígenes autorizados desde el FrontEnd. |
-| **ORM / SQL** | `drizzle-orm` | `^0.44.0` | Query builder SQL type-safe sin codegen ni overhead. |
-| **Driver PostgreSQL** | `postgres` (`postgres-js`) | `^3.4.7` | Cliente PostgreSQL moderno y asíncrono. |
-| **Migraciones / Studio** | `drizzle-kit` | `^0.31.0` | Generación/aplicación de migraciones SQL y Drizzle Studio. |
-| **Configuración** | `dotenv` | `^16.5.0` | Carga de variables de entorno locales desde `.env`. |
-| **Lenguaje / Runner** | `typescript` / `tsx` | `^5.7.3` / `^4.19.3` | Tipado estático estricto (`NodeNext`) y hot-reload en desarrollo. |
-| **Formateo** | `prettier` | `^3.4.2` | Formato uniforme del código BackEnd. |
+| **Runtime & Tooling** | Bun | `1.5.0` (`@types/bun ^1.5.0`) | Runtime JS/TS nativo, gestor de paquetes (`bun.lock`), bundler y test runner (`bun test`). |
+| **Framework HTTP** | `elysia` | `^1.4.33` | API REST sobre Bun con validación TypeBox (`t`) e inferencia automática de tipos. |
+| **CORS** | `@elysiajs/cors` | `^1.4.3` | Control estricto de orígenes autorizados desde el FrontEnd. |
+| **Query Builder & Migraciones** | `kysely` / `kysely-postgres-js` | `^0.29.10` / `^5.1.0` | SQL type-safe, `CamelCasePlugin`, dialecto `postgres-js` y `Migrator` integrado. |
+| **Driver PostgreSQL** | `postgres` (`postgres-js`) | `^3.4.11` | Cliente PostgreSQL moderno y asíncrono. |
+| **Lenguaje** | `typescript` | `^5.9.3` | Chequeo estático estricto (`tsc --noEmit`). |
+| **Formateo** | `prettier` | `^3.10.3` | Formato uniforme del código BackEnd. |
 
 ### 4.3 Datos, Testing, Seguridad y Cloud (Integración Progresiva Fases 1–4)
 | Área | Stack Objetivo | Fase |
 |---|---|---|
 | **Base de Datos** | PostgreSQL `>= 15` (local / Docker en dev; Neon o Supabase con TLS en prod) | Fase 0 / 4 |
-| **Testing Unit & Integration** | Vitest + `@testing-library/svelte` (FrontEnd) · Vitest + `fastify.inject()` (BackEnd) | Fase 1 |
+| **Testing Unit & Integration** | Vitest + `@testing-library/svelte` (FrontEnd) · `bun test` + `app.handle(new Request(...))` (BackEnd) | Fase 1 |
 | **Testing E2E** | Playwright CLI headless en viewports móvil (`375px`) y desktop (`1280px`) | Fase 4 |
-| **Seguridad & Hardening** | `@fastify/helmet`, `@fastify/rate-limit`, CSP en `hooks.server.ts`, CORS estricto | Fase 4 |
-| **Observabilidad** | Pino structured logging, `/health` + `/health/ready`, Sentry | Fase 0 / 4 |
-| **Gestor de Paquetes** | `pnpm >= 9.x` en ambos repositorios | Fase 0 |
+| **Seguridad & Hardening** | Headers OWASP + `elysia-rate-limit` (BackEnd), CSP en `hooks.server.ts` (FrontEnd), CORS estricto | Fase 4 |
+| **Observabilidad** | Logging estructurado, `/health` + `/health/ready`, Sentry (`@sentry/bun` / `@sentry/sveltekit`) | Fase 0 / 4 |
+| **Gestor de Paquetes** | `bun` (BackEnd) · `pnpm >= 9.x` (FrontEnd) | Fase 0 |
 
 ---
 
@@ -83,14 +81,14 @@ Promiedos NBA opera bajo una **arquitectura bi-repositorio desacoplada** con con
 ```mermaid
 flowchart LR
     U["Usuario (Mobile / Desktop)"] --> FE["Promiedos-NBA-FrontEnd\nSvelteKit 2 + Svelte 5 (Runes)\nsrc/routes (+page.ts load) → src/lib/services"]
-    FE -- "HTTPS / JSON (CORS estricto)" --> BE["Promiedos-NBA-BackEnd\nFastify v5\nsrc/routes (JSON Schema) → src/services"]
+    FE -- "HTTPS / JSON (CORS estricto)" --> BE["Promiedos-NBA-BackEnd\nBun + Elysia\nsrc/routes (TypeBox) → src/services"]
     BE --> CACHE["Capa de Caché\nTTL por volatilidad (Fase 3)"]
-    BE --> DB[("PostgreSQL\nDrizzle ORM + postgres-js")]
+    BE --> DB[("PostgreSQL\nKysely + postgres-js")]
     EXT["Fuentes Externas NBA\n(Fase 3)"] -. "Adaptador Resiliente\nsrc/integrations/" .-> BE
 ```
 
 ### Reglas de Oro Arquitectónicas
-1. **BackEnd (`routes -> services -> db`):** Los handlers HTTP nunca ejecutan queries Drizzle; los servicios nunca importan `FastifyRequest` ni `FastifyReply`.
+1. **BackEnd (`routes -> services -> db`):** Los handlers HTTP nunca ejecutan queries Kysely; los servicios nunca importan objetos HTTP de Elysia.
 2. **FrontEnd (`routes/load -> services -> API`):** Las páginas obtienen datos en `+page.ts` / `+page.server.ts` mediante `src/lib/services/`; prohibido hacer `fetch()` directo en `onMount`.
 3. **Política Zero-Noise & Testing 1:1:** Código autoexplicativo sin comentarios innecesarios (`code-quality`), prohibido `any`, y cobertura `.spec.ts` 1:1 obligatoria en lógica de negocio desde Fase 1 (`test-enforcement`).
 4. **Regla `no-browser`:** Prohibición absoluta de usar el subagente interactivo del navegador; toda verificación se realiza por código, builds, tests CLI y terminal.
@@ -118,7 +116,7 @@ flowchart LR
 
 | Fase | Nombre | Objetivo Principal | Estado |
 |---|---|---|---|
-| **Fase 0** | Fundación y Gobierno Técnico | Scaffolds de ambos repos, conexión Drizzle/PostgreSQL, schema base, `.agent/` y `docs/`. | 🟡 En progreso |
+| **Fase 0** | Fundación y Gobierno Técnico | Scaffolds de ambos repos, conexión Kysely/PostgreSQL, schema base, `.agent/` y `docs/`. | 🟡 En progreso |
 | **Fase 1** | Core NBA & Testing Baseline | Modelo MVP completo, seeds, API base (`/games`, `/teams`, `/players`), Vitest 1:1 y layout/vistas base FrontEnd. | ⬜ Pendiente |
 | **Fase 2** | Estadísticas, Boxscores e Historia | Boxscores completos, líderes (`PPG`, `APG`, `RPG`, `BPG`, `SPG`, `Stocks`), historia y fichas ricas de franquicias. | ⬜ Pendiente |
 | **Fase 3** | Datos en Vivo, Ingesta y Caché | Sincronización automatizada con proveedor externo NBA, resiliencia, caché por TTL y refresco live accesible en UI. | ⬜ Pendiente |
@@ -133,11 +131,11 @@ flowchart LR
 
 ### ✅ In Scope (MVP — Fases 0 a 4)
 - API REST pública de solo lectura para partidos, equipos, jugadores, estadísticas y registros históricos de la NBA.
-- Persistencia relacional en PostgreSQL con migraciones versionadas en Drizzle ORM.
+- Persistencia relacional en PostgreSQL con migraciones versionadas en Kysely (`src/db/migrations/`).
 - Interfaz web en español, responsive (mobile-first) y accesible (WCAG 2.1) en SvelteKit 2 + Svelte 5.
 - Vistas principales: Dashboard de partidos del día, detalle/boxscore de partido, listado y ficha de equipos, listado y ficha de jugadores, rankings de líderes estadísticos y archivo histórico.
 - Ingesta automatizada y cacheada de datos NBA para desacoplar la experiencia del usuario de APIs externas.
-- Testing unitario (1:1 en lógica de negocio), integración (`fastify.inject()` + `load`) y E2E (Playwright).
+- Testing unitario (1:1 en lógica de negocio), integración (`app.handle(new Request(...))` / `load`) y E2E (Playwright).
 - Seguridad base (CORS estricto, Helmet, rate limiting, CSP, validación JSON Schema, secretos en entorno) y observabilidad (`/health`, Pino, Sentry).
 
 ### ❌ Out of Scope (No incluido en el MVP)
