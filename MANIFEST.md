@@ -112,16 +112,21 @@ flowchart LR
 
 ---
 
-## 7. Evolución por Etapas
+## 7. Evolución por Etapas (Fases 0–10)
 
 | Fase | Nombre | Objetivo Principal | Estado |
 |---|---|---|---|
-| **Fase 0** | Fundación y Gobierno Técnico | Scaffolds de ambos repos, conexión Kysely/PostgreSQL, schema base, `.agent/` y `docs/`. | 🟡 En progreso |
-| **Fase 1** | Core NBA & Testing Baseline | Modelo MVP completo, seeds, API base (`/games`, `/teams`, `/players`), Vitest 1:1 y layout/vistas base FrontEnd. | ⬜ Pendiente |
-| **Fase 2** | Estadísticas, Boxscores e Historia | Boxscores completos, líderes (`PPG`, `APG`, `RPG`, `BPG`, `SPG`, `Stocks`), historia y fichas ricas de franquicias. | ⬜ Pendiente |
-| **Fase 3** | Datos en Vivo, Ingesta y Caché | Sincronización automatizada con proveedor externo NBA, resiliencia, caché por TTL y refresco live accesible en UI. | ⬜ Pendiente |
-| **Fase 4** | Hardening, Observabilidad y Producción | Seguridad OWASP (Helmet, Rate Limit, CSP), Sentry/logging Pino, Playwright E2E, CI/CD y deploy productivo. | ⬜ Pendiente |
-| **Fase 5** | Expansión Multi-Liga | Generalización `League` / `Season` para JJOO, EuroLeague, EuroBasket, ACB, LNB y G League. | ⬜ Pendiente |
+| **Fase 0** | Fundación, Stack y Gobierno Técnico | Scaffolds Bun+Elysia+Kysely y SvelteKit+Svelte 5, `MANIFEST.md`, `ROADMAP.md`, `.agent/`, `docs/`, linters y CI base. | 🟡 En progreso |
+| **Fase 1** | Base de Datos, Migraciones y Seeds NBA | PostgreSQL local, `001` + `002` (`leagues`, `seasons`, franquicias, partidos), índices y `seed.ts` idempotente. | ⬜ Pendiente |
+| **Fase 2** | BackEnd Core API & Testing (`bun test`) | `createApp()`, servicios (`teams`, `games`, `players`), plugins Elysia/TypeBox y tests Unit 1:1 + Integration. | ⬜ Pendiente |
+| **Fase 3** | FrontEnd Layout, Diseño Base y Vistas Core | Navbar/Footer WCAG 2.1, `+error.svelte`, `api-client`, Vitest 1:1, Dashboard `/`, `/teams`, `/teams/[id]`, `/games/[id]`. | ⬜ Pendiente |
+| **Fase 4** | Boxscores, Jugadores y Estadísticas Avanzadas | Migración `003` boxscores/`team_season_stats`, `stats-math.ts` (`Stocks`), `/players`, `/stats` y `BoxscoreTable`. | ⬜ Pendiente |
+| **Fase 5** | Archivo Histórico e Idiosincrasia | Tablas `awards` e `historical_records`, `/api/history/*`, vista `/history` y fichas culturales de franquicias. | ⬜ Pendiente |
+| **Fase 6** | Ingesta Externa Resiliente y Capa de Caché | Adaptador `NbaDataProvider`, retries/backoff, sync incremental Kysely, `CacheStore` TTL y `GET /api/games/live`. | ⬜ Pendiente |
+| **Fase 7** | Tiempo Real en FrontEnd y Resiliencia UI | Polling con `document.visibilityState`, regiones `aria-live`, skeletons, estados vacíos y reintentos locales. | ⬜ Pendiente |
+| **Fase 8** | Seguridad, Hardening y Observabilidad | CORS estricto, headers OWASP, rate limit, CSP/`hooks.server.ts`, logs JSON, `/health/ready` y Sentry. | ⬜ Pendiente |
+| **Fase 9** | Suite E2E, Auditoría y Lanzamiento a Producción | Playwright CLI (`375px` y `1280px`), `audit`, PostgreSQL gestionado, deploy `oven/bun` + adapter FrontEnd HTTPS. | ⬜ Pendiente |
+| **Fase 10** | Expansión Multi-Liga | Rutas por liga, reglas FIBA `10` min vs NBA `12` min, JJOO, EuroLeague, EuroBasket, ACB, LNB y G League. | ⬜ Pendiente |
 
 👉 Seguimiento detallado y checklists ejecutables en **[`ROADMAP.md`](./ROADMAP.md)**.
 
@@ -129,7 +134,7 @@ flowchart LR
 
 ## 8. Delimitación Explícita de Alcance
 
-### ✅ In Scope (MVP — Fases 0 a 4)
+### ✅ In Scope (MVP — Fases 0 a 9)
 - API REST pública de solo lectura para partidos, equipos, jugadores, estadísticas y registros históricos de la NBA.
 - Persistencia relacional en PostgreSQL con migraciones versionadas en Kysely (`src/db/migrations/`).
 - Interfaz web en español, responsive (mobile-first) y accesible (WCAG 2.1) en SvelteKit 2 + Svelte 5.
