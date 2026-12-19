@@ -436,39 +436,69 @@ pnpm build
   <tbody>
     <tr>
       <td><strong>Fase 0</strong></td>
-      <td>Fundación, documentación y gobierno técnico</td>
+      <td>Fundación, stack y gobierno técnico</td>
       <td>🟡 En progreso</td>
-      <td><a href="./ROADMAP.md#fase-0--fundación-y-gobierno-técnico">Ver Fase 0</a></td>
+      <td><a href="./ROADMAP.md#fase-0--fundación-stack-y-gobierno-técnico">Ver Fase 0</a></td>
     </tr>
     <tr>
       <td><strong>Fase 1</strong></td>
-      <td>Layout base, servicios API, Dashboard <code>/</code>, <code>/teams</code>, <code>/games/[id]</code> + Vitest</td>
+      <td>Base de datos PostgreSQL, migraciones Kysely y seeds NBA</td>
       <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-1--core-nba--testing-baseline">Ver Fase 1</a></td>
+      <td><a href="./ROADMAP.md#fase-1--base-de-datos-migraciones-y-seeds-nba">Ver Fase 1</a></td>
     </tr>
     <tr>
       <td><strong>Fase 2</strong></td>
-      <td>Boxscores responsivos, <code>/players</code>, <code>/stats</code> y <code>/history</code></td>
+      <td>BackEnd Core API (<code>teams</code>, <code>games</code>, <code>players</code>) + <code>bun test</code></td>
       <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-2--estadísticas-boxscores-e-historia">Ver Fase 2</a></td>
+      <td><a href="./ROADMAP.md#fase-2--backend-core-api--testing-bun-test">Ver Fase 2</a></td>
     </tr>
     <tr>
       <td><strong>Fase 3</strong></td>
-      <td>Actualización en vivo accesible y estados degradados</td>
+      <td>FrontEnd Layout WCAG 2.1, <code>api-client</code>, Vitest 1:1 y vistas core</td>
       <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-3--datos-en-vivo-ingesta-y-caché">Ver Fase 3</a></td>
+      <td><a href="./ROADMAP.md#fase-3--frontend-layout-diseño-base-y-vistas-core">Ver Fase 3</a></td>
     </tr>
     <tr>
       <td><strong>Fase 4</strong></td>
-      <td>CSP/OWASP, Sentry, E2E Playwright y despliegue productivo</td>
+      <td>Boxscores, jugadores y estadísticas avanzadas (<code>Stocks</code>)</td>
       <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-4--hardening-observabilidad-y-producción">Ver Fase 4</a></td>
+      <td><a href="./ROADMAP.md#fase-4--boxscores-jugadores-y-estadísticas-avanzadas">Ver Fase 4</a></td>
     </tr>
     <tr>
       <td><strong>Fase 5</strong></td>
+      <td>Archivo histórico (MVP, Campeones, HoF) e idiosincrasia</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="./ROADMAP.md#fase-5--archivo-histórico-e-idiosincrasia-de-franquicias">Ver Fase 5</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 6</strong></td>
+      <td>Ingesta externa resiliente y capa de caché TTL</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="./ROADMAP.md#fase-6--ingesta-externa-resiliente-y-capa-de-caché">Ver Fase 6</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 7</strong></td>
+      <td>Tiempo real en FrontEnd (<code>aria-live</code>) y resiliencia UI</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="./ROADMAP.md#fase-7--tiempo-real-en-frontend-y-resiliencia-ui">Ver Fase 7</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 8</strong></td>
+      <td>Seguridad OWASP, CSP, rate limit y observabilidad</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="./ROADMAP.md#fase-8--seguridad-hardening-y-observabilidad">Ver Fase 8</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 9</strong></td>
+      <td>Suite E2E Playwright, auditoría y lanzamiento a producción</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="./ROADMAP.md#fase-9--suite-e2e-auditoría-y-lanzamiento-a-producción">Ver Fase 9</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 10</strong></td>
       <td>Expansión multi-liga (JJOO, EuroLeague, ACB, LNB, G League)</td>
       <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-5--expansión-multi-liga">Ver Fase 5</a></td>
+      <td><a href="./ROADMAP.md#fase-10--expansión-multi-liga">Ver Fase 10</a></td>
     </tr>
   </tbody>
 </table>
