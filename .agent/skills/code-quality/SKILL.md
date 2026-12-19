@@ -12,7 +12,7 @@ Estándares para mantener un codebase premium y legible.
 1. **Sin Comentarios**: El código debe ser autoexplicativo. Usá nombres descriptivos en lugar de comentarios.
 2. **Sin Código Muerto**: Nunca dejés bloques comentados. Si algo no se usa, se elimina.
 3. **Props Tipadas**: Declará siempre las props con `$props()` y tipos TypeScript explícitos.
-4. **Consistencia en Fetch**: Todos los llamados a la API Fastify deben hacerse a través de una función en `src/lib/services/`, nunca directamente en un componente.
+4. **Consistencia en Fetch**: Todos los llamados a la API Elysia deben hacerse a través de una función en `src/lib/services/`, nunca directamente en un componente.
 5. **Naming**:
    - Componentes Svelte: `PascalCase` (ej. `ScoreCard.svelte`).
    - Funciones y variables: `camelCase`.

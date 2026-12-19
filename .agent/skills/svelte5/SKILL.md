@@ -30,7 +30,7 @@ Directrices para construir la UI de Promiedos-NBA con Svelte 5 y SvelteKit.
 src/
 ├── lib/
 │   ├── components/     # Componentes reutilizables (átomos y organismos)
-│   ├── services/       # Funciones fetch hacia la API Fastify
+│   ├── services/       # Funciones fetch hacia la API Elysia
 │   ├── types/          # Interfaces TypeScript compartidas
 │   └── utils/          # Helpers de formateo (fechas, stats, etc.)
 └── routes/             # Páginas SvelteKit (file-based)
