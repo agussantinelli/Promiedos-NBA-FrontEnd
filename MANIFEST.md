@@ -1,0 +1,173 @@
+# 🏀 Promiedos NBA — Manifesto & Visión Integral del Proyecto
+
+> **Documento rector único y centralizado del ecosistema Promiedos NBA.**
+> Ubicado en `Promiedos-NBA-FrontEnd` e involucra de forma integral a ambos repositorios del sistema:
+> - **FrontEnd:** [`Promiedos-NBA-FrontEnd`](https://github.com/agussantinelli/Promiedos-NBA-FrontEnd) — Web App SSR/CSR (SvelteKit 2 + Svelte 5 + Vite 7 + TypeScript)
+> - **BackEnd:** [`Promiedos-NBA-BackEnd`](https://github.com/agussantinelli/Promiedos-NBA-BackEnd) — API REST (Fastify v5 + Drizzle ORM + PostgreSQL + TypeScript)
+> - **Plan Maestro Ejecutable:** [`ROADMAP.md`](./ROADMAP.md)
+
+---
+
+## 1. Intención y Visión del Proyecto
+
+**Promiedos NBA** nace con la intención de construir **la plataforma web de referencia en español** para seguir toda la actualidad e historia de la **NBA** (y, en etapas posteriores, del baloncesto internacional y argentino), combinando en un solo producto:
+
+1. **La inmediatez y lectura directa de *Promiedos*:** Entrar y ver al instante los partidos de hoy, horarios locales, marcadores en vivo y tablas limpias sin ruido visual ni publicidad invasiva.
+2. **La profundidad histórica de *Basketball Reference*:** Archivo navegable de campeones, finales, premios individuales (`MVP`, `FMVP`, `DPOY`, `ROY`, `All-Star`, `Hall of Fame`), récords y trayectoria de cada franquicia.
+3. **La claridad estadística moderna de *ESPN Stats*:** Boxscores completos, líderes de la temporada y métricas avanzadas como `PPG`, `APG`, `RPG`, `BPG`, `SPG` y **`Stocks`** (`STL + BLK`).
+4. **Identidad cultural e idiosincrasia en español:** Fichas ricas de cada franquicia (historia, estadio, colores, cultura y jugadores emblemáticos) redactadas pensando en el público hispanohablante.
+
+---
+
+## 2. Problema que Resuelve
+
+Actualmente, los aficionados hispanohablantes de la NBA enfrentan tres fricciones principales:
+1. **Fragmentación e idioma:** Los sitios estadísticos más completos (Basketball Reference, NBA.com Stats, StatMuse) están exclusivamente en inglés y no ofrecen contexto cultural ni curaduría en español.
+2. **Experiencias lentas o sobrecargadas en móvil:** Muchos portales deportivos priorizan banners, scripts pesados y navegación confusa por encima de un scoreboard claro y un boxscore legible en pantallas pequeñas.
+3. **Desconexión entre el vivo y la historia:** Resulta incómodo pasar del marcador de un partido en curso a la ficha histórica de la franquicia, sus campeonatos o los rankings acumulados de la temporada.
+
+---
+
+## 3. Propuesta de Valor
+
+- **Ultra-rápido por diseño:** BackEnd minimalista en **Fastify v5 + Drizzle ORM + PostgreSQL** y FrontEnd compilado en **SvelteKit 2 + Svelte 5 (Runes mode)** sin Virtual DOM, con SSR inicial y precarga en hover.
+- **Mobile-First y Accesible (WCAG 2.1):** Scoreboards, selectores de fecha y boxscores pensados primero para móvil, con touch targets `>= 44×44px`, navegación completa por teclado y anuncios en vivo (`aria-live`).
+- **Estadísticas y métricas claras:** Promedios y totales calculados de forma determinista y sin errores de borde (`Stocks`, `PPG`, `APG`, `RPG`, `BPG`, `SPG`, `MPG`).
+- **Arquitectura preparada para escalar:** Modelo relacional y componentes desacoplados listos para crecer de NBA hacia **JJOO**, **EuroLeague**, **EuroBasket**, **Liga ACB**, **Liga Nacional Argentina (LNB)** y **G League**.
+
+---
+
+## 4. Stack Tecnológico Completo del Ecosistema
+
+### 4.1 FrontEnd (`Promiedos-NBA-FrontEnd`)
+| Capa | Tecnología | Versión (`package.json`) | Rol en el Ecosistema |
+|---|---|---|---|
+| **Framework Web** | `@sveltejs/kit` | `^2.50.2` | File-based routing, SSR, `load` functions, hooks y error boundaries. |
+| **Motor UI** | `svelte` | `^5.54.0` | Compilador reactivo sin Virtual DOM con **Runes mode obligatorio** (`$state`, `$derived`, `$effect`, `$props`). |
+| **Build / HMR** | `vite` | `^7.3.1` | Dev server ultrarrápido y empaquetado de producción. |
+| **Plugin Compilación** | `@sveltejs/vite-plugin-svelte` | `^6.2.4` | Integración oficial Svelte 5 + Vite 7. |
+| **Adapter Deploy** | `@sveltejs/adapter-auto` | `^7.0.0` | Adaptador inicial (se fijará adapter de plataforma en Fase 4: Vercel / Cloudflare / Netlify). |
+| **Lenguaje** | `typescript` | `^5.9.3` | Tipado estático estricto (`strict: true`, `checkJs: true`). |
+| **Static Check & A11y** | `svelte-check` | `^4.4.2` | Validación de tipos TS y reglas de accesibilidad en `.svelte`. |
+| **Estilos** | CSS Nativo Scoped | — | Custom Properties en `src/app.css` + `<style>` scoped, sin frameworks CSS externos. |
+
+### 4.2 BackEnd (`Promiedos-NBA-BackEnd`)
+| Capa | Tecnología | Versión (`package.json`) | Rol en el Ecosistema |
+|---|---|---|---|
+| **Runtime** | Node.js (ESM) | `>= 22.x` (`@types/node ^22.10.7`) | Ejecución JavaScript ESM (`"type": "module"`). |
+| **Framework HTTP** | `fastify` | `^5.3.3` | API REST de alto rendimiento, plugins por dominio, JSON Schema (AJV) y Pino logger. |
+| **CORS** | `@fastify/cors` | `^10.0.2` | Control estricto de orígenes autorizados desde el FrontEnd. |
+| **ORM / SQL** | `drizzle-orm` | `^0.44.0` | Query builder SQL type-safe sin codegen ni overhead. |
+| **Driver PostgreSQL** | `postgres` (`postgres-js`) | `^3.4.7` | Cliente PostgreSQL moderno y asíncrono. |
+| **Migraciones / Studio** | `drizzle-kit` | `^0.31.0` | Generación/aplicación de migraciones SQL y Drizzle Studio. |
+| **Configuración** | `dotenv` | `^16.5.0` | Carga de variables de entorno locales desde `.env`. |
+| **Lenguaje / Runner** | `typescript` / `tsx` | `^5.7.3` / `^4.19.3` | Tipado estático estricto (`NodeNext`) y hot-reload en desarrollo. |
+| **Formateo** | `prettier` | `^3.4.2` | Formato uniforme del código BackEnd. |
+
+### 4.3 Datos, Testing, Seguridad y Cloud (Integración Progresiva Fases 1–4)
+| Área | Stack Objetivo | Fase |
+|---|---|---|
+| **Base de Datos** | PostgreSQL `>= 15` (local / Docker en dev; Neon o Supabase con TLS en prod) | Fase 0 / 4 |
+| **Testing Unit & Integration** | Vitest + `@testing-library/svelte` (FrontEnd) · Vitest + `fastify.inject()` (BackEnd) | Fase 1 |
+| **Testing E2E** | Playwright CLI headless en viewports móvil (`375px`) y desktop (`1280px`) | Fase 4 |
+| **Seguridad & Hardening** | `@fastify/helmet`, `@fastify/rate-limit`, CSP en `hooks.server.ts`, CORS estricto | Fase 4 |
+| **Observabilidad** | Pino structured logging, `/health` + `/health/ready`, Sentry | Fase 0 / 4 |
+| **Gestor de Paquetes** | `pnpm >= 9.x` en ambos repositorios | Fase 0 |
+
+---
+
+## 5. Arquitectura Base y Contrato del Sistema
+
+Promiedos NBA opera bajo una **arquitectura bi-repositorio desacoplada** con contrato REST/JSON y dependencias estrictamente unidireccionales:
+
+```mermaid
+flowchart LR
+    U["Usuario (Mobile / Desktop)"] --> FE["Promiedos-NBA-FrontEnd\nSvelteKit 2 + Svelte 5 (Runes)\nsrc/routes (+page.ts load) → src/lib/services"]
+    FE -- "HTTPS / JSON (CORS estricto)" --> BE["Promiedos-NBA-BackEnd\nFastify v5\nsrc/routes (JSON Schema) → src/services"]
+    BE --> CACHE["Capa de Caché\nTTL por volatilidad (Fase 3)"]
+    BE --> DB[("PostgreSQL\nDrizzle ORM + postgres-js")]
+    EXT["Fuentes Externas NBA\n(Fase 3)"] -. "Adaptador Resiliente\nsrc/integrations/" .-> BE
+```
+
+### Reglas de Oro Arquitectónicas
+1. **BackEnd (`routes -> services -> db`):** Los handlers HTTP nunca ejecutan queries Drizzle; los servicios nunca importan `FastifyRequest` ni `FastifyReply`.
+2. **FrontEnd (`routes/load -> services -> API`):** Las páginas obtienen datos en `+page.ts` / `+page.server.ts` mediante `src/lib/services/`; prohibido hacer `fetch()` directo en `onMount`.
+3. **Política Zero-Noise & Testing 1:1:** Código autoexplicativo sin comentarios innecesarios (`code-quality`), prohibido `any`, y cobertura `.spec.ts` 1:1 obligatoria en lógica de negocio desde Fase 1 (`test-enforcement`).
+4. **Regla `no-browser`:** Prohibición absoluta de usar el subagente interactivo del navegador; toda verificación se realiza por código, builds, tests CLI y terminal.
+
+---
+
+## 6. Dominio Funcional, Entidades y Superficie del Producto
+
+### Entidades del Dominio
+- **Implementadas en `src/db/schema.ts` (Fase 0):** `teams`, `players`, `games`, `player_stats`.
+- **Planificadas (Fases 1–2):** `leagues`, `seasons`, `team_season_stats`, `awards` (MVP, FMVP, DPOY, ROY, All-Star, Hall of Fame) y `historical_records`.
+
+### Superficie Funcional (Vistas FrontEnd ↔ Endpoints BackEnd)
+| Dominio | Vistas FrontEnd | Endpoints BackEnd | Fase |
+|---|---|---|---|
+| **Salud del Sistema** | — | `GET /health` ✅ · `GET /health/ready` ⬜ | Fase 0 / 4 |
+| **Partidos y Vivo** | `/` (Dashboard), `/games/[id]` | `GET /api/games/today`, `/by-date`, `/live`, `/:id` | Fase 1 / 3 |
+| **Franquicias** | `/teams`, `/teams/[id]` | `GET /api/teams`, `/api/teams/:id`, `/api/teams/:id/stats` | Fase 1 / 2 |
+| **Jugadores y Stats** | `/players`, `/players/[id]`, `/stats` | `GET /api/players`, `/:id`, `/:id/stats`, `/api/stats/leaders` | Fase 1 / 2 |
+| **Historia y Premios** | `/history` | `GET /api/history/mvps`, `/champions`, `/hall-of-fame`, `/all-star` | Fase 2 |
+
+---
+
+## 7. Evolución por Etapas
+
+| Fase | Nombre | Objetivo Principal | Estado |
+|---|---|---|---|
+| **Fase 0** | Fundación y Gobierno Técnico | Scaffolds de ambos repos, conexión Drizzle/PostgreSQL, schema base, `.agent/` y `docs/`. | 🟡 En progreso |
+| **Fase 1** | Core NBA & Testing Baseline | Modelo MVP completo, seeds, API base (`/games`, `/teams`, `/players`), Vitest 1:1 y layout/vistas base FrontEnd. | ⬜ Pendiente |
+| **Fase 2** | Estadísticas, Boxscores e Historia | Boxscores completos, líderes (`PPG`, `APG`, `RPG`, `BPG`, `SPG`, `Stocks`), historia y fichas ricas de franquicias. | ⬜ Pendiente |
+| **Fase 3** | Datos en Vivo, Ingesta y Caché | Sincronización automatizada con proveedor externo NBA, resiliencia, caché por TTL y refresco live accesible en UI. | ⬜ Pendiente |
+| **Fase 4** | Hardening, Observabilidad y Producción | Seguridad OWASP (Helmet, Rate Limit, CSP), Sentry/logging Pino, Playwright E2E, CI/CD y deploy productivo. | ⬜ Pendiente |
+| **Fase 5** | Expansión Multi-Liga | Generalización `League` / `Season` para JJOO, EuroLeague, EuroBasket, ACB, LNB y G League. | ⬜ Pendiente |
+
+👉 Seguimiento detallado y checklists ejecutables en **[`ROADMAP.md`](./ROADMAP.md)**.
+
+---
+
+## 8. Delimitación Explícita de Alcance
+
+### ✅ In Scope (MVP — Fases 0 a 4)
+- API REST pública de solo lectura para partidos, equipos, jugadores, estadísticas y registros históricos de la NBA.
+- Persistencia relacional en PostgreSQL con migraciones versionadas en Drizzle ORM.
+- Interfaz web en español, responsive (mobile-first) y accesible (WCAG 2.1) en SvelteKit 2 + Svelte 5.
+- Vistas principales: Dashboard de partidos del día, detalle/boxscore de partido, listado y ficha de equipos, listado y ficha de jugadores, rankings de líderes estadísticos y archivo histórico.
+- Ingesta automatizada y cacheada de datos NBA para desacoplar la experiencia del usuario de APIs externas.
+- Testing unitario (1:1 en lógica de negocio), integración (`fastify.inject()` + `load`) y E2E (Playwright).
+- Seguridad base (CORS estricto, Helmet, rate limiting, CSP, validación JSON Schema, secretos en entorno) y observabilidad (`/health`, Pino, Sentry).
+
+### ❌ Out of Scope (No incluido en el MVP)
+- Autenticación de usuarios finales, cuentas personales, favoritos persistidos o perfiles sociales.
+- Comentarios de usuarios, foros, chat en vivo o moderación de contenido generado por usuarios.
+- Apuestas deportivas, cuotas en tiempo real o integración con casas de apuestas.
+- Transmisión de video (streaming) o contenido audiovisual con derechos restringidos de la NBA.
+- Aplicaciones móviles nativas (iOS/Android) — cubierto por web mobile-first.
+- Panel administrativo complejo con RBAC (las tareas de seed/sync corren por CLI/jobs protegidos).
+- Soporte multi-idioma (el foco estratégico del MVP es 100% español).
+
+---
+
+## 9. Criterios de Éxito (Definition of Done)
+
+### DoD por Feature / PR
+1. **Arquitectura respetada:** Separación estricta de capas en BackEnd (`routes -> services -> db`) y FrontEnd (`routes/load -> services -> API`).
+2. **Tipado estricto sin errores:** `pnpm build` (BackEnd) y `pnpm check` / `pnpm build` (FrontEnd) pasan sin warnings ni uso de `any`.
+3. **Calidad y Zero-Noise:** Código limpio, sin comentarios innecesarios, sin código muerto, siguiendo `naming-conventions` y `code-quality`.
+4. **Testing 1:1:** Todo archivo nuevo en `src/services/` o `src/utils/` (y `src/lib/services/`, `src/lib/utils/` en FrontEnd) incluye su `.spec.ts` pasando.
+5. **Accesibilidad y Responsive (FrontEnd):** Cumplimiento de WCAG 2.1 (`accessibility`) y diseño mobile-first (`responsive-design`).
+6. **Documentación sincronizada:** `README.md`, `ROADMAP.md`, `.agent/AGENTS.md` y `docs/` actualizados conforme a `readme-auto-sync`.
+
+### DoD Global del MVP (Cierre de Fase 4)
+- API y Web desplegadas en producción sobre HTTPS con CORS configurado estrictamente.
+- Todos los endpoints core del MVP documentados en `Promiedos-NBA-BackEnd/docs/code/04_API_ENDPOINTS.md` y respondiendo `< 200ms` p95 en lecturas cacheadas.
+- Suites Unit, Integration y E2E ejecutándose en CI/CD en verde en ambos repositorios.
+- Auditoría de dependencias (`pnpm audit`) sin vulnerabilidades críticas/altas sin mitigar.
+- Experiencia móvil verificada sin scroll horizontal inesperado y navegación completa por teclado.
+
+---
+
+_Propiedad intelectual exclusiva de Agustín Santinelli. Ver [LICENSE](./LICENSE)._
