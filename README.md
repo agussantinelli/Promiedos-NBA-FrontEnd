@@ -292,10 +292,8 @@
 <h3>Comandos de Verificación y Calidad</h3>
 <pre><code># Chequeo estático de tipos TypeScript y accesibilidad Svelte (disponible hoy)
 pnpm check
-
 # Build de producción (disponible hoy)
 pnpm build
-
 # Suites automatizadas (se habilitarán en Fase 1 y Fase 4)
 # pnpm test
 # pnpm test:unit
