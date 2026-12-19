@@ -10,14 +10,14 @@
 | Dimensión | Estado Actual Real |
 |---|---|
 | **Fase Activa** | **Fase 0 — Fundación y Gobierno Técnico** (proyecto recién inicializado, sin lógica de negocio aún) |
-| **Repo BackEnd** | `Promiedos-NBA-BackEnd` — Fastify `^5.3.3`, Drizzle ORM `^0.44.0`, `postgres` `^3.4.7`, TypeScript `^5.7.3`, `tsx` `^4.19.3`, pnpm. |
-| **Repo FrontEnd** | `Promiedos-NBA-FrontEnd` — SvelteKit `^2.50.2`, Svelte `^5.54.0` (Runes mode), Vite `^7.3.1`, TypeScript `^5.9.3`, pnpm. |
-| **Estado BackEnd** | Solo `src/index.ts` (Fastify + CORS + `GET /health`), `src/db/index.ts` y `src/db/schema.ts` (4 tablas base: `teams`, `players`, `games`, `player_stats`). Sin `src/routes/` ni `src/services/` aún. |
+| **Repo BackEnd** | `Promiedos-NBA-BackEnd` — Bun `1.5.0`, Elysia `^1.4.33`, `@elysiajs/cors ^1.4.3`, Kysely `^0.29.10`, `kysely-postgres-js ^5.1.0`, `postgres ^3.4.11`, TypeScript `^5.9.3`. |
+| **Repo FrontEnd** | `Promiedos-NBA-FrontEnd` — SvelteKit `^2.70.4`, Svelte `^5.61.1` (Runes mode), Vite `^7.3.8`, TypeScript `^5.9.3`, pnpm. |
+| **Estado BackEnd** | Solo `src/index.ts` (Bun + Elysia + CORS + `GET /health`), `src/db/index.ts` y `src/db/schema.ts` (4 tablas base: `teams`, `players`, `games`, `player_stats`). Sin `src/routes/` ni `src/services/` aún. |
 | **Estado FrontEnd** | Scaffold inicial de SvelteKit (`+layout.svelte` + `+page.svelte` de bienvenida). Sin `src/lib/components/`, `src/lib/services/` ni páginas de dominio aún. |
-| **Testing Actual** | **BackEnd:** Unit `0` / Integration `0` / E2E `0` (runner Vitest pendiente). **FrontEnd:** Unit `0` / Integration `0` / E2E `0` (Vitest + Playwright pendientes; solo `pnpm check`). |
+| **Testing Actual** | **BackEnd:** Unit `0` / Integration `0` / E2E `0` (`bun test` integrado). **FrontEnd:** Unit `0` / Integration `0` / E2E `0` (Vitest + Playwright pendientes; solo `pnpm check`). |
 | **Puertos Locales** | BackEnd: `http://localhost:3000` (`/health`) · FrontEnd: `http://localhost:5173` · PostgreSQL: `localhost:5432` |
 | **Regla Crítica** | `no-browser` activa en ambos repos: **nunca** usar el subagente del navegador. Verificar por código, tests y terminal. |
-| **Próximo Paso Inmediato** | Completar cierre de Fase 0 (`.env.example`, ESLint real en BackEnd, CI base) e iniciar **Fase 1**: instalar Vitest en ambos repos, generar primera migración Drizzle y construir el primer vertical slice (`teams` + `games`). |
+| **Próximo Paso Inmediato** | Completar cierre de Fase 0 (`.env.example`, ESLint real en BackEnd, CI base) e iniciar **Fase 1**: ejecutar migración inicial Kysely, agregar tests 1:1 con `bun test` / Vitest y construir el primer vertical slice (`teams` + `games`). |
 
 ---
 
@@ -40,8 +40,8 @@
 
 #### BackEnd (`Promiedos-NBA-BackEnd`)
 - [x] Inicializar proyecto Node.js ESM + TypeScript strict + pnpm (`package.json`, `tsconfig.json`).
-- [x] Configurar servidor base Fastify v5 con `@fastify/cors` y endpoint `GET /health` (`src/index.ts`).
-- [x] Configurar conexión Drizzle ORM + `postgres-js` y `drizzle.config.ts`.
+- [x] Configurar servidor base Bun + Elysia con `@elysiajs/cors` y endpoint `GET /health` (`src/index.ts`).
+- [x] Configurar conexión Kysely + `kysely-postgres-js` (`CamelCasePlugin`) y migración inicial (`src/db/migrations/001_initial_schema.ts`).
 - [x] Definir tablas base iniciales en `src/db/schema.ts` (`teams`, `players`, `games`, `player_stats`).
 - [x] Estructurar documentos raíz (`README.md`), `.agent/AGENTS.md`, skills y `docs/` (`code/`, `tech/`, `guides/`), referenciando `MANIFEST.md` y `ROADMAP.md` en FrontEnd.
 - [ ] Crear `.env.example` versionado y validar variables de entorno al arranque.
@@ -65,17 +65,17 @@
 ### Fase 1 — Core NBA & Testing Baseline
 
 #### Base de Datos (`Promiedos-NBA-BackEnd`)
-- [ ] Extender `src/db/schema.ts` con `leagues`, `seasons`, campos de franquicia (`primary_color`, `arena`, `founded_year`) y tiempos/cuartos de `games`.
-- [ ] Generar y aplicar migraciones iniciales (`pnpm db:generate` → `pnpm db:migrate`).
+- [ ] Extender `src/db/schema.ts` y crear migración Kysely con `leagues`, `seasons`, campos de franquicia (`primary_color`, `arena`, `founded_year`) y tiempos/cuartos de `games`.
+- [ ] Ejecutar migraciones iniciales (`bun run db:migrate`).
 - [ ] Crear script de seed idempotente (`src/db/seed.ts`) con las 30 franquicias NBA, temporada activa y partidos/jugadores de muestra.
 
 #### BackEnd (`Promiedos-NBA-BackEnd`)
-- [ ] Refactorizar `src/index.ts` en `buildApp()` (`src/app.ts`) para habilitar testing con `app.inject()`.
-- [ ] Implementar módulos verticales siguiendo `routes -> services -> db` con JSON Schema nativo:
+- [ ] Refactorizar `src/index.ts` en `createApp()` (`src/app.ts`) para habilitar testing con `app.handle(new Request(...))`.
+- [ ] Implementar módulos verticales siguiendo `routes -> services -> db` con schemas TypeBox (`t`) nativos:
   - [ ] `GET /api/teams` y `GET /api/teams/:id`.
   - [ ] `GET /api/games/today`, `GET /api/games/by-date?date=YYYY-MM-DD`, `GET /api/games/:id`.
   - [ ] `GET /api/players` y `GET /api/players/:id`.
-- [ ] Estandarizar formato de errores HTTP (`@fastify/sensible` o error handler global).
+- [ ] Estandarizar formato de errores HTTP en `.onError(...)` global de Elysia.
 
 #### FrontEnd (`Promiedos-NBA-FrontEnd`)
 - [ ] Construir layout raíz (`+layout.svelte`) con Navbar responsive, landmarks semánticos (`<header>`, `<nav>`, `<main>`, `<footer>`) y página `+error.svelte`.
@@ -86,8 +86,8 @@
   - [ ] `/games/[id]` — Vista de detalle de partido.
 
 #### Testing & QA
-- [ ] Configurar **Vitest** en `Promiedos-NBA-BackEnd` y agregar scripts `test`, `test:unit`, `test:integration`, `test:coverage`.
-- [ ] Crear tests unitarios 1:1 (`.spec.ts`) para cada servicio creado y tests de integración con `app.inject()`.
+- [ ] Configurar estructura de testing con **`bun test`** en `Promiedos-NBA-BackEnd` (unitarios 1:1 en `src/` + integración en `tests/integration/`).
+- [ ] Crear tests unitarios 1:1 (`.spec.ts`) para cada servicio creado y tests de integración con `app.handle(new Request(...))`.
 - [ ] Configurar **Vitest** (+ `@testing-library/svelte`) en `Promiedos-NBA-FrontEnd` y cubrir `src/lib/services/` y `src/lib/utils/` 1:1.
 
 > **Criterio de verificación (Cierre Fase 1):**
@@ -152,10 +152,10 @@
 ### Fase 4 — Hardening, Observabilidad y Producción
 
 #### Seguridad & Observabilidad (BackEnd + FrontEnd)
-- [ ] Integrar `@fastify/helmet` (headers OWASP) y `@fastify/rate-limit` en BackEnd.
+- [ ] Integrar headers OWASP (`onAfterHandle` / plugin seguridad) y rate limiting (`elysia-rate-limit`) en BackEnd.
 - [ ] Configurar CORS estricto por lista blanca (`CORS_ORIGIN`) y validar configuración en producción (prohibir `*`).
 - [ ] Configurar CSP y security headers en `hooks.server.ts` del FrontEnd.
-- [ ] Estructurar logs Pino (redacción de secretos, `requestId`), endpoint `/health` con chequeo de DB (`/health/ready`) e integración de Sentry en ambos repos.
+- [ ] Estructurar logging JSON (redacción de secretos), endpoint `/health/ready` con chequeo de DB e integración de Sentry (`@sentry/bun` / `@sentry/sveltekit`).
 
 #### Testing E2E & Auditoría
 - [ ] Configurar **Playwright** en `Promiedos-NBA-FrontEnd` con suite E2E de flujos críticos (Home → Game Detail → Team → Players → History) en viewports móvil y desktop.
@@ -163,7 +163,7 @@
 
 #### Deploy en Producción
 - [ ] Provisionar PostgreSQL gestionado (Neon / Supabase) y correr migraciones productivas.
-- [ ] Desplegar `Promiedos-NBA-BackEnd` (Railway / Render / Fly.io) con health check verificado.
+- [ ] Desplegar `Promiedos-NBA-BackEnd` con imagen `oven/bun` (Railway / Render / Fly.io) y health check verificado.
 - [ ] Configurar adapter de producción en `Promiedos-NBA-FrontEnd` y desplegar (Vercel / Cloudflare / Netlify) apuntando a la API productiva.
 - [ ] Validar CI/CD completo, HTTPS, dominios, CORS real y Runbook post-deploy.
 
