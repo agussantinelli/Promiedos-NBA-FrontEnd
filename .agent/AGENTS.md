@@ -94,7 +94,7 @@ Promiedos-NBA-FrontEnd/
 ## 5. Reglas Arquitectónicas Fundamentales
 
 1. **Dependencias entre Capas:**
-   - `src/routes/**/+page.ts` (`load`) → `src/lib/services/**` → API Fastify (`Promiedos-NBA-BackEnd`).
+   - `src/routes/**/+page.ts` (`load`) → `src/lib/services/**` → API Elysia (`Promiedos-NBA-BackEnd`).
    - `src/routes/**/+page.svelte` recibe `data` de `load` y compone `src/lib/components/**`.
    - **Prohibido** hacer `fetch()` directo dentro de `onMount` o en componentes `.svelte`; todo consumo HTTP vive en `src/lib/services/`.
 2. **Svelte 5 Runes Obligatorio:**
@@ -129,7 +129,7 @@ Promiedos-NBA-FrontEnd/
 | 12 | `observability` | Error boundaries (`+error.svelte`), hooks SvelteKit y Sentry | [SKILL.md](./skills/observability/SKILL.md) |
 | 13 | `test` | Estándares de testing unitario con Vitest + Testing Library Svelte | [SKILL.md](./skills/test/SKILL.md) |
 | 14 | `test-enforcement` | Cobertura 1:1 obligatoria en `src/lib/services/` y `src/lib/utils/` | [SKILL.md](./skills/test-enforcement/SKILL.md) |
-| 15 | `integration-testing` | Tests de integración de `load` functions y contratos con API Fastify | [SKILL.md](./skills/integration-testing/SKILL.md) |
+| 15 | `integration-testing` | Tests de integración de `load` functions y contratos con API Elysia | [SKILL.md](./skills/integration-testing/SKILL.md) |
 | 16 | `e2e-testing` | Tests End-to-End con Playwright en viewports móvil y desktop | [SKILL.md](./skills/e2e-testing/SKILL.md) |
 | 17 | `production-deploy` | Adapters SvelteKit, variables productivas, build, preview y verificación CORS | [SKILL.md](./skills/production-deploy/SKILL.md) |
 | 18 | `no-browser` | Prohibición absoluta del subagente del navegador en Promiedos-NBA | [SKILL.md](./skills/no-browser/SKILL.md) |
