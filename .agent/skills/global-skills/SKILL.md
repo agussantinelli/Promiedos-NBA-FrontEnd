@@ -5,19 +5,31 @@ description: Catálogo central de skills de diseño y arquitectura frontend para
 
 # 📚 Promiedos-NBA FrontEnd — Skills Catalog
 
-Índice de todas las directrices de diseño y arquitectura del FrontEnd. Cada skill define reglas que el agente y los desarrolladores **DEBEN** respetar.
+Índice maestro de todas las directrices normativas del FrontEnd. Cada skill define reglas que agentes y desarrolladores **DEBEN** respetar junto con [`.agent/AGENTS.md`](../../AGENTS.md).
 
-## ⚡ Skills disponibles
+## ⚡ Catálogo Completo de Skills
 
-- **[svelte5](.agent/skills/svelte5/SKILL.md)**: Reglas para componentes Svelte 5 (runes, `$state`, `$props`) y arquitectura de rutas SvelteKit.
-- **[responsive-design](.agent/skills/responsive-design/SKILL.md)**: Diseño mobile-first, breakpoints y layouts fluidos para Promiedos-NBA.
-- **[code-quality](.agent/skills/code-quality/SKILL.md)**: Política "Sin Comentarios", naming conventions (Svelte/SvelteKit) y reglas de legibilidad.
-- **[accessibility](.agent/skills/accessibility/SKILL.md)**: Reglas obligatorias para garantizar la accesibilidad web (A11y) en Promiedos-NBA.
-- **[readme-auto-sync](.agent/skills/readme-auto-sync/SKILL.md)**: Reglas para mantener el README.md sincronizado con la estructura actual del proyecto.
-- **[skill-generator](.agent/skills/skill-generator/SKILL.md)**: Herramienta para crear nuevas skills siguiendo el estándar del proyecto.
+1. **[global-context](../global-context/SKILL.md):** Regla maestra — arquitectura SvelteKit 2 + Svelte 5 y flujo de implementación.
+2. **[global-skills](./SKILL.md):** Este índice maestro de skills del FrontEnd.
+3. **[skill-generator](../skill-generator/SKILL.md):** Estándar y plantilla para crear y registrar nuevas skills.
+4. **[readme-auto-sync](../readme-auto-sync/SKILL.md):** Sincronización obligatoria de `README.md`, `AGENTS.md` y coordinación con `MANIFEST.md`/`ROADMAP.md`.
+5. **[code-quality](../code-quality/SKILL.md):** Política Sin Comentarios, Zero-Noise, props tipadas y fetch centralizado.
+6. **[naming-conventions](../naming-conventions/SKILL.md):** Convenciones de archivos Svelte, rutas SvelteKit, servicios, tipos y variables CSS.
+7. **[svelte5](../svelte5/SKILL.md):** Runes (`$state`, `$derived`, `$effect`, `$props`), `load` functions y CSS scoped.
+8. **[responsive-design](../responsive-design/SKILL.md):** Diseño mobile-first, breakpoints consistentes, touch targets y scoreboards móviles.
+9. **[accessibility](../accessibility/SKILL.md):** Estándar WCAG 2.1 (`aria-label`, `aria-hidden`, teclado, `aria-live`, landmarks).
+10. **[nba-domain](../nba-domain/SKILL.md):** Presentación de dominio NBA en español: marcadores, boxscores, métricas y Stocks.
+11. **[security](../security/SKILL.md):** Prevención XSS, variables `PUBLIC_` vs privadas, CSP y validación de contratos API.
+12. **[observability](../observability/SKILL.md):** `+error.svelte`, `hooks.client.ts`/`hooks.server.ts` y Sentry.
+13. **[test](../test/SKILL.md):** Estándares de testing unitario con Vitest y Testing Library Svelte.
+14. **[test-enforcement](../test-enforcement/SKILL.md):** Cobertura 1:1 obligatoria para `src/lib/services/` y `src/lib/utils/`.
+15. **[integration-testing](../integration-testing/SKILL.md):** Tests de integración de `load` functions y contratos con `Promiedos-NBA-BackEnd`.
+16. **[e2e-testing](../e2e-testing/SKILL.md):** Tests E2E con Playwright para flujos críticos en móvil y desktop.
+17. **[production-deploy](../production-deploy/SKILL.md):** Adapters SvelteKit, variables de entorno, build/preview y CORS productivo.
+18. **[no-browser](../no-browser/SKILL.md):** Prohibición absoluta del subagente del navegador en Promiedos-NBA.
 
 ## 🛠️ Uso
 
-1. **Antes de codear**: Consultá la skill relevante antes de implementar una nueva feature.
-2. **Consistencia**: Si una skill define un patrón, seguilo estrictamente.
-3. **Actualización**: Al establecer un nuevo patrón arquitectónico, actualizá la skill correspondiente o creá una nueva con `skill-generator`.
+1. **Antes de codear:** Consultá las skills relevantes a tu cambio.
+2. **Consistencia:** Si una skill define un patrón, seguilo estrictamente.
+3. **Actualización:** Al incorporar un nuevo patrón, creá o actualizá la skill usando `skill-generator`.
