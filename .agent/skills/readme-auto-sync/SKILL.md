@@ -12,6 +12,9 @@ Directrices obligatorias para mantener la documentación del FrontEnd alineada c
 0. **Formato HTML Obligatorio en `README.md`:**
    - `README.md` **siempre se escribe en HTML puro** (`<h1>`, `<h2>`, `<h3>`, `<p>`, `<ul>`, `<table>`, `<pre><code>`, `<a href="...">`, `<hr/>`). Nunca mezclar sintaxis Markdown (`##`, `|---|`, `` ``` ``) dentro de `README.md`.
 
+0b. **Sección Obligatoria en Documentos Técnicos (`docs/tech/`):**
+   - Cada vez que se cree o actualice un documento dedicado a una tecnología específica en `docs/tech/` (ej.: motor Svelte 5 / SvelteKit, librerías de UI/testing), **debe comenzar obligatoriamente con la sección `## 1. Rol en el FrontEnd`** explicando qué responsabilidades cumple en el proyecto, qué límites tiene y cómo encaja con el resto de las capas.
+
 1. **Estructura del Proyecto (`README.md` y `.agent/AGENTS.md`):**
    - **CUÁNDO:** Al crear, mover o eliminar archivos/carpetas clave en `src/`, `.agent/` o `docs/`.
    - **QUÉ HACER:** Actualizar el árbol real en `README.md` (`<pre><code>`) y en `.agent/AGENTS.md`.
