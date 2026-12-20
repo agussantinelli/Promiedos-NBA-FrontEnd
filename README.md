@@ -17,16 +17,17 @@
 </div>
 
 <div align="center">
-  <img src="https://img.shields.io/badge/Web%20Live-Pre--Production%20(Fase%200%20%E2%9C%85)-yellow?style=for-the-badge&logo=statuspage&logoColor=black" alt="Live Status"/>
-  <img src="https://img.shields.io/badge/Tests-0%20Unit%20%7C%200%20Int%20%7C%200%20E2E-lightgrey?style=for-the-badge&logo=vitest&logoColor=black" alt="Testing Status"/>
+  <img src="https://img.shields.io/badge/Web%20Live-Local%20Core%20(Fase%204%20%E2%9C%85)-2ea44f?style=for-the-badge&logo=statuspage&logoColor=white" alt="Live Status"/>
+  <img src="https://img.shields.io/badge/Tests-19%20Unit%20%7C%205%20Int%20%7C%200%20E2E-2ea44f?style=for-the-badge&logo=vitest&logoColor=white" alt="Testing Status"/>
   <img src="https://img.shields.io/badge/CI%2FCD-GitHub%20Actions%20(CI%20Base)-2ea44f?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI/CD Status"/>
   <img src="https://img.shields.io/badge/A11y-WCAG%202.1%20Target-2ea44f?style=for-the-badge" alt="WCAG 2.1"/>
 </div>
 
 <div align="center">
-  <img src="https://img.shields.io/badge/SvelteKit-2.50.2-FF3E00?style=for-the-badge&logo=svelte&logoColor=white" alt="SvelteKit"/>
-  <img src="https://img.shields.io/badge/Svelte-5.54.0%20(Runes)-FF3E00?style=for-the-badge&logo=svelte&logoColor=white" alt="Svelte 5"/>
-  <img src="https://img.shields.io/badge/Vite-7.3.1-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite"/>
+  <img src="https://img.shields.io/badge/SvelteKit-2.70.4-FF3E00?style=for-the-badge&logo=svelte&logoColor=white" alt="SvelteKit"/>
+  <img src="https://img.shields.io/badge/Svelte-5.61.1%20(Runes)-FF3E00?style=for-the-badge&logo=svelte&logoColor=white" alt="Svelte 5"/>
+  <img src="https://img.shields.io/badge/Vite-7.3.8-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite"/>
+  <img src="https://img.shields.io/badge/Eden%20Treaty-1.4.9-6366F1?style=for-the-badge" alt="Eden Treaty"/>
   <img src="https://img.shields.io/badge/TypeScript-5.9.3-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript"/>
   <img src="https://img.shields.io/badge/pnpm-Package%20Manager-F69220?style=for-the-badge&logo=pnpm&logoColor=white" alt="pnpm"/>
 </div>
@@ -233,6 +234,12 @@
       <td>Tipado estático estricto (<code>strict: true</code>, <code>checkJs: true</code>).</td>
     </tr>
     <tr>
+      <td><strong>Cliente HTTP Tipado</strong></td>
+      <td><code>@elysiajs/eden</code></td>
+      <td><code>^1.4.0</code></td>
+      <td>Cliente <strong>Eden Treaty</strong> con type-safety end-to-end y <code>fetcher</code> compatible con SvelteKit <code>load()</code>.</td>
+    </tr>
+    <tr>
       <td><strong>Iconografía UI</strong></td>
       <td><code>@lucide/svelte</code></td>
       <td><code>^1.94.0</code></td>
@@ -334,7 +341,7 @@ pnpm build
 │   └── guides/                             # Setup, testing, convenciones, A11y/responsive, deploy y runbook
 ├── src/
 │   ├── lib/
-│   │   ├── api/                            # Cliente HTTP base (PUBLIC_API_URL, ApiError) (+ tests/)
+│   │   ├── api/                            # Cliente Eden Treaty (client.ts, contract.ts, tests/)
 │   │   ├── assets/                         # Favicon y variantes de logo de marca
 │   │   ├── components/                     # UI Svelte 5 (common/, layout/, widgets/)
 │   │   ├── services/                       # Servicios HTTP por dominio (+ tests/)
@@ -384,8 +391,9 @@ pnpm build
     <a href="./docs/tech/01_FRONTEND_STACK.md"><code>01_FRONTEND_STACK.md</code></a> ·
     <a href="./docs/tech/02_SVELTE5.md"><code>02_SVELTE5.md</code></a> ·
     <a href="./docs/tech/03_SVELTEKIT.md"><code>03_SVELTEKIT.md</code></a> ·
-    <a href="./docs/tech/04_API_INTEGRATION_AND_RESILIENCE.md"><code>04_API_INTEGRATION_AND_RESILIENCE.md</code></a> ·
-    <a href="./docs/tech/05_OBSERVABILITY_AND_HOSTING.md"><code>05_OBSERVABILITY_AND_HOSTING.md</code></a>
+    <a href="./docs/tech/04_EDEN_TREATY.md"><code>04_EDEN_TREATY.md</code></a> ·
+    <a href="./docs/tech/05_API_INTEGRATION_AND_RESILIENCE.md"><code>05_API_INTEGRATION_AND_RESILIENCE.md</code></a> ·
+    <a href="./docs/tech/06_OBSERVABILITY_AND_HOSTING.md"><code>06_OBSERVABILITY_AND_HOSTING.md</code></a>
   </li>
   <li>
     <strong>Guías Prácticas y Operación (<a href="./docs/guides/"><code>docs/guides/</code></a>):</strong>
@@ -440,9 +448,9 @@ pnpm build
     </tr>
     <tr>
       <td><strong>Fase 4</strong></td>
-      <td>Investigación de APIs en tiempo real y cliente HTTP (<code>Eden Treaty</code> / <code>ky</code>)</td>
-      <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-4--investigación-de-apis-en-tiempo-real-y-cliente-http">Ver Fase 4</a></td>
+      <td>Investigación de APIs en tiempo real y migración a <strong>Eden Treaty</strong> (<code>@elysiajs/eden</code>)</td>
+      <td>✅ Completada</td>
+      <td><a href="./ROADMAP.md#fase-4--investigación-de-apis-en-tiempo-real-y-migración-a-eden-treaty">Ver Fase 4</a></td>
     </tr>
     <tr>
       <td><strong>Fase 5</strong></td>
