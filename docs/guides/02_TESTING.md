@@ -4,15 +4,15 @@
 
 ---
 
-## 1. Estado Real Actual (Fase 0)
+## 1. Estado Real Actual (Fase 3 completada)
 
 | Tipo de Prueba | Archivos Actuales | Casos Actuales | Estado |
 |---|---|---|---|
-| **Unit Tests** | `0` | `0` | Pendiente de instalar **Vitest** + `@testing-library/svelte` en **Fase 1** |
-| **Integration Tests** | `0` | `0` | Pendiente de pruebas de `load` functions + servicios en **Fase 1** |
-| **E2E Tests** | `0` | `0` | Pendiente de instalar **Playwright** en **Fase 4** |
+| **Unit Tests** | `6` | `19` | **Vitest `5.1.2`** activo en `src/lib/{api,services,utils}/tests/*.spec.ts` |
+| **Integration Tests** | `1` | `5` | Tests de `load()` + propagación de errores en `tests/integration/routes-load.integration.spec.ts` |
+| **E2E Tests** | `0` | `0` | Pendiente de instalar **Playwright** en **Fase 9** |
 
-> **Verificación estática disponible hoy (Fase 0):** `pnpm check` (`svelte-kit sync && svelte-check`) y `pnpm build`.
+> **Verificación estática y suite actual:** `pnpm check`, `pnpm lint`, `pnpm test` (`24 pass`) y `pnpm build`.
 
 ---
 
@@ -20,35 +20,41 @@
 
 ```mermaid
 flowchart TB
-    E2E["E2E (Playwright CLI — Fase 4)\nFlujos completos en móvil (375px) y desktop (1280px)"]
-    INT["Integration (Vitest — Fase 1+)\nload functions (+page.ts) + contratos API + propagación de errores"]
-    UNIT["Unit (Vitest + Testing Library Svelte — Cobertura 1:1)\nsrc/lib/services/*.spec.ts · src/lib/utils/*.spec.ts · widgets/*.spec.ts"]
+    E2E["E2E (Playwright CLI — Fase 9)\nFlujos completos en móvil (375px) y desktop (1280px)"]
+    INT["Integration (Vitest — Activo)\nload functions (+page.ts) + contratos API + propagación de errores"]
+    UNIT["Unit (Vitest — Cobertura 1:1 en tests/)\nsrc/lib/api/tests/*.spec.ts · src/lib/services/tests/*.spec.ts · src/lib/utils/tests/*.spec.ts"]
 
     E2E --- INT --- UNIT
 ```
 
 ---
 
-## 3. Catálogo de Suites (Planificadas)
+## 3. Catálogo de Suites
 
 | Suite | Ubicación | Tipo | Qué valida | Estado |
 |---|---|---|---|---|
-| `api-client.spec.ts` | `src/lib/services/` | Unit | `PUBLIC_API_URL`, timeouts, `ApiError` en `404`/`500` | ⬜ Fase 1 |
-| `game-service.spec.ts` / `team-service.spec.ts` | `src/lib/services/` | Unit | Parseo y llamadas a `/api/games/*` y `/api/teams/*` | ⬜ Fase 1 |
-| `format-stats.spec.ts` | `src/lib/utils/` | Unit | Redondeo de `PPG`/`Stocks`, estados `live`/`final`, `—` ante nulos | ⬜ Fase 1–2 |
-| `ScoreCard.spec.ts` / `BoxscoreTable.spec.ts` | `src/lib/components/widgets/` | Unit | Renderizado accesible por roles (`getByRole`) y teclado | ⬜ Fase 1–2 |
-| `routes-load.integration.spec.ts` | `tests/integration/` | Integration | `load()` de `/`, `/games/[id]`, `/teams/[id]` y manejo de `404` | ⬜ Fase 1 |
-| `home-scoreboard.e2e.spec.ts` | `tests/e2e/` | E2E | Flujo Dashboard → Partido → Equipo en móvil y desktop | ⬜ Fase 4 |
-| `stats-history.e2e.spec.ts` | `tests/e2e/` | E2E | Rankings de líderes, filtros de jugadores y vistas históricas | ⬜ Fase 4 |
+| `client.spec.ts` | `src/lib/api/tests/` | Unit | `PUBLIC_API_URL` en `.env`, timeouts `504`/`503`, `ApiError` en `404`/`500` | ✅ Activa (`4` tests) |
+| `game-service.spec.ts` / `team-service.spec.ts` / `player-service.spec.ts` / `standing-service.spec.ts` | `src/lib/services/tests/` | Unit | Parseo y llamadas a `/api/games/*`, `/api/teams/*`, `/api/players/*`, `/api/standings` | ✅ Activa (`9` tests) |
+| `format-game.spec.ts` | `src/lib/utils/tests/` | Unit | Estados `scheduled`/`live`/`final`, horas locales, `—` ante nulos, fechas NBA | ✅ Activa (`6` tests) |
+| `routes-load.integration.spec.ts` | `tests/integration/` | Integration | `load()` de `/`, `/teams`, `/teams/[id]`, `/games/[id]` y manejo de `400`/`404` | ✅ Activa (`5` tests) |
+| `ScoreCard.spec.ts` / `BoxscoreTable.spec.ts` | `src/lib/components/widgets/tests/` | Unit | Renderizado accesible por roles (`getByRole`) y teclado | ⬜ Fase 4 |
+| `home-scoreboard.e2e.spec.ts` | `tests/e2e/` | E2E | Flujo Dashboard → Posiciones → Partido → Equipo en móvil y desktop | ⬜ Fase 9 |
+| `stats-history.e2e.spec.ts` | `tests/e2e/` | E2E | Rankings de líderes, filtros de jugadores y vistas históricas | ⬜ Fase 9 |
 
 ---
 
 ## 4. Comandos de Ejecución y Auditoría
 
-### Comandos actuales (Fase 0)
+### Comandos actuales
 ```bash
 # Chequeo estático de TypeScript y accesibilidad Svelte
 pnpm check
+
+# Linter ESLint + plugin Svelte
+pnpm lint
+
+# Tests unitarios e integración con Vitest
+pnpm test
 
 # Build de producción
 pnpm build
