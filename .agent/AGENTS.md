@@ -43,7 +43,7 @@
 Promiedos-NBA-FrontEnd/
 ├── .agent/
 │   ├── AGENTS.md                 # Esta guía operativa
-│   └── skills/<skill>/SKILL.md   # 18 skills normativas atómicas
+│   └── skills/<skill>/SKILL.md   # 19 skills normativas atómicas
 ├── docs/
 │   ├── code/                     # Arquitectura, módulos/dominio, seguridad, UI/rutas y ADRs
 │   ├── tech/                     # Stack, motor Svelte 5/Kit, integración API y hosting
@@ -51,6 +51,7 @@ Promiedos-NBA-FrontEnd/
 ├── src/
 │   ├── lib/
 │   │   ├── assets/favicon.svg    # Asset inicial
+│   │   ├── types/                # DTOs de API espejados del BackEnd (game, player, team)
 │   │   └── index.ts              # Entrypoint de $lib
 │   ├── routes/
 │   │   ├── +layout.svelte        # Layout raíz (Svelte 5 $props + children snippet)
@@ -129,7 +130,8 @@ Promiedos-NBA-FrontEnd/
 | 12 | `observability` | Error boundaries (`+error.svelte`), hooks SvelteKit y Sentry | [SKILL.md](./skills/observability/SKILL.md) |
 | 13 | `test` | Estándares de testing unitario con Vitest + Testing Library Svelte | [SKILL.md](./skills/test/SKILL.md) |
 | 14 | `test-enforcement` | Cobertura 1:1 obligatoria en `src/lib/services/` y `src/lib/utils/` | [SKILL.md](./skills/test-enforcement/SKILL.md) |
-| 15 | `integration-testing` | Tests de integración de `load` functions y contratos con API Elysia | [SKILL.md](./skills/integration-testing/SKILL.md) |
-| 16 | `e2e-testing` | Tests End-to-End con Playwright en viewports móvil y desktop | [SKILL.md](./skills/e2e-testing/SKILL.md) |
-| 17 | `production-deploy` | Adapters SvelteKit, variables productivas, build, preview y verificación CORS | [SKILL.md](./skills/production-deploy/SKILL.md) |
-| 18 | `no-browser` | Prohibición absoluta del subagente del navegador en Promiedos-NBA | [SKILL.md](./skills/no-browser/SKILL.md) |
+| 15 | `test-structure` | Organización de unit tests en subcarpetas `tests/` por directorio | [SKILL.md](./skills/test-structure/SKILL.md) |
+| 16 | `integration-testing` | Tests de integración de `load` functions y contratos con API Elysia | [SKILL.md](./skills/integration-testing/SKILL.md) |
+| 17 | `e2e-testing` | Tests End-to-End con Playwright en viewports móvil y desktop | [SKILL.md](./skills/e2e-testing/SKILL.md) |
+| 18 | `production-deploy` | Adapters SvelteKit, variables productivas, build, preview y verificación CORS | [SKILL.md](./skills/production-deploy/SKILL.md) |
+| 19 | `no-browser` | Prohibición absoluta del subagente del navegador en Promiedos-NBA | [SKILL.md](./skills/no-browser/SKILL.md) |

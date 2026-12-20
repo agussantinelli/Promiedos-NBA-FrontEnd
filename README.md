@@ -314,82 +314,29 @@ pnpm build
 <pre><code>Promiedos-NBA-FrontEnd/
 ├── .agent/
 │   ├── AGENTS.md                           # Guía operativa maestra para agentes IA y devs
-│   └── skills/                             # Skills normativas atómicas (18 skills)
-│       ├── accessibility/SKILL.md
-│       ├── code-quality/SKILL.md
-│       ├── e2e-testing/SKILL.md
-│       ├── global-context/SKILL.md
-│       ├── global-skills/SKILL.md
-│       ├── integration-testing/SKILL.md
-│       ├── naming-conventions/SKILL.md
-│       ├── nba-domain/SKILL.md
-│       ├── no-browser/SKILL.md
-│       ├── observability/SKILL.md
-│       ├── production-deploy/SKILL.md
-│       ├── readme-auto-sync/SKILL.md
-│       ├── responsive-design/SKILL.md
-│       ├── security/SKILL.md
-│       ├── skill-generator/SKILL.md
-│       ├── svelte5/SKILL.md
-│       ├── test/SKILL.md
-│       └── test-enforcement/SKILL.md
-├── .github/
-│   └── workflows/
-│       └── ci.yml                          # CI base (check, lint, build)
-├── .vscode/
-│   └── extensions.json
+│   └── skills/                             # 19 skills normativas atómicas
+├── .github/workflows/ci.yml                # CI base (check, lint, build)
 ├── docs/
-│   ├── code/
-│   │   ├── 01_ARCHITECTURE.md              # Capas SSR/CSR, árbol, encastre y navegación
-│   │   ├── 02_MODULES_AND_DOMAIN.md        # Módulos NBA, Runes y estado/caché cliente
-│   │   ├── 03_SECURITY.md                  # XSS, PUBLIC_* vs privadas, CSP y CORS
-│   │   ├── 04_UI_SYSTEM_AND_ROUTES.md      # Rutas SvelteKit, breakpoints CSS y WCAG 2.1
-│   │   └── 05_DESIGN_DECISIONS.md          # ADRs numerados (ADR-01..ADR-05)
-│   ├── tech/
-│   │   ├── 01_FRONTEND_STACK.md            # Stack completo, versiones y scripts
-│   │   ├── 02_SVELTE5.md                   # Svelte 5, Runes mode, snippets y CSS scoped
-│   │   ├── 03_SVELTEKIT.md                 # Routing, SSR/CSR, load functions y adapters
-│   │   ├── 04_API_INTEGRATION_AND_RESILIENCE.md # Servicios HTTP, timeouts y live refresh
-│   │   └── 05_OBSERVABILITY_AND_HOSTING.md # +error.svelte, hooks, Sentry y edge hosting
-│   └── guides/
-│       ├── 01_GETTING_STARTED.md           # Setup local paso a paso
-│       ├── 02_TESTING.md                   # Pirámide de pruebas y auditoría
-│       ├── 03_CONVENTIONS.md               # Convenciones Svelte 5 / TS / CSS
-│       ├── 04_RESPONSIVE_AND_A11Y_AUDIT.md # Guía mobile-first y checklist WCAG 2.1
-│       ├── 05_PRODUCTION_DEPLOY.md         # Manual de deploy en producción
-│       └── 06_TROUBLESHOOTING_RUNBOOK.md   # Runbook de incidencias y diagnóstico
+│   ├── code/                               # Arquitectura, módulos/dominio, seguridad, UI/rutas y ADRs
+│   ├── tech/                               # Stack, Svelte 5, SvelteKit, integración API y hosting
+│   └── guides/                             # Setup, testing, convenciones, A11y/responsive, deploy y runbook
 ├── src/
 │   ├── lib/
-│   │   ├── assets/
-│   │   │   └── favicon.svg
+│   │   ├── assets/                         # Assets internos
+│   │   ├── types/                          # DTOs compartidos con el BackEnd
 │   │   └── index.ts
 │   ├── public/                             # Prototipos de marca (5 variantes de logo)
-│   │   ├── logo-app-icon.png
-│   │   ├── logo-escudo-completo.png
-│   │   ├── logo-horizontal-tagline.png
-│   │   ├── logo-isotipo-p.png
-│   │   └── logo-navbar-horizontal.png
 │   ├── routes/
 │   │   ├── +layout.svelte                  # Layout raíz Svelte 5 ($props)
-│   │   └── +page.svelte                    # Página inicial (scaffold Fase 0)
+│   │   └── +page.svelte                    # Página inicial
 │   ├── app.css                             # Design tokens, breakpoints y reset accesible
-│   ├── app.d.ts
 │   └── app.html                            # Template HTML base (lang="es")
-├── static/
 ├── .env.example                            # Plantilla versionada de variables públicas
-├── .gitignore
-├── .npmrc
-├── .prettierrc                             # Configuración Prettier + plugin Svelte
-├── eslint.config.js                        # Configuración ESLint + plugin Svelte
-├── LICENSE                                 # Copyright All Rights Reserved
 ├── MANIFEST.md                             # Visión, alcance y DoD (centralizado para ambos repos)
 ├── package.json
-├── pnpm-lock.yaml
-├── README.md
 ├── ROADMAP.md                              # Plan maestro por fases (centralizado para ambos repos)
 ├── svelte.config.js                        # Configuración SvelteKit + runes: true
-├── tsconfig.json
-└── vite.config.ts
+└── tsconfig.json
 </code></pre>
 
 <hr/>
@@ -405,7 +352,7 @@ pnpm build
 <h3>Documentación para Agentes IA (<code>.agent/</code>)</h3>
 <ul>
   <li><a href="./.agent/AGENTS.md"><strong><code>.agent/AGENTS.md</code></strong></a> — Guía operativa maestra, reglas arquitectónicas y catálogo numerado de skills.</li>
-  <li><a href="./.agent/skills/global-skills/SKILL.md"><strong><code>.agent/skills/global-skills/SKILL.md</code></strong></a> — Índice central de las 18 skills normativas del FrontEnd.</li>
+  <li><a href="./.agent/skills/global-skills/SKILL.md"><strong><code>.agent/skills/global-skills/SKILL.md</code></strong></a> — Índice central de las 19 skills normativas del FrontEnd.</li>
 </ul>
 
 <h3>Documentación Técnica Profunda (<code>docs/</code>)</h3>
@@ -468,7 +415,7 @@ pnpm build
     <tr>
       <td><strong>Fase 2</strong></td>
       <td>BackEnd Core API (<code>teams</code>, <code>games</code>, <code>players</code>) + <code>bun test</code></td>
-      <td>⬜ Pendiente</td>
+      <td>✅ Completada</td>
       <td><a href="./ROADMAP.md#fase-2--backend-core-api--testing-bun-test">Ver Fase 2</a></td>
     </tr>
     <tr>
