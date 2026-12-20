@@ -176,9 +176,12 @@ Filtrado de equipos por conferencia sin re-renders innecesarios ni `useMemo`:
 
 ---
 
-## 6. Reglas de Componentes y Frontera de Capas
+## 6. Reglas y Anti-Patrones Obligatorios en Svelte 5
 
 - **Runes Mode Obligatorio (`svelte.config.js`):** Prohibida sintaxis legacy de Svelte 4 (`export let`, `$:`, `<slot />`, `createEventDispatcher`).
-- **Solo `<script lang="ts">`:** Tipado estricto en todos los componentes.
-- **Cero lógica de fetching en componentes:** Los componentes reciben datos por `$props()` desde las páginas SvelteKit (`+page.svelte` ← `+page.ts`), nunca llaman `fetch()` en `onMount`.
-- **Cero lógica pesada en plantillas:** Transformaciones y formateos (`format-game.ts`, `format-stats.ts`) viven en `<script>` o `src/lib/utils/` con tests 1:1.
+- **Donde Viven los Runes:** Solo en `.svelte` y `.svelte.ts`/`.svelte.js`; **nunca** en `+page.ts`, `+page.server.ts` ni en `src/lib/services/`.
+- **`$derived` vs `$effect`:** Usar siempre `$derived()` / `$derived.by()` para valores calculados; prohibido usar `$effect()` para sincronizar estado derivado. Si se usa `$effect()` para timers/listeners, retornar siempre su cleanup (`return () => clearInterval(id)`).
+- **Keys en `{#each}`:** Todo bucle dinámico debe llevar clave explícita (`{#each games as game (game.id)}`) para actualizaciones seguras de marcadores en vivo.
+- **`$state.raw` para Tablas Grandes:** Preferir `$state.raw()` para arrays de boxscores o rankings que se reemplazan completos.
+- **Solo `<script lang="ts">` y Cero Fetching en Componentes:** Los componentes reciben datos vía `$props()` desde `load`, nunca llaman `fetch()` en `onMount`.
+- **Cero Lógica Pesada en Plantillas:** Transformaciones y formateos (`format-game.ts`, `format-stats.ts`) viven en `<script>` o `src/lib/utils/` con tests 1:1.
