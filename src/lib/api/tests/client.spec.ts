@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { env } from '$env/dynamic/public';
 import { ApiError, apiGet } from '../client';
 
 describe('api-client', () => {
@@ -76,7 +77,8 @@ describe('api-client', () => {
 	});
 
 	it('throws ApiError 500 when baseUrl and PUBLIC_API_URL are missing', async () => {
-		vi.stubEnv('PUBLIC_API_URL', '');
+		const original = env.PUBLIC_API_URL;
+		env.PUBLIC_API_URL = '';
 		try {
 			await expect(
 				apiGet('/api/teams', {
@@ -88,7 +90,7 @@ describe('api-client', () => {
 				message: 'Missing required environment variable: PUBLIC_API_URL',
 			});
 		} finally {
-			vi.unstubAllEnvs();
+			env.PUBLIC_API_URL = original;
 		}
 	});
 });
