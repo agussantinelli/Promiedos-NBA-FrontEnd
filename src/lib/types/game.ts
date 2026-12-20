@@ -26,3 +26,8 @@ export interface GameDto {
   homeTeam: GameTeamDto;
   awayTeam: GameTeamDto;
 }
+
+export interface TodayGamesDto {
+  date: string;
+  games: GameDto[];
+}
