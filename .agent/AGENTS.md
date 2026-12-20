@@ -43,19 +43,25 @@
 Promiedos-NBA-FrontEnd/
 ├── .agent/
 │   ├── AGENTS.md                 # Esta guía operativa
-│   └── skills/<skill>/SKILL.md   # 19 skills normativas atómicas
+│   └── skills/<skill>/SKILL.md   # 20 skills normativas atómicas
 ├── docs/
 │   ├── code/                     # Arquitectura, módulos/dominio, seguridad, UI/rutas y ADRs
 │   ├── tech/                     # Stack, motor Svelte 5/Kit, integración API y hosting
 │   └── guides/                   # Setup, testing, convenciones, responsive/A11y, deploy y runbook
 ├── src/
 │   ├── lib/
-│   │   ├── assets/favicon.svg    # Asset inicial
-│   │   ├── types/                # DTOs de API espejados del BackEnd (game, player, team)
+│   │   ├── assets/               # Favicon y variantes de logo de marca
+│   │   ├── components/           # common/, layout/, widgets/ (Svelte 5 Runes)
+│   │   ├── services/             # Cliente HTTP + servicios por dominio (+ tests/)
+│   │   ├── types/                # DTOs de API espejados del BackEnd
+│   │   ├── utils/                # Formateadores NBA (+ tests/)
 │   │   └── index.ts              # Entrypoint de $lib
 │   ├── routes/
-│   │   ├── +layout.svelte        # Layout raíz (Svelte 5 $props + children snippet)
-│   │   └── +page.svelte          # Página inicial (scaffold de Fase 0)
+│   │   ├── +layout.svelte        # Layout raíz (Navbar, main, Footer)
+│   │   ├── +error.svelte         # Error boundary en español (404/500)
+│   │   ├── +page.svelte          # Dashboard de partidos del día
+│   │   ├── games/[id]/           # Detalle de partido y parciales
+│   │   └── teams/                # Listado por división y ficha de franquicia
 │   ├── app.d.ts                  # Definiciones globales de SvelteKit
 │   └── app.html                  # Template HTML base
 ├── static/                       # Archivos estáticos públicos
@@ -135,3 +141,4 @@ Promiedos-NBA-FrontEnd/
 | 17 | `e2e-testing` | Tests End-to-End con Playwright en viewports móvil y desktop | [SKILL.md](./skills/e2e-testing/SKILL.md) |
 | 18 | `production-deploy` | Adapters SvelteKit, variables productivas, build, preview y verificación CORS | [SKILL.md](./skills/production-deploy/SKILL.md) |
 | 19 | `no-browser` | Prohibición absoluta del subagente del navegador en Promiedos-NBA | [SKILL.md](./skills/no-browser/SKILL.md) |
+| 20 | `no-emojis` | Prohibición absoluta de emojis en UI/código y uso obligatorio de `@lucide/svelte` | [SKILL.md](./skills/no-emojis/SKILL.md) |
