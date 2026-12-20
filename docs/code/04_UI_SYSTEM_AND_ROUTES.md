@@ -27,7 +27,22 @@
 
 ---
 
-## 2. Sistema de Diseño y Estilos (CSS Nativo)
+## 2. Sistema de Color / Paleta Oficial
+
+Definida en [`src/app.css`](../../src/app.css) mediante Custom Properties. **Prohibido** hardcodear colores hexadecimales fuera de `src/app.css`:
+
+| Nombre | Hex | Token Base | Token Semántico | Uso Oficial |
+|---|---|---|---|---|
+| **Azul Marino Base** | `#0A1931` | `--color-navy-base` | `--color-bg`, `--color-text-dark` | Predominante: interfaz, cabeceras y fondo principal. |
+| **Rojo NBA** | `#D81E26` | `--color-nba-red` | `--color-live`, `--color-alert` | Principal: marcadores, indicadores `EN VIVO` y alertas. |
+| **Blanco Puro** | `#FFFFFF` | `--color-pure-white` | `--color-text` | Contraste: texto principal sobre marino, tablas y datos. |
+| **Oro Baloncesto** | `#F59E0B` | `--color-basketball-gold` | `--color-highlight`, `--color-accent` | Detalle: líderes estadísticos, MVPs, premios y foco (`:focus-visible`). |
+| **Azul En Vivo** | `#2563EB` | `--color-live-blue` | `--color-action` | Detalle: enlaces, estados activos y botones primarios. |
+| **Gris Estadio** | `#F1F5F9` | `--color-stadium-gray` | `--color-surface-light` | Soporte: fondos de tablas claras y bordes (usar `--color-text-dark` encima para cumplir WCAG 2.1). |
+
+---
+
+## 3. Sistema de Diseño y Estilos (CSS Nativo)
 
 Siguiendo `svelte5` y `responsive-design`:
 - **Estilos Locales:** `<style>` scoped dentro de cada componente `.svelte`.
@@ -45,7 +60,7 @@ Siguiendo `svelte5` y `responsive-design`:
 
 ---
 
-## 3. Patrones de Accesibilidad (WCAG 2.1 Obligatorio)
+## 4. Patrones de Accesibilidad (WCAG 2.1 Obligatorio)
 
 1. **Landmarks semánticos:** `<header>`, `<nav>`, `<main>`, `<footer>`, `<aside>` y jerarquía de encabezados sin saltos (`h1 -> h2 -> h3`).
 2. **Touch Targets:** Todo control interactivo (`button`, `a`, selector de fecha) tiene área táctil mínima de `44×44px`.
