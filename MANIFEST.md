@@ -134,8 +134,8 @@ flowchart LR
 | **Fase 5** | Archivo Histórico e Idiosincrasia | Tablas `awards` e `historical_records`, `/api/history/*`, vista `/history` y fichas culturales de franquicias. | ⬜ Pendiente |
 | **Fase 6** | Ingesta Externa Resiliente y Capa de Caché | Adaptador `NbaDataProvider`, retries/backoff, sync incremental Kysely, `CacheStore` TTL y `GET /api/games/live`. | ⬜ Pendiente |
 | **Fase 7** | Tiempo Real en FrontEnd y Resiliencia UI | Polling con `document.visibilityState`, regiones `aria-live`, skeletons, estados vacíos y reintentos locales. | ⬜ Pendiente |
-| **Fase 8** | Seguridad, Hardening y Observabilidad | CORS estricto, headers OWASP, rate limit, CSP/`hooks.server.ts`, logs JSON, `/health/ready` y Sentry. | ⬜ Pendiente |
-| **Fase 9** | Suite E2E, Auditoría y Lanzamiento a Producción | Playwright CLI (`375px` y `1280px`), `audit`, PostgreSQL gestionado, deploy `oven/bun` + adapter FrontEnd HTTPS. | ⬜ Pendiente |
+| **Fase 8** | Suite E2E Funcional (Playwright) | Playwright CLI (`375px` y `1280px`) validando todos los flujos del sistema NBA end-to-end. | ⬜ Pendiente |
+| **Fase 9** | Hardening, Observabilidad y Producción | CORS estricto, headers OWASP, rate limit, CSP, logs JSON, `/health/ready`, Sentry, PostgreSQL TLS y deploy HTTPS. | ⬜ Pendiente |
 | **Fase 10** | Expansión Multi-Liga | Rutas por liga, reglas FIBA `10` min vs NBA `12` min, JJOO, EuroLeague, EuroBasket, ACB, LNB y G League. | ⬜ Pendiente |
 
 👉 Seguimiento detallado y checklists ejecutables en **[`ROADMAP.md`](./ROADMAP.md)**.
