@@ -12,7 +12,7 @@
 
 **Promiedos NBA** nace inspirado en la icónica página argentina de fútbol **Promiedos**, trasladando ese espíritu de simplicidad, velocidad e información directa al mundo del baloncesto. La intención es construir **la plataforma web de referencia en español** para seguir toda la actualidad e historia de la **NBA** (y, en etapas posteriores, del baloncesto internacional y argentino), combinando en un solo producto:
 
-1. **La inmediatez y lectura directa de *Promiedos* (página argentina de fútbol):** Entrar y ver al instante los partidos de hoy, horarios locales, marcadores en vivo y tablas limpias sin ruido visual ni publicidad invasiva.
+1. **La inmediatez y lectura directa de *Promiedos* (página argentina de fútbol):** Entrar y ver al instante los partidos de hoy, horarios locales, marcadores en vivo, por qué plataforma/página o canal oficial se transmite cada partido (*NBA League Pass*, *ESPN*, *Disney+*, *Prime Video*, *TNT*) y tablas limpias sin ruido visual ni publicidad invasiva.
 2. **La profundidad histórica de *Basketball Reference*:** Archivo navegable de campeones, finales, premios individuales (`MVP`, `FMVP`, `DPOY`, `ROY`, `All-Star`, `Hall of Fame`), récords y trayectoria de cada franquicia.
 3. **La claridad estadística moderna de *ESPN Stats*:** Boxscores completos, líderes de la temporada y métricas avanzadas como `PPG`, `APG`, `RPG`, `BPG`, `SPG` y **`Stocks`** (`STL + BLK`).
 4. **Identidad cultural e idiosincrasia en español:** Fichas ricas de cada franquicia (historia, estadio, colores, cultura y jugadores emblemáticos) redactadas pensando en el público hispanohablante.
@@ -148,7 +148,7 @@ flowchart LR
 - API REST pública de solo lectura para partidos, equipos, jugadores, estadísticas y registros históricos de la NBA.
 - Persistencia relacional en PostgreSQL con migraciones versionadas en Kysely (`src/db/migrations/`).
 - Interfaz web en español, responsive (mobile-first) y accesible (WCAG 2.1) en SvelteKit 2 + Svelte 5.
-- Vistas principales: Dashboard de partidos del día (con widget *Dato del día*), detalle/boxscore de partido, listado y ficha de equipos (incluyendo Hall of Fame de la franquicia, títulos NBA y ABA y quintetos campeones), listado y ficha de jugadores, rankings de líderes estadísticos y archivo histórico.
+- Vistas principales: Dashboard de partidos del día (con widget *Dato del día* y canales/plataformas de transmisión oficial por partido), tabla de posiciones (`/standings`), detalle/boxscore de partido, listado, mapa interactivo y ficha de equipos (incluyendo Hall of Fame de la franquicia, títulos NBA y ABA y quintetos campeones), portal de noticias en tiempo real (`/news`), listado y ficha de jugadores, rankings de líderes estadísticos y archivo histórico.
 - Ingesta automatizada y cacheada de datos NBA para desacoplar la experiencia del usuario de APIs externas.
 - Testing unitario (1:1 en lógica de negocio), integración (`app.handle(new Request(...))` / `load`) y E2E (Playwright).
 - Seguridad base (CORS estricto, Helmet, rate limiting, CSP, validación JSON Schema, secretos en entorno) y observabilidad (`/health`, Pino, Sentry).
