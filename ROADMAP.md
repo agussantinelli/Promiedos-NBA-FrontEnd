@@ -9,15 +9,15 @@
 
 | Dimensión | Estado Actual Real |
 |---|---|
-| **Fase Activa** | **Fase 0 ✅ Completada** → Próxima: **Fase 1 — Base de Datos, Migraciones y Seeds NBA** |
+| **Fase Activa** | **Fase 1 ✅ Completada** → Próxima: **Fase 2 — BackEnd Core API & Testing (`bun test`)** |
 | **Repo BackEnd** | `Promiedos-NBA-BackEnd` — **Bun `1.5.0`**, **Elysia `^1.4.33`**, `@elysiajs/cors ^1.4.3`, **Kysely `^0.29.10`**, `kysely-postgres-js ^5.1.0`, `postgres ^3.4.11`, TypeScript `^5.9.3`, Prettier `^3.10.3`. |
 | **Repo FrontEnd** | `Promiedos-NBA-FrontEnd` — **SvelteKit `^2.70.4`**, **Svelte `^5.61.1`** (Runes mode forzado), **Vite `^7.3.8`**, `svelte-check ^4.8.1`, `@sveltejs/adapter-auto ^7.0.1`, TypeScript `^5.9.3`, `pnpm 12.28.0`. |
-| **Estado BackEnd** | `src/index.ts` (Bun + Elysia + CORS + `GET /health`), `src/utils/env.ts` (+ `.spec.ts`), `src/db/index.ts` (`Kysely` + `PostgresJSDialect` + `CamelCasePlugin`), `src/db/schema.ts`, `src/db/migrations/001_initial_schema.ts`, `src/db/migrate.ts`, ESLint y CI base. Sin `src/routes/` ni `src/services/` aún. |
+| **Estado BackEnd** | `src/index.ts`, `src/utils/env.ts` (+ `.spec.ts`), `src/db/index.ts`, `src/db/schema.ts`, `001` + `002` migraciones Kysely aplicadas, `src/db/teams-data.ts` (30 franquicias con logos y rutas de estadios) + `src/db/seed.ts` ejecutado en PostgreSQL, ESLint y CI base. Sin `src/routes/` ni `src/services/` aún. |
 | **Estado FrontEnd** | Scaffold SvelteKit (`+layout.svelte` + `+page.svelte`), `src/app.html` (`lang="es"`), `src/app.css` (tokens/breakpoints), ESLint + Prettier, `.env.example` y CI base. Sin `src/lib/components/`, `src/lib/services/` ni rutas de dominio aún. |
 | **Testing Actual** | **BackEnd:** Unit `1` archivo / `5` tests (`bun test`: `env.spec.ts`) · Integration `0` · E2E `0`. **FrontEnd:** Unit `0` / Integration `0` / E2E `0` (Vitest en Fase 3; `pnpm check` y `pnpm lint` en verde). |
 | **Puertos Locales** | BackEnd: `http://localhost:3000` (`GET /health`) · FrontEnd: `http://localhost:5173` · PostgreSQL: `localhost:5432` |
 | **Reglas Críticas** | 1) `no-browser` activa: **nunca** usar el subagente de navegador. 2) `README.md` de ambos repos **siempre en HTML puro**. 3) Cobertura 1:1 `.spec.ts` en lógica de negocio. |
-| **Próximo Paso Inmediato** | Iniciar **Fase 1**: levantar PostgreSQL local, ejecutar `001_initial_schema.ts` (`bun run db:migrate`), crear migración `002` (`leagues`, `seasons`, franquicias/partidos, índices) y `src/db/seed.ts` idempotente. |
+| **Próximo Paso Inmediato** | Iniciar **Fase 2**: extraer `createApp()` a `src/app.ts`, implementar `nba-date.ts`, `team-service.ts`, `game-service.ts`, `player-service.ts`, plugins Elysia + TypeBox (`/api/teams`, `/api/games`, `/api/players`) y tests 1:1 + integración con `bun test`. |
 
 ---
 
@@ -45,7 +45,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 | Fase | Nombre | Alcance Principal | Estado |
 |---|---|---|---|
 | **Fase 0** | Fundación, Stack y Gobierno Técnico | Scaffolds Bun+Elysia+Kysely y SvelteKit+Svelte 5, `MANIFEST.md`, `ROADMAP.md`, `.agent/`, `docs/`, linters y CI base. | ✅ Completada |
-| **Fase 1** | Base de Datos, Migraciones y Seeds NBA | PostgreSQL local, `001` + `002` (`leagues`, `seasons`, franquicias, partidos), índices y `seed.ts` idempotente. | ⬜ Pendiente |
+| **Fase 1** | Base de Datos, Migraciones y Seeds NBA | PostgreSQL local, `001` + `002` (`leagues`, `seasons`, franquicias, partidos), índices y `seed.ts` idempotente. | ✅ Completada |
 | **Fase 2** | BackEnd Core API & Testing (`bun test`) | `createApp()`, servicios (`teams`, `games`, `players`), plugins Elysia/TypeBox y tests Unit 1:1 + Integration. | ⬜ Pendiente |
 | **Fase 3** | FrontEnd Layout, Diseño Base y Vistas Core | Navbar/Footer WCAG 2.1, `+error.svelte`, `api-client`, Vitest 1:1, Dashboard `/`, `/teams`, `/teams/[id]`, `/games/[id]`. | ⬜ Pendiente |
 | **Fase 4** | Boxscores, Jugadores y Estadísticas Avanzadas | Migración `003` boxscores/`team_season_stats`, `stats-math.ts` (`Stocks`), `/players`, `/stats` y `BoxscoreTable`. | ⬜ Pendiente |
@@ -90,20 +90,24 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 ### Fase 1 — Base de Datos, Migraciones y Seeds NBA
 
 #### 1.1 PostgreSQL Local y Migración Inicial (`Promiedos-NBA-BackEnd`)
-- [ ] Levantar instancia PostgreSQL local (Docker o servicio local) y configurar `DATABASE_URL` y `DATABASE_URL_TEST` en `.env`.
-- [ ] Ejecutar `bun run db:migrate` verificando la creación de `teams`, `players`, `games` y `player_stats` desde `001_initial_schema.ts`.
+- [x] Levantar instancia PostgreSQL local (`postgresql-x64-16`) y configurar `DATABASE_URL` en `.env`.
+- [x] Ejecutar `bun run db:migrate` verificando la creación de `teams`, `players`, `games` y `player_stats` desde `001_initial_schema.ts`.
 
 #### 1.2 Extensión Core de Esquema (`Promiedos-NBA-BackEnd`)
-- [ ] Crear migración `002_leagues_seasons_and_franchise_details.ts` agregando:
-  - [ ] Tablas `leagues` (`id`, `slug`, `name`, `quarter_minutes`) y `seasons` (`id`, `league_id`, `label`, `is_active`).
-  - [ ] Columnas en `teams`: `founded_year`, `arena`, `primary_color`, `secondary_color`, `logo_url`, `championships`.
-  - [ ] Columnas en `games`: `season_id`, `period`, `clock`, `quarter_scores` (`jsonb`).
-  - [ ] Índices compuestos en `games(scheduled_at, status)`, `players(team_id)` y único `(player_id, game_id)` en `player_stats`.
-- [ ] Actualizar `src/db/schema.ts` y correr `bun run db:migrate` + `bun run typecheck`.
+- [x] Crear migración `002_leagues_seasons_and_franchise_details.ts` agregando:
+  - [x] Tablas `leagues` (`id`, `slug`, `name`, `quarter_minutes`) y `seasons` (`id`, `league_id`, `label`, `is_active`).
+  - [x] Columnas en `teams`: `founded_year`, `arena`, `arena_image_url`, `primary_color`, `secondary_color`, `logo_url`, `championships`.
+  - [x] Columna en `players`: `photo_url` (headshot).
+  - [x] Columnas en `games`: `season_id`, `period`, `clock`, `quarter_scores` (`jsonb`).
+  - [x] Índices compuestos en `games(scheduled_at, status)`, `players(team_id)` y único `(player_id, game_id)` en `player_stats`.
+- [x] Actualizar `src/db/schema.ts` (y verificar `bun run typecheck`).
+- [x] Ejecutar `bun run db:migrate` contra PostgreSQL local tras configurar `DATABASE_URL` real.
 
 #### 1.3 Seeds Idempotentes NBA (`Promiedos-NBA-BackEnd`)
-- [ ] Crear `src/db/seed.ts` dentro de `db.transaction().execute(...)` con `.onConflict(...)` cargando la liga NBA, temporada activa, las **30 franquicias reales** y partidos/jugadores de muestra.
-- [ ] Agregar script `"db:seed": "bun run src/db/seed.ts"` en `package.json` y actualizar `README.md` / `docs/`.
+- [x] Crear `src/db/seed.ts` + `src/db/teams-data.ts` dentro de `db.transaction().execute(...)` con `.onConflict(...)` cargando la liga NBA, temporada activa, las **30 franquicias reales** (con `logoUrl` y `arenaImageUrl`), jugadores de muestra (con `photoUrl`) y partidos iniciales.
+- [x] Asignar rutas de fotos de canchas/estadios (`arenaImageUrl` → `/images/arenas/<abbr>.webp`) para las 30 franquicias NBA en `src/db/teams-data.ts`.
+- [x] Agregar script `"db:seed": "bun run src/db/seed.ts"` en `package.json` y actualizar `README.md` / `docs/`.
+- [x] Ejecutar `bun run db:seed` dos veces para verificar idempotencia en PostgreSQL.
 
 > **Criterio de verificación (Cierre Fase 1):**
 > `bun run db:migrate` y `bun run db:seed` corren de forma idempotente (ejecutarlos dos veces no duplica registros) y las 30 franquicias quedan consultables en PostgreSQL.
