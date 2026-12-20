@@ -6,24 +6,25 @@
 
 ## 1. Catálogo Vivo de Rutas SvelteKit
 
-### Rutas Implementadas (Fase 0)
-| Ruta | Archivo | Estado | Descripción |
+### Rutas Implementadas (Fase 3)
+| Ruta | Archivo / Loader | Endpoint BackEnd Consumido | Descripción |
 |---|---|---|---|
-| `/` | `src/routes/+page.svelte` | 🟡 Scaffold inicial | Plantilla inicial de bienvenida de SvelteKit (se reemplaza por Dashboard NBA en Fase 1). |
-| Layout Raíz | `src/routes/+layout.svelte` | 🟡 Scaffold inicial | Favicon + `{@render children()}` con `$props()`. |
+| Layout Raíz | `src/routes/+layout.svelte` | — | `Navbar` (`Partidos`, `Posiciones`, `Equipos`), skip link, `<main>` y `Footer` compacto. |
+| Error Boundary | `src/routes/+error.svelte` | — | Manejo en español de `400`, `404`, `500` y API inaccesible. |
+| `/` | `+page.ts` / `+page.svelte` | `GET /api/games/today` · `/by-date` | Dashboard de partidos de la jornada con `DateNavigator` (calendario custom) y `ScoreCard`. |
+| `/standings` | `+page.ts` / `+page.svelte` | `GET /api/standings` | Tabla de posiciones (`Este`, `Oeste`, `Ambas` unida) con `PJ`, `PG`, `PP`, `%`, `DJ`, `LOC`, `VIS` e insignia `NBA CUP`. |
+| `/teams` | `+page.ts` / `+page.svelte` | `GET /api/teams` | Franquicias agrupadas por división con segmented control por conferencia. |
+| `/teams/[id]` | `+page.ts` / `+page.svelte` | `GET /api/teams/:id` | Ficha básica de franquicia (estadio, fundación, títulos). |
+| `/games/[id]` | `+page.ts` / `+page.svelte` | `GET /api/games/:id` | Marcador principal, estado y tabla de parciales por cuarto. |
 
-### Rutas Planificadas (Fases 1–3)
+### Rutas Planificadas (Fases 4–10)
 | Ruta | Loader | Endpoint BackEnd Consumido | Fase |
 |---|---|---|---|
-| `/` | `+page.ts` | `GET /api/games/today` / `/by-date` | Fase 1 |
-| `/games/[id]` | `+page.ts` | `GET /api/games/:id` | Fase 1 / 2 |
-| `/teams` | `+page.ts` | `GET /api/teams` | Fase 1 |
-| `/teams/[id]` | `+page.ts` | `GET /api/teams/:id` + `/stats` | Fase 1 / 2 |
-| `/players` | `+page.ts` | `GET /api/players` | Fase 2 |
-| `/players/[id]` | `+page.ts` | `GET /api/players/:id` + `/stats` | Fase 2 |
-| `/stats` | `+page.ts` | `GET /api/stats/leaders` | Fase 2 |
-| `/history` | `+page.ts` | `GET /api/history/*` | Fase 2 |
-| Error Boundary | `src/routes/+error.svelte` | — | Fase 1 |
+| `/players` y `/players/[id]` | `+page.ts` | `GET /api/players` · `/:id` · `/:id/stats` | Fase 4 |
+| `/stats` | `+page.ts` | `GET /api/stats/leaders` | Fase 4 |
+| `/history` | `+page.ts` | `GET /api/history/*` | Fase 5 |
+| `/teams/map` (o mapa en `/teams`) | `+page.ts` | `GET /api/teams` | Fase 5 |
+| `/news` | `+page.ts` | `GET /api/news` | Fase 7 |
 
 ---
 
