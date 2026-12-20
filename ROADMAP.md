@@ -144,21 +144,22 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 ### Fase 3 — FrontEnd Layout, Diseño Base y Vistas Core
 
 #### 3.1 Layout Semántico, Navegación y Error Boundary (`Promiedos-NBA-FrontEnd`)
-- [ ] Construir `src/lib/components/layout/Navbar.svelte` y `Footer.svelte` dentro de `+layout.svelte` con landmarks (`<header>`, `<nav>`, `<main>`, `<footer>`), menú móvil accesible y touch targets `>= 44×44px`.
-- [ ] Implementar `src/routes/+error.svelte` en español para estados `404`, `500` y API inaccesible.
-- [ ] Crear componentes base reutilizables en `src/lib/components/common/` (`Badge.svelte`, `EmptyState.svelte`, `ErrorBanner.svelte`).
+- [x] Construir `src/lib/components/layout/Navbar.svelte` y `Footer.svelte` dentro de `+layout.svelte` con landmarks (`<header>`, `<nav>`, `<main>`, `<footer>`), menú móvil accesible y touch targets `>= 44×44px`.
+- [x] Implementar `src/routes/+error.svelte` en español para estados `404`, `500` y API inaccesible.
+- [x] Crear componentes base reutilizables en `src/lib/components/common/` (`Badge.svelte`, `EmptyState.svelte`, `ErrorBanner.svelte`).
 
 #### 3.2 Contratos DTO, Cliente HTTP y Testing 1:1 (`Promiedos-NBA-FrontEnd`)
-- [ ] Definir tipos en `src/lib/types/` (`team.ts`, `game.ts`, `player.ts`, `api.ts`).
-- [ ] Implementar `src/lib/services/api-client.ts` (usando `PUBLIC_API_URL`, `AbortSignal.timeout(10000)` y `ApiError`) + `team-service.ts`, `game-service.ts`, `player-service.ts`.
-- [ ] Crear `src/lib/utils/format-game.ts` (mapeo `scheduled` → hora local, `live` → `"EN VIVO"`, `final` → `"Final"`).
-- [ ] Instalar **Vitest** + `@testing-library/svelte` + `jsdom` y crear tests 1:1 para cada servicio y utilidad.
+- [x] Definir tipos en `src/lib/types/` (`team.ts`, `game.ts`, `player.ts`, `api.ts`).
+- [x] Implementar `src/lib/api/client.ts` (usando `PUBLIC_API_URL`, `AbortSignal.timeout(10000)` y `ApiError`) + `src/lib/services/` (`team-service.ts`, `game-service.ts`, `player-service.ts`, `standing-service.ts`).
+- [x] Crear `src/lib/utils/format-game.ts` (mapeo `scheduled` → hora local, `live` → `"EN VIVO"`, `final` → `"Final"`).
+- [x] Instalar **Vitest** + `@testing-library/svelte` + `jsdom` y crear tests 1:1 para cada servicio y utilidad.
 
 #### 3.3 Vistas Core Conectadas vía `load` (`Promiedos-NBA-FrontEnd`)
-- [ ] `/` (`+page.ts` + `+page.svelte`): Dashboard de partidos del día con `DateNavigator.svelte` y `ScoreCard.svelte` (diseñado primero para móvil).
-- [ ] `/teams` y `/teams/[id]`: Listado agrupado por conferencia/división y ficha básica de franquicia.
-- [ ] `/games/[id]`: Vista de detalle de partido (marcador, estado, parciales por cuarto).
-- [ ] Tests de integración en `tests/integration/` validando `load()` y propagación de errores `404`/`500`.
+- [x] `/` (`+page.ts` + `+page.svelte`): Dashboard de partidos del día con `DateNavigator.svelte` y `ScoreCard.svelte` (diseñado primero para móvil).
+- [x] `/standings` + `GET /api/standings`: Pestaña **Posiciones** con tabla por conferencia (`Este`, `Oeste`, `Ambas`), zonas de Playoffs/Play-In y métricas `PJ`, `PG`, `PP`, `%`, `DIF`.
+- [x] `/teams` y `/teams/[id]`: Listado agrupado por conferencia/división y ficha básica de franquicia.
+- [x] `/games/[id]`: Vista de detalle de partido (marcador, estado, parciales por cuarto).
+- [x] Tests de integración en `tests/integration/` validando `load()` y propagación de errores `404`/`500`.
 
 > **Criterio de verificación (Cierre Fase 3):**
 > Navegando localmente en `http://localhost:5173`, el usuario consulta partidos del día, navega fechas y entra a `/games/[id]` y `/teams/[id]` consumiendo `http://localhost:3000/api/*`, con `pnpm check` y Vitest pasando en verde.
@@ -168,15 +169,16 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 ### Fase 4 — Boxscores, Jugadores y Estadísticas Avanzadas
 
 #### 4.1 BackEnd — Modelo Estadístico y Fórmulas NBA (`Promiedos-NBA-BackEnd`)
-- [ ] Crear migración `003_boxscore_details_and_team_stats.ts` ampliando `player_stats` (`turnovers`, `fg_made`, `fg_attempted`, `fg3_made`, `fg3_attempted`, `ft_made`, `ft_attempted`, `plus_minus`, `started`) y creando `team_season_stats`.
+- [ ] Crear migración `003_boxscore_details_and_team_stats.ts` ampliando `player_stats` (`turnovers`, `fg_made`, `fg_attempted`, `fg3_made`, `fg3_attempted`, `ft_made`, `ft_attempted`, `plus_minus`, `started`), agregando `broadcasters` (`jsonb`) en `games` para indicar por qué página/plataforma o canal transmite la NBA cada partido (*NBA League Pass*, *ESPN*, *Disney+*, *Prime Video*, *TNT*) y creando `team_season_stats`.
 - [ ] Implementar `src/utils/stats-math.ts` + `stats-math.spec.ts` (`PPG`, `APG`, `RPG`, `BPG`, `SPG`, `MPG`, **`Stocks`** = `steals + blocks`, protección `gamesPlayed === 0 => 0`).
 - [ ] Implementar `stats-service.ts` + `.spec.ts` y endpoints Elysia:
   - [ ] `GET /api/teams/:id/stats`
   - [ ] `GET /api/players/:id/stats`
   - [ ] `GET /api/stats/leaders?metric=ppg|apg|rpg|bpg|spg|stocks&season=...&limit=20`
-- [ ] Ampliar `GET /api/games/:id` para devolver boxscore completo y líderes del partido.
+- [ ] Ampliar `GET /api/games/:id` (y `GameDto`) para devolver boxscore completo, líderes del partido y canales/plataformas oficiales de transmisión (`broadcasters`).
 
 #### 4.2 FrontEnd — Boxscores, Jugadores y Líderes (`Promiedos-NBA-FrontEnd`)
+- [ ] Mostrar en `ScoreCard.svelte` y `/games/[id]` las páginas/plataformas oficiales donde se transmite cada partido (*NBA League Pass*, *ESPN*, *Disney+*, *Prime Video*, etc.).
 - [ ] Implementar `BoxscoreTable.svelte` + `.spec.ts` en `/games/[id]` (scroll horizontal accesible `tabindex="0"`, `<caption>`, `<th scope="col|row">`, `tabular-nums`).
 - [ ] Implementar `/players` (buscador/filtros) y `/players/[id]` (perfil + tabla por temporada).
 - [ ] Implementar `/stats` (`LeadersTable.svelte` ordenable por `PPG`, `APG`, `RPG`, `BPG`, `SPG`, `Stocks`).
@@ -195,12 +197,14 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
   - [ ] `championships` (títulos **NBA y ABA** con año, competición `'NBA' | 'ABA'`, campeón, subcampeón, resultado de serie y coach) + `championship_lineups` (quintetos históricos de cada equipo campeón hasta donde exista registro verificado).
   - [ ] `team_hall_of_fame` (vínculo de miembros del Hall of Fame con cada franquicia, año de inducción y etapa/rol).
   - [ ] `daily_facts` (efemérides y curiosidades NBA/ABA en español para el **Dato del día**).
+- [ ] Enriquecer `teams` con coordenadas geográficas (`latitude`, `longitude`) para ubicar cada franquicia/estadio en el mapa interactivo y exponerlas en `GET /api/teams`.
 - [ ] Ampliar `src/db/seed.ts` con campeones históricos NBA + ABA, quintetos campeones, HoF por franquicia, MVPs, All-Stars y primeros datos del día verificados.
 - [ ] Implementar `history-service.ts` + `.spec.ts` y rutas `/api/history/mvps`, `/champions?league=all|nba|aba` (con quintetos), `/hall-of-fame`, `/fact-of-the-day`, `/all-star` + `/api/teams/:id/hall-of-fame` + suite de integración.
 
 #### 5.2 FrontEnd — Archivo Histórico, HoF, Títulos NBA/ABA y Dato del Día (`Promiedos-NBA-FrontEnd`)
 - [ ] Implementar `/history` con filtros por categoría (`MVP`, `Campeones NBA y ABA` con quintetos expandibles, `Hall of Fame`, `All-Star`) y año/década.
 - [ ] Enriquecer `/teams/[id]` con historial de títulos **NBA y ABA**, quintetos de esos equipos campeones, sección **Hall of Fame de la franquicia**, estadio, colores e idiosincrasia en español.
+- [ ] Implementar **mapa interactivo de franquicias** en `/teams` (o `/teams/map`) ubicando cada club y estadio en el mapa con filtro por conferencia y enlace directo a `/teams/[id]`.
 - [ ] Incorporar el widget **Dato del día** en la Home `/` consumiendo `GET /api/history/fact-of-the-day`.
 - [ ] Ejecutar auditoría WCAG 2.1 completa (`04_RESPONSIVE_AND_A11Y_AUDIT.md`) en todas las vistas creadas hasta Fase 5.
 
@@ -215,6 +219,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 - [ ] Definir contrato `NbaDataProvider` en `src/integrations/nba-provider.ts` e implementar adaptador del proveedor NBA externo.
 - [ ] Implementar cliente HTTP resiliente (`http-client.ts`): `AbortSignal.timeout(8000)`, retries con backoff exponencial + jitter (`429`/`5xx`/red), respeto de `Retry-After` y validación TypeBox de payloads externos.
 - [ ] Implementar jobs de sincronización incremental idempotentes (calendario diario, partidos en vivo, boxscores finales) controlados por `ENABLE_LIVE_SYNC`.
+- [ ] Implementar agregador/ingesta de **noticias NBA en tiempo real** (fuentes oficiales/RSS cacheadas) y endpoint `GET /api/news` filtrable por equipo/categoría.
 
 #### 6.2 BackEnd — Capa de Caché y Endpoint Live (`Promiedos-NBA-BackEnd`)
 - [ ] Implementar `CacheStore` en memoria con TTL diferenciados (`15-30s` vivo, `5-15m` líderes/standings, `6h` equipos, `24h` historia) e invalidación al pasar partidos a `'final'`.
@@ -230,6 +235,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 #### 7.1 Refresco en Vivo Accesible (`Promiedos-NBA-FrontEnd`)
 - [ ] Implementar polling controlado en `/` y `/games/[id]` solo cuando haya partidos `live`, pausando cuando `document.visibilityState === 'hidden'` y reanudando al volver a foco.
+- [ ] Implementar portal de **Noticias en tiempo real** (`/news` + feed de última hora en UI) conectado a `GET /api/news` con refresco automático y filtros por equipo.
 - [ ] Anunciar cambios de marcador vía `aria-live="polite"` y fallos críticos vía `aria-live="assertive"` sin robar foco al usuario.
 
 #### 7.2 Estados Degradados y UX Resiliente (`Promiedos-NBA-FrontEnd`)
