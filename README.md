@@ -333,7 +333,7 @@ pnpm build
 <pre><code>Promiedos-NBA-FrontEnd/
 ├── .agent/
 │   ├── AGENTS.md                           # Guía operativa maestra para agentes IA y devs
-│   └── skills/                             # 21 skills normativas atómicas
+│   └── skills/                             # 22 skills normativas atómicas
 ├── .github/workflows/ci.yml                # CI base (check, lint, build)
 ├── docs/
 │   ├── code/                               # Arquitectura, módulos/dominio, seguridad, UI/rutas y ADRs
@@ -373,7 +373,7 @@ pnpm build
 <h3>Documentación para Agentes IA (<code>.agent/</code>)</h3>
 <ul>
   <li><a href="./.agent/AGENTS.md"><strong><code>.agent/AGENTS.md</code></strong></a> — Guía operativa maestra, reglas arquitectónicas y catálogo numerado de skills.</li>
-  <li><a href="./.agent/skills/global-skills/SKILL.md"><strong><code>.agent/skills/global-skills/SKILL.md</code></strong></a> — Índice central de las 21 skills normativas del FrontEnd.</li>
+  <li><a href="./.agent/skills/global-skills/SKILL.md"><strong><code>.agent/skills/global-skills/SKILL.md</code></strong></a> — Índice central de las 22 skills normativas del FrontEnd.</li>
 </ul>
 
 <h3>Documentación Técnica Profunda (<code>docs/</code>)</h3>

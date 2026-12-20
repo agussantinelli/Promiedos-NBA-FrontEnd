@@ -30,6 +30,7 @@ description: Catálogo central de skills de diseño y arquitectura frontend para
 19. **[no-browser](../no-browser/SKILL.md):** Prohibición absoluta del subagente del navegador en Promiedos-NBA.
 20. **[no-emojis](../no-emojis/SKILL.md):** Prohibición absoluta de emojis en UI/código y uso obligatorio de `@lucide/svelte`.
 21. **[env-config](../env-config/SKILL.md):** Prohibición de hardcodear variables/URLs de entorno en código y uso obligatorio de `.env`.
+22. **[eden-treaty](../eden-treaty/SKILL.md):** Uso obligatorio de `createApiClient` + `unwrapEdenResponse` (Eden Treaty) en cada llamada HTTP.
 
 ## 🛠️ Uso
 
