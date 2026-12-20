@@ -4,9 +4,9 @@
 
 ---
 
-## 1. Arquitectura de `src/lib/services/` (Planificada desde Fase 1)
+## 1. Arquitectura de `src/lib/api/` y `src/lib/services/`
 
-Toda comunicación con `Promiedos-NBA-BackEnd` pasa por un cliente HTTP base (`src/lib/services/api-client.ts`) y servicios por dominio (`game-service.ts`, `team-service.ts`, `player-service.ts`, `stats-service.ts`, `history-service.ts`).
+Toda comunicación con `Promiedos-NBA-BackEnd` pasa por un cliente HTTP base (`src/lib/api/client.ts`) y servicios por dominio (`game-service.ts`, `standing-service.ts`, `team-service.ts`, `player-service.ts`, `stats-service.ts`, `history-service.ts`).
 
 ### Principios Obligatorios
 1. **Inyección de `fetch` de SvelteKit:** Cada función de servicio acepta el `fetch` provisto por la función `load({ fetch })` (con fallback a `globalThis.fetch` para refrescos en vivo cliente). Esto habilita SSR, deduplicación automática y testing unitario/integración limpio.
