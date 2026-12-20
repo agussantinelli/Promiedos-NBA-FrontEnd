@@ -233,6 +233,18 @@
       <td>Tipado estático estricto (<code>strict: true</code>, <code>checkJs: true</code>).</td>
     </tr>
     <tr>
+      <td><strong>Iconografía UI</strong></td>
+      <td><code>@lucide/svelte</code></td>
+      <td><code>^1.94.0</code></td>
+      <td>Iconos SVG accesibles sin emojis Unicode (<code>no-emojis</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>Testing</strong></td>
+      <td><code>vitest</code></td>
+      <td><code>^5.1.2</code></td>
+      <td>Suite de tests unitarios (<code>1:1</code>) e integración de <code>load()</code>.</td>
+    </tr>
+    <tr>
       <td><strong>Static Check &amp; A11y</strong></td>
       <td><code>svelte-check</code></td>
       <td><code>^4.8.1</code></td>
@@ -243,10 +255,11 @@
 
 <h3>Capas del Sistema</h3>
 <ol>
-  <li><strong>Routing &amp; Loaders (<code>src/routes/</code>):</strong> Páginas SvelteKit y <code>load</code> functions (<code>+page.ts</code> / <code>+page.server.ts</code>). Nunca hacer <code>fetch</code> directo en <code>onMount</code>.</li>
-  <li><strong>Services Layer (<code>src/lib/services/</code> — Fase 1):</strong> Cliente HTTP tipado y consumo exclusivo de la API <code>Promiedos-NBA-BackEnd</code>.</li>
-  <li><strong>UI Components (<code>src/lib/components/</code> — Fase 1):</strong> Componentes Svelte 5 con CSS scoped (<code>common/</code>, <code>layout/</code>, <code>widgets/</code>).</li>
-  <li><strong>Types &amp; Utils (<code>src/lib/types/</code>, <code>src/lib/utils/</code> — Fase 1):</strong> Contratos DTO compartidos y funciones puras de formateo NBA.</li>
+  <li><strong>Routing &amp; Loaders (<code>src/routes/</code>):</strong> Páginas SvelteKit y <code>load</code> functions (<code>+page.ts</code>). Nunca hacer <code>fetch</code> directo en <code>onMount</code>.</li>
+  <li><strong>API Transport (<code>src/lib/api/client.ts</code>):</strong> Cliente HTTP base leyendo <code>PUBLIC_API_URL</code> desde <code>.env</code>, timeouts y <code>ApiError</code>.</li>
+  <li><strong>Services Layer (<code>src/lib/services/</code>):</strong> Consumo tipado por dominio (<code>game</code>, <code>standing</code>, <code>team</code>, <code>player</code>).</li>
+  <li><strong>UI Components (<code>src/lib/components/</code>):</strong> Componentes Svelte 5 con CSS scoped (<code>common/</code>, <code>layout/</code>, <code>widgets/</code>).</li>
+  <li><strong>Types &amp; Utils (<code>src/lib/types/</code>, <code>src/lib/utils/</code>):</strong> Contratos DTO compartidos y funciones puras de formateo NBA.</li>
 </ol>
 
 <p>
@@ -259,7 +272,7 @@
 <h2>🧪 Estrategia de Testing</h2>
 
 <blockquote>
-  <p><strong>Estado real actual (Fase 0):</strong> El repositorio está en etapa fundacional sin test runner configurado aún (Vitest se integra en <strong>Fase 1</strong> y Playwright en <strong>Fase 4</strong>).</p>
+  <p><strong>Estado real actual (Fase 3 completada):</strong> Vitest (<code>5.1.2</code>) configurado con tests unitarios 1:1 en <code>src/lib/api/tests/</code>, <code>src/lib/services/tests/</code> y <code>src/lib/utils/tests/</code>, más integración de <code>load()</code> en <code>tests/integration/</code>. Playwright se integra en <strong>Fase 9</strong>.</p>
 </blockquote>
 
 <table>
@@ -274,35 +287,34 @@
   <tbody>
     <tr>
       <td><strong>Unit Tests</strong></td>
-      <td><code>0</code> archivos / <code>0</code> tests</td>
-      <td>Vitest + <code>@testing-library/svelte</code></td>
-      <td><strong>Obligatorio 1:1</strong> para <code>src/lib/services/</code>, <code>src/lib/utils/</code> y widgets críticos (<code>test-enforcement</code>).</td>
+      <td><code>6</code> archivos / <code>19</code> tests</td>
+      <td>Vitest (<code>vitest run</code>)</td>
+      <td><strong>Obligatorio 1:1</strong> para <code>src/lib/api/</code>, <code>src/lib/services/</code> y <code>src/lib/utils/</code> dentro de <code>tests/</code>.</td>
     </tr>
     <tr>
       <td><strong>Integration Tests</strong></td>
-      <td><code>0</code> archivos / <code>0</code> tests</td>
+      <td><code>1</code> archivo / <code>5</code> tests</td>
       <td>Vitest sobre <code>load</code> functions (<code>+page.ts</code>)</td>
-      <td>Contratos HTTP con BackEnd y propagación de errores <code>404</code>/<code>500</code>.</td>
+      <td>Contratos HTTP con BackEnd y propagación de errores <code>400</code>/<code>404</code>/<code>500</code>.</td>
     </tr>
     <tr>
       <td><strong>E2E Tests</strong></td>
       <td><code>0</code> archivos / <code>0</code> tests</td>
-      <td>Playwright CLI headless (Fase 4)</td>
+      <td>Playwright CLI headless (Fase 9)</td>
       <td>Flujos críticos completos en viewports móvil (<code>375px</code>) y desktop (<code>1280px</code>).</td>
     </tr>
   </tbody>
 </table>
 
 <h3>Comandos de Verificación y Calidad</h3>
-<pre><code># Chequeo estático de tipos TypeScript y accesibilidad Svelte (disponible hoy)
+<pre><code># Chequeo estático de tipos TypeScript y accesibilidad Svelte
 pnpm check
-# Build de producción (disponible hoy)
+# Linter ESLint + plugin Svelte
+pnpm lint
+# Suite unitaria e integración (24 tests)
+pnpm test
+# Build de producción
 pnpm build
-# Suites automatizadas (se habilitarán en Fase 1 y Fase 4)
-# pnpm test
-# pnpm test:unit
-# pnpm test:integration
-# pnpm test:e2e
 </code></pre>
 
 <p>👉 Ver guía completa en <a href="./docs/guides/02_TESTING.md"><strong><code>docs/guides/02_TESTING.md</code></strong></a>.</p>
@@ -354,7 +366,7 @@ pnpm build
 <h3>Documentación para Agentes IA (<code>.agent/</code>)</h3>
 <ul>
   <li><a href="./.agent/AGENTS.md"><strong><code>.agent/AGENTS.md</code></strong></a> — Guía operativa maestra, reglas arquitectónicas y catálogo numerado de skills.</li>
-  <li><a href="./.agent/skills/global-skills/SKILL.md"><strong><code>.agent/skills/global-skills/SKILL.md</code></strong></a> — Índice central de las 19 skills normativas del FrontEnd.</li>
+  <li><a href="./.agent/skills/global-skills/SKILL.md"><strong><code>.agent/skills/global-skills/SKILL.md</code></strong></a> — Índice central de las 21 skills normativas del FrontEnd.</li>
 </ul>
 
 <h3>Documentación Técnica Profunda (<code>docs/</code>)</h3>
@@ -422,8 +434,8 @@ pnpm build
     </tr>
     <tr>
       <td><strong>Fase 3</strong></td>
-      <td>FrontEnd Layout WCAG 2.1, <code>api-client</code>, Vitest 1:1 y vistas core</td>
-      <td>⬜ Pendiente</td>
+      <td>FrontEnd Layout WCAG 2.1, <code>src/lib/api/client.ts</code>, Vitest 1:1 y vistas core (<code>/</code>, <code>/standings</code>, <code>/teams</code>, <code>/games/[id]</code>)</td>
+      <td>✅ Completada</td>
       <td><a href="./ROADMAP.md#fase-3--frontend-layout-diseño-base-y-vistas-core">Ver Fase 3</a></td>
     </tr>
     <tr>
