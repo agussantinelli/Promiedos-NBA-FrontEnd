@@ -1,7 +1,7 @@
 <h1 align="center">🏀 Promiedos NBA – FrontEnd</h1>
 
 <p align="center">
-  <img src="src/public/logo-escudo-completo.png" alt="EstacionAR Logo" width="200" height="200">
+  <img src="src/public/logo-escudo-completo.png" alt="EstacionAR Logo" width="300" height="300">
 </p>
 
 <div align="center">
