@@ -1,6 +1,6 @@
 # 📡 Observabilidad, Hosting y Edge (FrontEnd)
 
-> **Documento:** `docs/tech/05_OBSERVABILITY_AND_HOSTING.md` · **Skills:** [`observability`](../../.agent/skills/observability/SKILL.md), [`production-deploy`](../../.agent/skills/production-deploy/SKILL.md)
+> **Documento:** `docs/tech/06_OBSERVABILITY_AND_HOSTING.md` · **Skills:** [`observability`](../../.agent/skills/observability/SKILL.md), [`production-deploy`](../../.agent/skills/production-deploy/SKILL.md)
 
 ---
 
