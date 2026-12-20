@@ -10,6 +10,9 @@
 
 Su responsabilidad es garantizar **autocompletado de rutas, parámetros y respuestas en tiempo de compilación**, propagación limpia de errores hacia `+error.svelte` y compatibilidad total con el `fetch` context-aware de `load({ fetch })` en SSR y CSR.
 
+> **¿Por qué se instala solo en el FrontEnd y no en el BackEnd?**
+> Eden Treaty es un **cliente HTTP** (para quien *consume* una API Elysia). `Promiedos-NBA-BackEnd` actúa como servidor Elysia (exportando `export type App` desde `src/app.ts` y usando `app.handle(new Request(...))` en sus tests de integración), y cuando el BackEnd consulte APIs externas en Fase 5 (`cdn.nba.com`, `balldontlie`, RSS) tampoco usará Eden porque esas fuentes externas no están construidas con Elysia.
+
 ---
 
 ## 2. Comparativa frente a Alternativas
@@ -67,6 +70,8 @@ export function createApiClient(options: ApiRequestOptions = {}) {
 ---
 
 ## 4. Uso en Servicios (`src/lib/services/`)
+
+Cada función de servicio (`game-service.ts`, `team-service.ts`, `player-service.ts`, `standing-service.ts`) invoca `createApiClient(options)` **en cada llamada** en lugar de reutilizar un singleton global. Esto garantiza que cada request SSR/CSR en SvelteKit reciba su propio `fetchFn` context-aware de `load({ fetch })` sin mezclar cabeceras ni estado entre usuarios concurrentes, y facilita inyectar `fetchFn` o `baseUrl` en tests unitarios.
 
 ```typescript
 import { createApiClient, unwrapEdenResponse, type ApiRequestOptions } from '$lib/api/client';
