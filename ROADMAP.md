@@ -52,8 +52,8 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 | **Fase 5** | Archivo Histórico e Idiosincrasia | Tablas `awards` e `historical_records`, `/api/history/*`, vista `/history` y fichas culturales de franquicias. | ⬜ Pendiente |
 | **Fase 6** | Ingesta Externa Resiliente y Capa de Caché | Adaptador `NbaDataProvider`, retries/backoff, sync incremental Kysely, `CacheStore` TTL y `GET /api/games/live`. | ⬜ Pendiente |
 | **Fase 7** | Tiempo Real en FrontEnd y Resiliencia UI | Polling con `document.visibilityState`, regiones `aria-live`, skeletons, estados vacíos y reintentos locales. | ⬜ Pendiente |
-| **Fase 8** | Seguridad, Hardening y Observabilidad | CORS estricto, headers OWASP, rate limit, CSP/`hooks.server.ts`, logs JSON, `/health/ready` y Sentry. | ⬜ Pendiente |
-| **Fase 9** | Suite E2E, Auditoría y Lanzamiento a Producción | Playwright CLI (`375px` y `1280px`), `audit`, PostgreSQL gestionado, deploy `oven/bun` + adapter FrontEnd HTTPS. | ⬜ Pendiente |
+| **Fase 8** | Suite E2E Funcional (Playwright) | Playwright CLI (`375px` y `1280px`) validando todos los flujos del sistema NBA end-to-end. | ⬜ Pendiente |
+| **Fase 9** | Hardening, Observabilidad y Producción | CORS estricto, headers OWASP, rate limit, CSP, logs JSON, `/health/ready`, Sentry, PostgreSQL TLS y deploy HTTPS. | ⬜ Pendiente |
 | **Fase 10** | Expansión Multi-Liga | Rutas por liga, reglas FIBA `10` min vs NBA `12` min, JJOO, EuroLeague, EuroBasket, ACB, LNB y G League. | ⬜ Pendiente |
 
 ---
@@ -160,6 +160,8 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 - [x] `/teams` y `/teams/[id]`: Listado agrupado por conferencia/división y ficha básica de franquicia.
 - [x] `/games/[id]`: Vista de detalle de partido (marcador, estado, parciales por cuarto).
 - [x] Tests de integración en `tests/integration/` validando `load()` y propagación de errores `404`/`500`.
+- [ ] **Investigación de APIs en tiempo real:** Evaluar y comparar proveedores para partidos en vivo, boxscores, standings, transmisiones (`broadcasters`) y noticias (*balldontlie*, *API-NBA / API-Sports*, *cdn.nba.com*, *Sportradar*, *ESPN* / feeds RSS) analizando latencia, rate limits, cobertura histórica y costos antes de Fase 4 y Fase 6.
+- [ ] **Investigación de cliente HTTP (reemplazo/alternativa a `fetch`):** Evaluar **Eden Treaty** (`@elysiajs/eden` usando `export type App`), **ky**, **ofetch** y **axios** en compatibilidad con `load({ fetch })` de SvelteKit y `Bun`.
 
 > **Criterio de verificación (Cierre Fase 3):**
 > Navegando localmente en `http://localhost:5173`, el usuario consulta partidos del día, navega fechas y entra a `/games/[id]` y `/teams/[id]` consumiendo `http://localhost:3000/api/*`, con `pnpm check` y Vitest pasando en verde.
@@ -247,40 +249,38 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 ---
 
-### Fase 8 — Seguridad, Hardening y Observabilidad
+### Fase 8 — Suite E2E Funcional (Playwright)
 
-#### 8.1 Hardening BackEnd (`Promiedos-NBA-BackEnd`)
+#### 8.1 Testing E2E Playwright (`Promiedos-NBA-FrontEnd`)
+- [ ] Instalar `@playwright/test` y crear `tests/e2e/` ejecutables por CLI (`pnpm test:e2e`, respetando `no-browser`).
+- [ ] Validar flujos críticos en móvil (`375×812`) y desktop (`1280×800`): Home `/` → `/standings` → `/games/[id]` → `/teams/[id]` → `/players` → `/stats` → `/history` → `/news` con `0` overflow horizontal.
+
+> **Criterio de verificación (Cierre Fase 8):**
+> Toda la funcionalidad del sistema NBA queda verificada de extremo a extremo (UI + API + DB) en móvil y desktop mediante Playwright CLI en verde.
+
+---
+
+### Fase 9 — Hardening, Observabilidad y Lanzamiento a Producción
+
+#### 9.1 Hardening BackEnd (`Promiedos-NBA-BackEnd`)
 - [ ] Validar `CORS_ORIGIN` al arranque en `NODE_ENV=production` (prohibir `*` y exigir lista blanca exacta).
 - [ ] Inyectar cabeceras OWASP en `.onAfterHandle(...)` (`X-Content-Type-Options`, `X-Frame-Options`, `Strict-Transport-Security`, `Referrer-Policy`).
 - [ ] Integrar rate limiting por IP (`elysia-rate-limit` o equivalente) devolviendo `429` + `Retry-After`.
 
-#### 8.2 Hardening FrontEnd (`Promiedos-NBA-FrontEnd`)
+#### 9.2 Hardening FrontEnd (`Promiedos-NBA-FrontEnd`)
 - [ ] Configurar CSP (`kit.csp` en `svelte.config.js`) y cabeceras de seguridad en `src/hooks.server.ts`.
 - [ ] Verificar `rel="noopener noreferrer"` en links externos y cero `{@html}` sin sanitizar.
 
-#### 8.3 Observabilidad & Health Readiness (Ambos Repos)
+#### 9.3 Observabilidad, Auditoría y Deploy Cloud (Ambos Repos)
 - [ ] **BackEnd:** Integrar logger estructurado JSON (`pino` o `@bogeychan/elysia-logger`) con redacción de cabeceras sensibles, endpoint `GET /health/ready` (`SELECT 1` contra PostgreSQL) y `@sentry/bun` en `.onError(...)` para `5xx`.
 - [ ] **FrontEnd:** Configurar `handleError` en `src/hooks.client.ts` y `src/hooks.server.ts` con `@sentry/sveltekit` condicionado a `PUBLIC_SENTRY_DSN`.
-
-> **Criterio de verificación (Cierre Fase 8):**
-> Ambos repos pasan auditorías de cabeceras de seguridad, rate limiting y validación de producción; `GET /health/ready` valida conectividad real a PostgreSQL y errores `5xx` quedan trazados.
-
----
-
-### Fase 9 — Suite E2E, Auditoría y Lanzamiento a Producción
-
-#### 9.1 Testing E2E Playwright (`Promiedos-NBA-FrontEnd`)
-- [ ] Instalar `@playwright/test` y crear `tests/e2e/` ejecutables por CLI (`pnpm test:e2e`, respetando `no-browser`).
-- [ ] Validar flujos críticos en móvil (`375×812`) y desktop (`1280×800`): Home `/` → `/games/[id]` → `/teams/[id]` → `/players` → `/stats` → `/history` con `0` overflow horizontal.
-
-#### 9.2 Auditoría e Infraestructura Cloud (Ambos Repos)
 - [ ] Ejecutar auditoría de dependencias en ambos repos (`pnpm audit` en FrontEnd y revisión de `bun.lock` en BackEnd) sin vulnerabilidades `high`/`critical`.
 - [ ] Provisionar PostgreSQL gestionado (Neon / Supabase) con TLS (`sslmode=require`) y backups automáticos.
 - [ ] Desplegar `Promiedos-NBA-BackEnd` con imagen oficial `oven/bun` (Railway / Render / Fly.io), correr `bun run db:migrate` y verificar `GET /health` + `/health/ready`.
 - [ ] Fijar adapter productivo explícito en `Promiedos-NBA-FrontEnd/svelte.config.js` (`@sveltejs/adapter-vercel` / `cloudflare` / `netlify`), configurar `PUBLIC_API_URL` y desplegar sobre HTTPS.
 - [ ] Validar `CORS_ORIGIN` real, flujo completo en producción y Runbooks (`05_TROUBLESHOOTING_RUNBOOK.md` / `06_TROUBLESHOOTING_RUNBOOK.md`).
 
-> **Criterio de verificación (Cierre Fase 9 — MVP Live):**
+> **Criterio de verificación (Cierre Fase 9 — Producción Live):**
 > Ambos repositorios corren en producción sobre HTTPS, CI/CD + Unit + Integration + E2E están en verde, `/health/ready` responde `200 OK` y la experiencia móvil/desktop está validada en producción.
 
 ---
@@ -301,4 +301,4 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 ---
 
-_Última actualización: Fase 0 — Stack migrado a Bun + Elysia + Kysely en BackEnd y SvelteKit 2 + Svelte 5 en FrontEnd; `MANIFEST.md` y `ROADMAP.md` centralizados en FrontEnd (11 fases: 0–10)._
+_Última actualización: Fases 0–3 completadas; Fases 4–8 enfocadas en funcionamiento integral NBA + E2E, Fase 9 en producción y Fase 10 en expansión multi-liga._
