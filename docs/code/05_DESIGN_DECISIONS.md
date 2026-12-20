@@ -51,3 +51,12 @@
 - **Decisión:** Incorporar mobile-first (touch targets `>= 44×44px`, scoreboards primero en móvil) y WCAG 2.1 (teclado, `aria-label`, `aria-live`, landmarks, `svelte-check`) como criterios obligatorios de aceptación desde la primera pantalla.
 - **Consecuencias:** Mejor usabilidad universal y mejor calidad técnica de tests (`getByRole` / `getByLabelText` en Testing Library y Playwright).
 - **Cómo revertir / extender:** No se revierte; se refuerza en Fase 4 con auditorías automatizadas en E2E.
+
+---
+
+## ADR-06 — Migración de `fetch` Crudo a Eden Treaty (`@elysiajs/eden`)
+
+- **Estado:** ✅ Aceptado (Implementado en Fase 4)
+- **Contexto:** Los servicios en `src/lib/services/` consumían endpoints mediante `fetch` manual con paths y query strings construidos como strings.
+- **Decisión:** Adoptar **Eden Treaty (`@elysiajs/eden`)** en [`src/lib/api/client.ts`](../../src/lib/api/client.ts) usando el contrato tipado [`PromiedosApi`](../../src/lib/api/contract.ts), `parseDate: false` (para preservar fechas `YYYY-MM-DD`) e inyección de `fetcher` para compatibilidad total con `load({ fetch })` de SvelteKit y CI independiente.
+- **Cómo revertir / extender:** Al añadir nuevos endpoints en el BackEnd, registrar su firma en `PromiedosApi` y consumirlos desde `src/lib/services/` mediante `createApiClient(options)`.
