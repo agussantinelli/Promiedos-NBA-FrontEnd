@@ -9,15 +9,15 @@
 
 | Dimensión | Estado Actual Real |
 |---|---|
-| **Fase Activa** | **Fase 2 ✅ Completada** → Próxima: **Fase 3 — FrontEnd Layout, Diseño Base y Vistas Core** |
+| **Fase Activa** | **Fase 3 ✅ Completada** → Próxima: **Fase 4 — Boxscores, Jugadores y Estadísticas Avanzadas** |
 | **Repo BackEnd** | `Promiedos-NBA-BackEnd` — **Bun `1.5.0`**, **Elysia `^1.4.33`**, `@elysiajs/cors ^1.4.3`, **Kysely `^0.29.10`**, `kysely-postgres-js ^5.1.0`, `postgres ^3.4.11`, TypeScript `^5.9.3`, Prettier `^3.10.3`. |
-| **Repo FrontEnd** | `Promiedos-NBA-FrontEnd` — **SvelteKit `^2.70.4`**, **Svelte `^5.61.1`** (Runes mode forzado), **Vite `^7.3.8`**, `svelte-check ^4.8.1`, `@sveltejs/adapter-auto ^7.0.1`, TypeScript `^5.9.3`, `pnpm 12.28.0`. |
-| **Estado BackEnd** | API Core completa en `src/app.ts` (`createApp()`), rutas `/api/teams`, `/api/games`, `/api/players`, servicios + utils con cobertura 1:1, Kysely + `001`/`002` + `seed.ts` (30 franquicias), ESLint y CI base. |
-| **Estado FrontEnd** | Scaffold SvelteKit (`+layout.svelte` + `+page.svelte`), `src/app.html` (`lang="es"`), `src/app.css` (paleta oficial + breakpoints), ESLint + Prettier, `.env.example`, 5 logos en `src/public/` y CI base. Sin `src/lib/components/`, `src/lib/services/` ni rutas de dominio aún. |
-| **Testing Actual** | **BackEnd:** Unit `6` archivos / `22` tests · Integration `4` archivos / `16` tests (`bun test`: `38 pass`) · E2E `0`. **FrontEnd:** Unit `0` / Integration `0` / E2E `0` (`pnpm check` y `pnpm lint` en verde). |
+| **Repo FrontEnd** | `Promiedos-NBA-FrontEnd` — **SvelteKit `^2.70.4`**, **Svelte `^5.61.1`** (Runes mode forzado), **Vite `^7.3.8`**, `@lucide/svelte ^1.94.0`, `vitest ^5.1.2`, `svelte-check ^4.8.1`, `@sveltejs/adapter-auto ^7.0.1`, TypeScript `^5.9.3`, `pnpm 12.28.0`. |
+| **Estado BackEnd** | API Core completa en `src/app.ts` (`createApp()`), capas `routes -> services -> repositories -> db`, rutas `/api/teams`, `/api/games`, `/api/players`, `/api/standings`, DTOs en `src/types/`, Kysely + `001`/`002` + `seed.ts` (30 franquicias), ESLint y CI base. |
+| **Estado FrontEnd** | Layout WCAG 2.1 (`Navbar`, `Footer`, `+error.svelte`), paleta oscura (`#050B16`), iconos `@lucide/svelte`, cliente HTTP en `src/lib/api/client.ts` (`PUBLIC_API_URL` en `.env`), servicios por dominio, `TeamLogo`, rutas `/`, `/standings`, `/teams`, `/teams/[id]`, `/games/[id]` y 5 logos en `src/lib/assets/`. |
+| **Testing Actual** | **BackEnd:** Unit `11` archivos / `50` tests · Integration `4` archivos / `16` tests (`bun test`: `66` totales) · E2E `0`. **FrontEnd:** Unit `6` archivos / `19` tests · Integration `1` archivo / `5` tests (`vitest run`: `24 pass`) · E2E `0`. |
 | **Puertos Locales** | BackEnd: `http://localhost:3000` (`GET /health`) · FrontEnd: `http://localhost:5173` · PostgreSQL: `localhost:5432` |
-| **Reglas Críticas** | 1) `no-browser` activa: **nunca** usar el subagente de navegador. 2) `README.md` de ambos repos **siempre en HTML puro**. 3) Cobertura 1:1 `.spec.ts` en lógica de negocio. |
-| **Próximo Paso Inmediato** | Iniciar **Fase 3** en `Promiedos-NBA-FrontEnd`: construir `Navbar`, `Footer`, `+error.svelte`, `api-client.ts`, servicios + Vitest 1:1, Dashboard `/`, `/teams`, `/teams/[id]` y `/games/[id]`. |
+| **Reglas Críticas** | 1) `no-browser` activa. 2) `no-emojis` activa (`@lucide/svelte`). 3) `env-config` activa (cero fallbacks hardcodeados en código). 4) `README.md` en HTML puro. 5) Cobertura 1:1 `.spec.ts` en `tests/`. |
+| **Próximo Paso Inmediato** | Iniciar **Fase 4** en ambos repos: migración `003` (boxscores completos + `broadcasters` + `team_season_stats`), `stats-math.ts` (`Stocks`), `BoxscoreTable`, `/players` y `/stats`. |
 
 ---
 
@@ -29,7 +29,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 |---|---|---|---|
 | **BE-ADR-01** | Runtime & HTTP | **Bun `1.5.0` + Elysia `^1.4.33`** (reemplazando Node + Fastify) | Explorar runtime moderno con TypeScript nativo, `bun --watch`, `bun build --target bun`, `bun test` integrado y plugins Elysia livianos. |
 | **BE-ADR-02** | Persistencia | **Kysely `^0.29.10` + `kysely-postgres-js` + `CamelCasePlugin`** (reemplazando Drizzle) | Control SQL explícito para agregaciones NBA (`PPG`, `Stocks`, rankings, CTEs), mapeo automático `snake_case` ↔ `camelCase` y migraciones TS puras (`Migrator`). |
-| **BE-ADR-03** | Capas BackEnd | **Unidireccional (`routes -> services -> db`)** | Handlers Elysia sin queries Kysely; servicios desacoplados del `Context` HTTP para testear lógica 1:1 sin levantar DB ni servidor. |
+| **BE-ADR-03** | Capas BackEnd | **Unidireccional (`routes -> services -> repositories -> db`)** | Handlers Elysia sin queries Kysely; servicios sin conexión directa a Kysely/DB; repositorios concentran queries SQL y DTOs viven en `src/types/`. |
 | **BE-ADR-06** | Contratos BackEnd | **Validación nativa TypeBox (`t`) en Elysia** | Fuente única de verdad para validación runtime e inferencia automática de tipos TS en `params`, `query`, `body` y `response`. |
 | **FE-ADR-01** | UI & Framework | **SvelteKit 2 + Svelte 5 (Runes mode obligatorio)** | SSR + CSR rápido sin Virtual DOM; `runes: true` forzado en `svelte.config.js` (`$state`, `$derived`, `$effect`, `$props`). |
 | **FE-ADR-02** | Estilos FrontEnd | **CSS Nativo Scoped + Design Tokens (`src/app.css`)** | Sin frameworks CSS externos; máximo control de `tabular-nums`, breakpoints mobile-first y bundle CSS mínimo. |
@@ -47,7 +47,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 | **Fase 0** | Fundación, Stack y Gobierno Técnico | Scaffolds Bun+Elysia+Kysely y SvelteKit+Svelte 5, `MANIFEST.md`, `ROADMAP.md`, `.agent/`, `docs/`, linters y CI base. | ✅ Completada |
 | **Fase 1** | Base de Datos, Migraciones y Seeds NBA | PostgreSQL local, `001` + `002` (`leagues`, `seasons`, franquicias, partidos), índices y `seed.ts` idempotente. | ✅ Completada |
 | **Fase 2** | BackEnd Core API & Testing (`bun test`) | `createApp()`, servicios (`teams`, `games`, `players`), plugins Elysia/TypeBox y tests Unit 1:1 + Integration. | ✅ Completada |
-| **Fase 3** | FrontEnd Layout, Diseño Base y Vistas Core | Navbar/Footer WCAG 2.1, `+error.svelte`, `api-client`, Vitest 1:1, Dashboard `/`, `/teams`, `/teams/[id]`, `/games/[id]`. | ⬜ Pendiente |
+| **Fase 3** | FrontEnd Layout, Diseño Base y Vistas Core | Navbar/Footer WCAG 2.1, `+error.svelte`, `src/lib/api/client.ts`, Vitest 1:1, Dashboard `/`, `/standings`, `/teams`, `/teams/[id]`, `/games/[id]`. | ✅ Completada |
 | **Fase 4** | Boxscores, Jugadores y Estadísticas Avanzadas | Migración `003` boxscores/`team_season_stats`, `stats-math.ts` (`Stocks`), `/players`, `/stats` y `BoxscoreTable`. | ⬜ Pendiente |
 | **Fase 5** | Archivo Histórico e Idiosincrasia | Tablas `awards` e `historical_records`, `/api/history/*`, vista `/history` y fichas culturales de franquicias. | ⬜ Pendiente |
 | **Fase 6** | Ingesta Externa Resiliente y Capa de Caché | Adaptador `NbaDataProvider`, retries/backoff, sync incremental Kysely, `CacheStore` TTL y `GET /api/games/live`. | ⬜ Pendiente |
