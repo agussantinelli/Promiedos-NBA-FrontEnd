@@ -1,4 +1,6 @@
+import { treaty } from '@elysiajs/eden';
 import { env } from '$env/dynamic/public';
+import type { PromiedosApi } from '$lib/api/contract';
 import type { ApiErrorPayload } from '$lib/types/api';
 
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -27,47 +29,61 @@ function normalizeBaseUrl(baseUrl?: string): string {
 	return raw.replace(/\/+$/, '');
 }
 
-async function parseErrorMessage(response: Response): Promise<string> {
-	try {
-		const body = (await response.json()) as ApiErrorPayload;
-		if (body.message) {
-			return body.message;
-		}
-		if (body.error) {
-			return body.error;
-		}
-	} catch {
-		return `Error HTTP ${response.status}`;
+function extractErrorMessage(status: number, value: unknown): string {
+	if (typeof value === 'string' && value.trim()) {
+		return value;
 	}
-	return `Error HTTP ${response.status}`;
+	if (typeof value === 'object' && value !== null) {
+		const payload = value as ApiErrorPayload;
+		if (payload.message) {
+			return payload.message;
+		}
+		if (payload.error) {
+			return payload.error;
+		}
+	}
+	return `Error HTTP ${status}`;
 }
 
-export async function apiGet<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
-	const fetchImpl = options.fetchFn ?? fetch;
+export function createApiClient(options: ApiRequestOptions = {}) {
 	const baseUrl = normalizeBaseUrl(options.baseUrl);
-	const normalizedPath = path.startsWith('/') ? path : `/${path}`;
-	const url = `${baseUrl}${normalizedPath}`;
+	const fetchImpl = options.fetchFn ?? fetch;
+	const timeoutMs = options.timeoutMs ?? REQUEST_TIMEOUT_MS;
 
-	let response: Response;
-	try {
-		response = await fetchImpl(url, {
-			method: 'GET',
-			headers: {
-				Accept: 'application/json',
-			},
-			signal: AbortSignal.timeout(options.timeoutMs ?? REQUEST_TIMEOUT_MS),
-		});
-	} catch (err) {
-		if (err instanceof Error && err.name === 'TimeoutError') {
-			throw new ApiError(504, 'Tiempo de espera agotado al conectar con el servidor.');
+	return treaty<PromiedosApi>(baseUrl, {
+		parseDate: false,
+		fetcher: async (input, init) => {
+			try {
+				return await fetchImpl(input, {
+					...init,
+					signal: init?.signal ?? AbortSignal.timeout(timeoutMs),
+				});
+			} catch (err) {
+				if (err instanceof Error && err.name === 'TimeoutError') {
+					throw new ApiError(504, 'Tiempo de espera agotado al conectar con el servidor.');
+				}
+				throw new ApiError(503, 'No se pudo conectar con el servidor de Promiedos NBA.');
+			}
+		},
+	});
+}
+
+export function unwrapEdenResponse<T>(result: {
+	data: T | null;
+	error: { status: unknown; value: unknown } | null;
+	status?: number;
+}): T {
+	if (result.error) {
+		if (result.error.value instanceof ApiError) {
+			throw result.error.value;
 		}
-		throw new ApiError(503, 'No se pudo conectar con el servidor de Promiedos NBA.');
+		const status =
+			typeof result.error.status === 'number'
+				? result.error.status
+				: typeof result.status === 'number'
+					? result.status
+					: 500;
+		throw new ApiError(status, extractErrorMessage(status, result.error.value));
 	}
-
-	if (!response.ok) {
-		const message = await parseErrorMessage(response);
-		throw new ApiError(response.status, message);
-	}
-
-	return (await response.json()) as T;
+	return result.data as T;
 }
