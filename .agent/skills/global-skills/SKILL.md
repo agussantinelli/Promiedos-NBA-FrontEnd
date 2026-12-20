@@ -28,6 +28,7 @@ description: Catálogo central de skills de diseño y arquitectura frontend para
 17. **[e2e-testing](../e2e-testing/SKILL.md):** Tests E2E con Playwright para flujos críticos en móvil y desktop.
 18. **[production-deploy](../production-deploy/SKILL.md):** Adapters SvelteKit, variables de entorno, build/preview y CORS productivo.
 19. **[no-browser](../no-browser/SKILL.md):** Prohibición absoluta del subagente del navegador en Promiedos-NBA.
+20. **[no-emojis](../no-emojis/SKILL.md):** Prohibición absoluta de emojis en UI/código y uso obligatorio de `@lucide/svelte`.
 
 ## 🛠️ Uso
 
