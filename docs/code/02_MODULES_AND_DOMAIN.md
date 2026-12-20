@@ -8,12 +8,12 @@
 
 | Módulo | Rutas SvelteKit | Responsabilidad Funcional | Fase |
 |---|---|---|---|
-| **Dashboard / Scoreboard** | `/` | Partidos del día, selector de fecha, filtro rápido de partidos `EN VIVO`, acceso directo a detalle. | Fase 1 / 3 |
-| **Detalle de Partido** | `/games/[id]` | Marcador por cuarto y prórrogas, estado en vivo, líderes del partido y boxscore completo por equipo. | Fase 1 / 2 |
-| **Franquicias (Equipos)** | `/teams`, `/teams/[id]` | Directorio por conferencia/división, ficha histórica (campeonatos, finales, estadio, cultura) y stats de temporada. | Fase 1 / 2 |
-| **Jugadores** | `/players`, `/players/[id]` | Buscador/filtro de jugadores, perfil biográfico y promedios históricos/temporada. | Fase 2 |
-| **Líderes y Estadísticas** | `/stats` | Rankings ordenables por métrica (`PPG`, `APG`, `RPG`, `BPG`, `SPG`, `Stocks`, `MPG`). | Fase 2 |
-| **Historia y Logros** | `/history` | Archivo en español de MVPs, Campeones NBA, All-Star y Hall of Fame. | Fase 2 |
+| **Dashboard / Scoreboard** | `/` | Partidos del día, selector de fecha, filtro rápido `EN VIVO`, widget **Dato del día** y acceso directo a detalle. | Fase 3 / 5 / 7 |
+| **Detalle de Partido** | `/games/[id]` | Marcador por cuarto y prórrogas, estado en vivo, líderes del partido y boxscore completo por equipo. | Fase 3 / 4 |
+| **Franquicias (Equipos)** | `/teams`, `/teams/[id]` | Directorio por conferencia/división, ficha histórica (títulos **NBA y ABA**, quintetos campeones, **Hall of Fame de la franquicia**, estadio, cultura) y stats de temporada. | Fase 3 / 4 / 5 |
+| **Jugadores** | `/players`, `/players/[id]` | Buscador/filtro de jugadores, perfil biográfico y promedios históricos/temporada. | Fase 4 |
+| **Líderes y Estadísticas** | `/stats` | Rankings ordenables por métrica (`PPG`, `APG`, `RPG`, `BPG`, `SPG`, `Stocks`, `MPG`). | Fase 4 |
+| **Historia y Logros** | `/history` | Archivo en español de MVPs, Campeones **NBA y ABA** (con quintetos), All-Star y Hall of Fame. | Fase 5 |
 
 > **Estado real actual (Fase 0):** Solo existe el scaffold inicial (`src/routes/+layout.svelte` y `src/routes/+page.svelte`). Los módulos anteriores se construirán incrementalmente desde la Fase 1.
 
