@@ -1,7 +1,6 @@
 import { env } from '$env/dynamic/public';
 import type { ApiErrorPayload } from '$lib/types/api';
 
-const DEFAULT_API_URL = 'http://localhost:3000';
 const REQUEST_TIMEOUT_MS = 10_000;
 
 export class ApiError extends Error {
@@ -21,7 +20,10 @@ export interface ApiRequestOptions {
 }
 
 function normalizeBaseUrl(baseUrl?: string): string {
-	const raw = baseUrl?.trim() || env.PUBLIC_API_URL?.trim() || DEFAULT_API_URL;
+	const raw = baseUrl?.trim() || env.PUBLIC_API_URL?.trim();
+	if (!raw) {
+		throw new ApiError(500, 'Missing required environment variable: PUBLIC_API_URL');
+	}
 	return raw.replace(/\/+$/, '');
 }
 
