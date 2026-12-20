@@ -116,7 +116,7 @@ flowchart LR
 |---|---|---|---|
 | **Salud del Sistema** | — | `GET /health` ✅ · `GET /health/ready` ⬜ | Fase 0 / 8 |
 | **Partidos, Vivo y Dato del Día** | `/` (Dashboard + *Dato del día*), `/games/[id]` | `GET /api/games/today`, `/by-date`, `/live`, `/:id`, `/api/history/fact-of-the-day` | Fase 2 / 3 / 5 / 6 |
-| **Franquicias** | `/teams`, `/teams/[id]` (HoF, títulos NBA/ABA, quintetos) | `GET /api/teams`, `/:id`, `/:id/stats`, `/:id/hall-of-fame` | Fase 2 / 3 / 4 / 5 |
+| **Franquicias y Posiciones** | `/standings`, `/teams`, `/teams/[id]` (HoF, títulos NBA/ABA, quintetos) | `GET /api/standings`, `/api/teams`, `/:id`, `/:id/stats`, `/:id/hall-of-fame` | Fase 2 / 3 / 4 / 5 |
 | **Jugadores y Stats** | `/players`, `/players/[id]`, `/stats` | `GET /api/players`, `/:id`, `/:id/stats`, `/api/stats/leaders` | Fase 2 / 4 |
 | **Historia y Premios** | `/history` (NBA + ABA, quintetos campeones, HoF) | `GET /api/history/mvps`, `/champions?league=nba\|aba`, `/hall-of-fame`, `/all-star` | Fase 5 |
 
@@ -129,7 +129,7 @@ flowchart LR
 | **Fase 0** | Fundación, Stack y Gobierno Técnico | Scaffolds Bun+Elysia+Kysely y SvelteKit+Svelte 5, `MANIFEST.md`, `ROADMAP.md`, `.agent/`, `docs/`, linters y CI base. | ✅ Completada |
 | **Fase 1** | Base de Datos, Migraciones y Seeds NBA | PostgreSQL local, `001` + `002` (`leagues`, `seasons`, franquicias, partidos), índices y `seed.ts` idempotente. | ✅ Completada |
 | **Fase 2** | BackEnd Core API & Testing (`bun test`) | `createApp()`, servicios (`teams`, `games`, `players`), plugins Elysia/TypeBox y tests Unit 1:1 + Integration. | ✅ Completada |
-| **Fase 3** | FrontEnd Layout, Diseño Base y Vistas Core | Navbar/Footer WCAG 2.1, `+error.svelte`, `api-client`, Vitest 1:1, Dashboard `/`, `/teams`, `/teams/[id]`, `/games/[id]`. | ⬜ Pendiente |
+| **Fase 3** | FrontEnd Layout, Diseño Base y Vistas Core | Navbar/Footer WCAG 2.1, `+error.svelte`, `src/lib/api/client.ts`, Vitest 1:1, Dashboard `/`, `/standings`, `/teams`, `/teams/[id]`, `/games/[id]`. | ✅ Completada |
 | **Fase 4** | Boxscores, Jugadores y Estadísticas Avanzadas | Migración `003` boxscores/`team_season_stats`, `stats-math.ts` (`Stocks`), `/players`, `/stats` y `BoxscoreTable`. | ⬜ Pendiente |
 | **Fase 5** | Archivo Histórico e Idiosincrasia | Tablas `awards` e `historical_records`, `/api/history/*`, vista `/history` y fichas culturales de franquicias. | ⬜ Pendiente |
 | **Fase 6** | Ingesta Externa Resiliente y Capa de Caché | Adaptador `NbaDataProvider`, retries/backoff, sync incremental Kysely, `CacheStore` TTL y `GET /api/games/live`. | ⬜ Pendiente |
