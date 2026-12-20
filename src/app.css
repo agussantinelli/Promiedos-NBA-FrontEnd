@@ -11,14 +11,15 @@
   --color-live-blue: #2563EB;
   --color-stadium-gray: #F1F5F9;
 
-  --color-bg: var(--color-navy-base);
-  --color-surface: #112240;
-  --color-surface-hover: #182E54;
+  --color-bg: #050B16;
+  --color-surface: #091428;
+  --color-surface-elevated: #0C1B35;
+  --color-surface-hover: #102344;
   --color-surface-light: var(--color-stadium-gray);
-  --color-border: #23385C;
+  --color-border: #16294A;
   --color-text: var(--color-pure-white);
   --color-text-dark: var(--color-navy-base);
-  --color-muted: #CBD5E1;
+  --color-muted: #94A3B8;
 
   --color-live: var(--color-nba-red);
   --color-alert: var(--color-nba-red);
@@ -26,9 +27,9 @@
   --color-action: var(--color-live-blue);
   --color-accent: var(--color-basketball-gold);
 
-  --radius-sm: 0.375rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 0.875rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -47,6 +48,7 @@
 }
 
 html {
+  color-scheme: dark;
   font-family: var(--font-sans);
   background-color: var(--color-bg);
   color: var(--color-text);
