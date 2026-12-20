@@ -9,15 +9,15 @@
 
 | Dimensión | Estado Actual Real |
 |---|---|
-| **Fase Activa** | **Fase 3 ✅ Completada** → Próxima: **Fase 4 — Boxscores, Jugadores y Estadísticas Avanzadas** |
+| **Fase Activa** | **Fase 4 ✅ Completada** → Próxima: **Fase 5 — Datos Reales en Vivo, Standings Dinámicos y Seeding Completo** |
 | **Repo BackEnd** | `Promiedos-NBA-BackEnd` — **Bun `1.5.0`**, **Elysia `^1.4.33`**, `@elysiajs/cors ^1.4.3`, **Kysely `^0.29.10`**, `kysely-postgres-js ^5.1.0`, `postgres ^3.4.11`, TypeScript `^5.9.3`, Prettier `^3.10.3`. |
-| **Repo FrontEnd** | `Promiedos-NBA-FrontEnd` — **SvelteKit `^2.70.4`**, **Svelte `^5.61.1`** (Runes mode forzado), **Vite `^7.3.8`**, `@lucide/svelte ^1.94.0`, `vitest ^5.1.2`, `svelte-check ^4.8.1`, `@sveltejs/adapter-auto ^7.0.1`, TypeScript `^5.9.3`, `pnpm 12.28.0`. |
-| **Estado BackEnd** | API Core completa en `src/app.ts` (`createApp()`), capas `routes -> services -> repositories -> db`, rutas `/api/teams`, `/api/games`, `/api/players`, `/api/standings`, DTOs en `src/types/`, Kysely + `001`/`002` + `seed.ts` (30 franquicias), ESLint y CI base. |
-| **Estado FrontEnd** | Layout WCAG 2.1 (`Navbar`, `Footer`, `+error.svelte`), paleta oscura (`#050B16`), iconos `@lucide/svelte`, cliente HTTP en `src/lib/api/client.ts` (`PUBLIC_API_URL` en `.env`), servicios por dominio, `TeamLogo`, rutas `/`, `/standings`, `/teams`, `/teams/[id]`, `/games/[id]` y 5 logos en `src/lib/assets/`. |
+| **Repo FrontEnd** | `Promiedos-NBA-FrontEnd` — **SvelteKit `^2.70.4`**, **Svelte `^5.61.1`** (Runes mode forzado), **Vite `^7.3.8`**, **Eden Treaty (`@elysiajs/eden ^1.4.0`)**, `@lucide/svelte ^1.94.0`, `vitest ^5.1.2`, `svelte-check ^4.8.1`, TypeScript `^5.9.3`, `pnpm 12.28.0`. |
+| **Estado BackEnd** | API Core en `src/app.ts` (`createApp()`), capas `routes -> services -> repositories -> db` (lazy `getDb()`), rutas `/api/teams`, `/api/games`, `/api/players`, `/api/standings`, DTOs en `src/types/`, contrato `NbaDataProvider` (`src/integrations/nba-provider.ts`), Kysely + `001`/`002` + `seed.ts`, CI con `postgres:16`. |
+| **Estado FrontEnd** | Layout WCAG 2.1 (`Navbar`, `Footer`, `+error.svelte`), paleta oscura (`#050B16`), iconos `@lucide/svelte`, **Eden Treaty** en `src/lib/api/` (`client.ts`, `contract.ts`, `PUBLIC_API_URL` en `.env`), servicios por dominio, `TeamLogo`, rutas `/`, `/standings`, `/teams`, `/teams/[id]`, `/games/[id]` y 5 logos en `src/lib/assets/`. |
 | **Testing Actual** | **BackEnd:** Unit `11` archivos / `50` tests · Integration `4` archivos / `16` tests (`bun test`: `66` totales) · E2E `0`. **FrontEnd:** Unit `6` archivos / `19` tests · Integration `1` archivo / `5` tests (`vitest run`: `24 pass`) · E2E `0`. |
 | **Puertos Locales** | BackEnd: `http://localhost:3000` (`GET /health`) · FrontEnd: `http://localhost:5173` · PostgreSQL: `localhost:5432` |
 | **Reglas Críticas** | 1) `no-browser` activa. 2) `no-emojis` activa (`@lucide/svelte`). 3) `env-config` activa (cero fallbacks hardcodeados en código). 4) `README.md` en HTML puro. 5) Cobertura 1:1 `.spec.ts` en `tests/`. |
-| **Próximo Paso Inmediato** | Iniciar **Fase 4**: investigar APIs en tiempo real (partidos, standings, boxscores, broadcasters, noticias) y cliente HTTP (`Eden Treaty` / `ky` / `ofetch`) antes de eliminar todo dato hardcodeado en Fase 5. |
+| **Próximo Paso Inmediato** | Iniciar **Fase 5**: eliminar todo dato hardcodeado (`NBA_CUP_WINNER_ABBR`, muestras), implementar adaptador `cdn.nba.com` / `balldontlie` detrás de `NbaDataProvider`, `CacheStore` TTL y seeding completo en PostgreSQL. |
 
 ---
 
@@ -48,7 +48,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 | **Fase 1** | Base de Datos, Migraciones y Seeds NBA | PostgreSQL local, `001` + `002` (`leagues`, `seasons`, franquicias, partidos), índices y `seed.ts` idempotente. | ✅ Completada |
 | **Fase 2** | BackEnd Core API & Testing (`bun test`) | `createApp()`, servicios (`teams`, `games`, `players`), plugins Elysia/TypeBox y tests Unit 1:1 + Integration. | ✅ Completada |
 | **Fase 3** | FrontEnd Layout, Diseño Base y Vistas Core | Navbar/Footer WCAG 2.1, `+error.svelte`, `src/lib/api/client.ts`, Vitest 1:1, Dashboard `/`, `/standings`, `/teams`, `/teams/[id]`, `/games/[id]`. | ✅ Completada |
-| **Fase 4** | Investigación de APIs y Migración a Eden Treaty | Comparar proveedores en tiempo real (*balldontlie*, *API-NBA*, *cdn.nba.com*, *Sportradar*, *ESPN*/RSS) y migrar el cliente HTTP a **Eden Treaty** (`@elysiajs/eden`). | ⬜ Pendiente |
+| **Fase 4** | Investigación de APIs y Migración a Eden Treaty | Comparar proveedores en tiempo real (*balldontlie*, *API-NBA*, *cdn.nba.com*, *Sportradar*, *ESPN*/RSS) y migrar el cliente HTTP a **Eden Treaty** (`@elysiajs/eden`). | ✅ Completada |
 | **Fase 5** | Datos Reales en Vivo, Standings y Seeding | Cero datos hardcodeados: standings y partidos en tiempo real, seeding completo en PostgreSQL, `NbaDataProvider` y `CacheStore` TTL. | ⬜ Pendiente |
 | **Fase 6** | Boxscores, Jugadores, Stats y Broadcasters | Migración `003` boxscores/`team_season_stats`/`broadcasters`, `stats-math.ts` (`Stocks`), `/players`, `/stats` y `BoxscoreTable`. | ⬜ Pendiente |
 | **Fase 7** | Archivo Histórico, HoF y Mapa Interactivo | Migración `004` (`awards`, NBA/ABA, HoF, `daily_facts`), `/history`, fichas culturales, *Dato del día* y mapa de clubes. | ⬜ Pendiente |
@@ -170,13 +170,13 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 ### Fase 4 — Investigación de APIs en Tiempo Real y Migración a Eden Treaty
 
 #### 4.1 Investigación de Proveedores de Datos NBA en Tiempo Real (`Promiedos-NBA-BackEnd`)
-- [ ] Comparar APIs para partidos en vivo, standings, boxscores, transmisiones (`broadcasters`) y noticias (*balldontlie*, *API-NBA / API-Sports*, *cdn.nba.com*, *Sportradar*, *ESPN* / feeds RSS) evaluando latencia, rate limits, cobertura histórica y costos.
-- [ ] Definir el contrato `NbaDataProvider` y la estrategia de persistencia en PostgreSQL para eliminar todo dato hardcodeado en Fase 5.
+- [x] Comparar APIs para partidos en vivo, standings, boxscores, transmisiones (`broadcasters`) y noticias (*balldontlie*, *API-NBA / API-Sports*, *cdn.nba.com*, *Sportradar*, *ESPN* / feeds RSS) evaluando latencia, rate limits, cobertura histórica y costos (`docs/tech/05_DATA_INGESTION_AND_CACHE.md` + `ADR-07`).
+- [x] Definir el contrato `NbaDataProvider` (`src/integrations/nba-provider.ts`) y la estrategia híbrida (`cdn.nba.com` vivo + `balldontlie` respaldo + RSS noticias) para eliminar todo dato hardcodeado en Fase 5.
 
 #### 4.2 Migración del Cliente HTTP a Eden Treaty (Ambos Repos)
-- [x] Decisión cerrada: **Eden Treaty (`@elysiajs/eden`)** elegido como reemplazo de `fetch` crudo para comunicación FrontEnd ↔ BackEnd con type-safety end-to-end desde `export type App` (`src/app.ts`).
-- [ ] Instalar `@elysiajs/eden` en `Promiedos-NBA-FrontEnd` y migrar `src/lib/api/client.ts` + `src/lib/services/` usando `treaty<App>(baseUrl, { fetcher: fetchFn })` compatible con `load({ fetch })` de SvelteKit y `.env` (`PUBLIC_API_URL`).
-- [ ] Ajustar los tests unitarios 1:1 en `src/lib/api/tests/` y `src/lib/services/tests/` y registrar el ADR en `docs/code/05_DESIGN_DECISIONS.md`.
+- [x] Decisión cerrada: **Eden Treaty (`@elysiajs/eden`)** elegido como reemplazo de `fetch` crudo para comunicación FrontEnd ↔ BackEnd con type-safety end-to-end.
+- [x] Instalar `@elysiajs/eden` en `Promiedos-NBA-FrontEnd` y migrar `src/lib/api/client.ts` (`src/lib/api/contract.ts`) + `src/lib/services/` usando `treaty<PromiedosApi>(baseUrl, { parseDate: false, fetcher })` compatible con `load({ fetch })` de SvelteKit y `.env` (`PUBLIC_API_URL`).
+- [x] Ajustar los tests unitarios 1:1 en `src/lib/api/tests/` y `src/lib/services/tests/` y registrar `ADR-06` en `docs/code/05_DESIGN_DECISIONS.md`.
 
 > **Criterio de verificación (Cierre Fase 4):**
 > Proveedor de datos en tiempo real elegido y documentado en `docs/tech/05_DATA_INGESTION_AND_CACHE.md`, y el FrontEnd consume la API vía **Eden Treaty** con `pnpm check`, `pnpm lint` y Vitest en verde.
