@@ -72,6 +72,16 @@ Actualmente, los aficionados hispanohablantes de la NBA enfrentan tres friccione
 | **Observabilidad** | Logging estructurado, `/health` + `/health/ready`, Sentry (`@sentry/bun` / `@sentry/sveltekit`) | Fase 0 / 4 |
 | **Gestor de Paquetes** | `bun` (BackEnd) · `pnpm >= 9.x` (FrontEnd) | Fase 0 |
 
+### 4.4 Identidad Visual y Paleta Oficial
+| Color | Hex | Token CSS (`src/app.css`) | Rol Visual |
+|---|---|---|---|
+| **Azul Marino Base** | `#0A1931` | `--color-navy-base` | Predominante — Interfaz, cabeceras y fondo. |
+| **Rojo NBA** | `#D81E26` | `--color-nba-red` | Principal — Marcadores, estado en vivo y alertas. |
+| **Blanco Puro** | `#FFFFFF` | `--color-pure-white` | Contraste — Texto, tablas y datos. |
+| **Oro Baloncesto** | `#F59E0B` | `--color-basketball-gold` | Detalle — Líderes, MVPs y destacados. |
+| **Azul En Vivo** | `#2563EB` | `--color-live-blue` | Detalle — Enlaces, estado activo y botones. |
+| **Gris Estadio** | `#F1F5F9` | `--color-stadium-gray` | Soporte — Fondos de tablas y bordes claros. |
+
 ---
 
 ## 5. Arquitectura Base y Contrato del Sistema
