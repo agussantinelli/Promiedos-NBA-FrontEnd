@@ -1,0 +1,126 @@
+import type { Elysia } from 'elysia';
+import type { GameDto, TodayGamesDto } from '$lib/types/game';
+import type { PaginatedPlayersDto, PlayerDto } from '$lib/types/player';
+import type { StandingsDto } from '$lib/types/standing';
+import type { ListTeamsFilters, TeamDetailDto, TeamSummaryDto } from '$lib/types/team';
+
+export type PromiedosApi = Elysia<
+	'',
+	{
+		decorator: Record<string, never>;
+		store: Record<string, never>;
+		derive: Record<string, never>;
+		resolve: Record<string, never>;
+	},
+	{
+		type: Record<string, never>;
+		typebox: Record<string, never>;
+		error: Record<string, never>;
+	},
+	{
+		schema: Record<string, never>;
+		standaloneSchema: Record<string, never>;
+		macro: Record<string, never>;
+		macroFn: Record<string, never>;
+		parser: Record<string, never>;
+		response: Record<string, never>;
+	},
+	{
+		health: {
+			get: {
+				body: unknown;
+				params: Record<never, string>;
+				query: unknown;
+				headers: unknown;
+				response: { 200: { status: string } };
+			};
+		};
+		api: {
+			teams: {
+				get: {
+					body: unknown;
+					params: Record<never, string>;
+					query: ListTeamsFilters;
+					headers: unknown;
+					response: { 200: TeamSummaryDto[] };
+				};
+			} & Record<
+				`:id`,
+				{
+					get: {
+						body: unknown;
+						params: { id: number };
+						query: unknown;
+						headers: unknown;
+						response: { 200: TeamDetailDto };
+					};
+				}
+			>;
+			games: {
+				today: {
+					get: {
+						body: unknown;
+						params: Record<never, string>;
+						query: unknown;
+						headers: unknown;
+						response: { 200: TodayGamesDto };
+					};
+				};
+				'by-date': {
+					get: {
+						body: unknown;
+						params: Record<never, string>;
+						query: { date: string };
+						headers: unknown;
+						response: { 200: GameDto[] };
+					};
+				};
+			} & Record<
+				`:id`,
+				{
+					get: {
+						body: unknown;
+						params: { id: number };
+						query: unknown;
+						headers: unknown;
+						response: { 200: GameDto };
+					};
+				}
+			>;
+			players: {
+				get: {
+					body: unknown;
+					params: Record<never, string>;
+					query: {
+						teamId?: number;
+						search?: string;
+						page?: number;
+						limit?: number;
+					};
+					headers: unknown;
+					response: { 200: PaginatedPlayersDto };
+				};
+			} & Record<
+				`:id`,
+				{
+					get: {
+						body: unknown;
+						params: { id: number };
+						query: unknown;
+						headers: unknown;
+						response: { 200: PlayerDto };
+					};
+				}
+			>;
+			standings: {
+				get: {
+					body: unknown;
+					params: Record<never, string>;
+					query: unknown;
+					headers: unknown;
+					response: { 200: StandingsDto };
+				};
+			};
+		};
+	}
+>;
