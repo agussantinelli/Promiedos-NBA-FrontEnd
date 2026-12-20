@@ -185,14 +185,19 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 ### Fase 5 — Archivo Histórico e Idiosincrasia de Franquicias
 
-#### 5.1 BackEnd — Premios, Campeones y Récords (`Promiedos-NBA-BackEnd`)
-- [ ] Crear migración `004_awards_and_historical_records.ts` con tablas `awards` (`MVP`, `FMVP`, `DPOY`, `ROY`, `6MOY`, `MIP`, `All-Star`, `Hall of Fame`) e `historical_records` e índices de consulta.
-- [ ] Ampliar `src/db/seed.ts` con campeones históricos, MVPs, All-Stars, Hall of Fame y datos culturales de franquicias.
-- [ ] Implementar `history-service.ts` + `.spec.ts` y rutas `/api/history/mvps`, `/champions`, `/hall-of-fame`, `/all-star` + suite de integración.
+#### 5.1 BackEnd — Premios, Títulos NBA/ABA, Quintetos, HoF y Dato del Día (`Promiedos-NBA-BackEnd`)
+- [ ] Crear migración `004_awards_championships_hof_and_daily_facts.ts` con:
+  - [ ] `awards` (`MVP`, `FMVP`, `DPOY`, `ROY`, `6MOY`, `MIP`, `All-Star`, `Hall of Fame`) e `historical_records`.
+  - [ ] `championships` (títulos **NBA y ABA** con año, competición `'NBA' | 'ABA'`, campeón, subcampeón, resultado de serie y coach) + `championship_lineups` (quintetos históricos de cada equipo campeón hasta donde exista registro verificado).
+  - [ ] `team_hall_of_fame` (vínculo de miembros del Hall of Fame con cada franquicia, año de inducción y etapa/rol).
+  - [ ] `daily_facts` (efemérides y curiosidades NBA/ABA en español para el **Dato del día**).
+- [ ] Ampliar `src/db/seed.ts` con campeones históricos NBA + ABA, quintetos campeones, HoF por franquicia, MVPs, All-Stars y primeros datos del día verificados.
+- [ ] Implementar `history-service.ts` + `.spec.ts` y rutas `/api/history/mvps`, `/champions?league=all|nba|aba` (con quintetos), `/hall-of-fame`, `/fact-of-the-day`, `/all-star` + `/api/teams/:id/hall-of-fame` + suite de integración.
 
-#### 5.2 FrontEnd — Archivo Histórico y Fichas Culturales (`Promiedos-NBA-FrontEnd`)
-- [ ] Implementar `/history` con filtros por categoría (`MVP`, `Campeones`, `Hall of Fame`, `All-Star`) y año/década.
-- [ ] Enriquecer `/teams/[id]` con campeonatos, finales, estadio, colores de franquicia e idiosincrasia en español.
+#### 5.2 FrontEnd — Archivo Histórico, HoF, Títulos NBA/ABA y Dato del Día (`Promiedos-NBA-FrontEnd`)
+- [ ] Implementar `/history` con filtros por categoría (`MVP`, `Campeones NBA y ABA` con quintetos expandibles, `Hall of Fame`, `All-Star`) y año/década.
+- [ ] Enriquecer `/teams/[id]` con historial de títulos **NBA y ABA**, quintetos de esos equipos campeones, sección **Hall of Fame de la franquicia**, estadio, colores e idiosincrasia en español.
+- [ ] Incorporar el widget **Dato del día** en la Home `/` consumiendo `GET /api/history/fact-of-the-day`.
 - [ ] Ejecutar auditoría WCAG 2.1 completa (`04_RESPONSIVE_AND_A11Y_AUDIT.md`) en todas las vistas creadas hasta Fase 5.
 
 > **Criterio de verificación (Cierre Fase 5):**
