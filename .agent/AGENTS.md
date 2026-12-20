@@ -50,9 +50,10 @@ Promiedos-NBA-FrontEnd/
 │   └── guides/                   # Setup, testing, convenciones, responsive/A11y, deploy y runbook
 ├── src/
 │   ├── lib/
+│   │   ├── api/                  # Cliente HTTP base (PUBLIC_API_URL, ApiError) (+ tests/)
 │   │   ├── assets/               # Favicon y variantes de logo de marca
 │   │   ├── components/           # common/, layout/, widgets/ (Svelte 5 Runes)
-│   │   ├── services/             # Cliente HTTP + servicios por dominio (+ tests/)
+│   │   ├── services/             # Servicios por dominio (+ tests/)
 │   │   ├── types/                # DTOs de API espejados del BackEnd
 │   │   ├── utils/                # Formateadores NBA (+ tests/)
 │   │   └── index.ts              # Entrypoint de $lib
