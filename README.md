@@ -359,6 +359,12 @@ pnpm build
 │   │   ├── assets/
 │   │   │   └── favicon.svg
 │   │   └── index.ts
+│   ├── public/                             # Prototipos de marca (5 variantes de logo)
+│   │   ├── logo-app-icon.png
+│   │   ├── logo-escudo-completo.png
+│   │   ├── logo-horizontal-tagline.png
+│   │   ├── logo-isotipo-p.png
+│   │   └── logo-navbar-horizontal.png
 │   ├── routes/
 │   │   ├── +layout.svelte                  # Layout raíz Svelte 5 ($props)
 │   │   └── +page.svelte                    # Página inicial (scaffold Fase 0)
