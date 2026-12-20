@@ -56,17 +56,20 @@ src/
 ├── hooks.client.ts            # handleError cliente / Sentry (Fase 4)
 ├── hooks.server.ts            # Security headers / CSP / handleError SSR (Fase 4)
 ├── lib/
+│   ├── api/                   # client.ts (PUBLIC_API_URL, ApiError) (+ tests/)
+│   ├── assets/                # Favicon y variantes de logo
 │   ├── components/
-│   │   ├── common/            # Botones, badges, estados vacíos, skeletons
-│   │   ├── layout/            # Navbar, Footer, MobileNav
-│   │   └── widgets/           # ScoreCard, BoxscoreTable, DateNavigator, LeadersTable
-│   ├── services/              # api-client.ts, game-service.ts, team-service.ts... (+ *.spec.ts)
-│   ├── types/                 # DTOs del contrato REST (game.ts, team.ts, player.ts...)
-│   └── utils/                 # Formateo NBA, fechas, Stocks (+ *.spec.ts)
+│   │   ├── common/            # Badge, EmptyState, ErrorBanner, TeamLogo
+│   │   ├── layout/            # Navbar, Footer
+│   │   └── widgets/           # ScoreCard, DateNavigator, BoxscoreTable, LeadersTable
+│   ├── services/              # game-service.ts, standing-service.ts, team-service.ts... (+ tests/)
+│   ├── types/                 # DTOs del contrato REST (game.ts, standing.ts, team.ts, player.ts...)
+│   └── utils/                 # format-game.ts, fechas, Stocks (+ tests/)
 └── routes/
     ├── +layout.svelte
     ├── +error.svelte
     ├── +page.ts / +page.svelte          # Dashboard de partidos del día
+    ├── standings/                       # Tabla de posiciones por conferencia / NBA
     ├── games/[id]/                      # Detalle y boxscore del partido
     ├── teams/ y teams/[id]/             # Listado y ficha histórica de franquicia
     ├── players/ y players/[id]/         # Listado y perfil de jugador
