@@ -114,11 +114,11 @@ flowchart LR
 ### Superficie Funcional (Vistas FrontEnd ↔ Endpoints BackEnd)
 | Dominio | Vistas FrontEnd | Endpoints BackEnd | Fase |
 |---|---|---|---|
-| **Salud del Sistema** | — | `GET /health` ✅ · `GET /health/ready` ⬜ | Fase 0 / 4 |
-| **Partidos y Vivo** | `/` (Dashboard), `/games/[id]` | `GET /api/games/today`, `/by-date`, `/live`, `/:id` | Fase 1 / 3 |
-| **Franquicias** | `/teams`, `/teams/[id]` | `GET /api/teams`, `/api/teams/:id`, `/api/teams/:id/stats` | Fase 1 / 2 |
-| **Jugadores y Stats** | `/players`, `/players/[id]`, `/stats` | `GET /api/players`, `/:id`, `/:id/stats`, `/api/stats/leaders` | Fase 1 / 2 |
-| **Historia y Premios** | `/history` | `GET /api/history/mvps`, `/champions`, `/hall-of-fame`, `/all-star` | Fase 2 |
+| **Salud del Sistema** | — | `GET /health` ✅ · `GET /health/ready` ⬜ | Fase 0 / 8 |
+| **Partidos, Vivo y Dato del Día** | `/` (Dashboard + *Dato del día*), `/games/[id]` | `GET /api/games/today`, `/by-date`, `/live`, `/:id`, `/api/history/fact-of-the-day` | Fase 2 / 3 / 5 / 6 |
+| **Franquicias** | `/teams`, `/teams/[id]` (HoF, títulos NBA/ABA, quintetos) | `GET /api/teams`, `/:id`, `/:id/stats`, `/:id/hall-of-fame` | Fase 2 / 3 / 4 / 5 |
+| **Jugadores y Stats** | `/players`, `/players/[id]`, `/stats` | `GET /api/players`, `/:id`, `/:id/stats`, `/api/stats/leaders` | Fase 2 / 4 |
+| **Historia y Premios** | `/history` (NBA + ABA, quintetos campeones, HoF) | `GET /api/history/mvps`, `/champions?league=nba\|aba`, `/hall-of-fame`, `/all-star` | Fase 5 |
 
 ---
 
@@ -148,7 +148,7 @@ flowchart LR
 - API REST pública de solo lectura para partidos, equipos, jugadores, estadísticas y registros históricos de la NBA.
 - Persistencia relacional en PostgreSQL con migraciones versionadas en Kysely (`src/db/migrations/`).
 - Interfaz web en español, responsive (mobile-first) y accesible (WCAG 2.1) en SvelteKit 2 + Svelte 5.
-- Vistas principales: Dashboard de partidos del día, detalle/boxscore de partido, listado y ficha de equipos, listado y ficha de jugadores, rankings de líderes estadísticos y archivo histórico.
+- Vistas principales: Dashboard de partidos del día (con widget *Dato del día*), detalle/boxscore de partido, listado y ficha de equipos (incluyendo Hall of Fame de la franquicia, títulos NBA y ABA y quintetos campeones), listado y ficha de jugadores, rankings de líderes estadísticos y archivo histórico.
 - Ingesta automatizada y cacheada de datos NBA para desacoplar la experiencia del usuario de APIs externas.
 - Testing unitario (1:1 en lógica de negocio), integración (`app.handle(new Request(...))` / `load`) y E2E (Playwright).
 - Seguridad base (CORS estricto, Helmet, rate limiting, CSP, validación JSON Schema, secretos en entorno) y observabilidad (`/health`, Pino, Sentry).
