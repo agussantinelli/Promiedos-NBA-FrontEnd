@@ -1,31 +1,44 @@
-import { apiGet, type ApiRequestOptions } from '$lib/api/client';
+import {
+	createApiClient,
+	unwrapEdenResponse,
+	type ApiRequestOptions,
+} from '$lib/api/client';
 import type { ListPlayersFilters, PaginatedPlayersDto, PlayerDto } from '$lib/types/player';
 
 export async function fetchPlayers(
 	filters: Partial<ListPlayersFilters> = {},
 	options: ApiRequestOptions = {},
 ): Promise<PaginatedPlayersDto> {
-	const params = new URLSearchParams();
+	const api = createApiClient(options);
+	const query: {
+		teamId?: number;
+		search?: string;
+		page?: number;
+		limit?: number;
+	} = {};
+
 	if (filters.teamId !== undefined) {
-		params.set('teamId', String(filters.teamId));
+		query.teamId = filters.teamId;
 	}
 	if (filters.search?.trim()) {
-		params.set('search', filters.search.trim());
+		query.search = filters.search.trim();
 	}
 	if (filters.page !== undefined) {
-		params.set('page', String(filters.page));
+		query.page = filters.page;
 	}
 	if (filters.limit !== undefined) {
-		params.set('limit', String(filters.limit));
+		query.limit = filters.limit;
 	}
-	const query = params.toString();
-	const path = query ? `/api/players?${query}` : '/api/players';
-	return apiGet<PaginatedPlayersDto>(path, options);
+
+	const result = await api.api.players.get({ query });
+	return unwrapEdenResponse(result);
 }
 
 export async function fetchPlayerById(
 	id: number,
 	options: ApiRequestOptions = {},
 ): Promise<PlayerDto> {
-	return apiGet<PlayerDto>(`/api/players/${id}`, options);
+	const api = createApiClient(options);
+	const result = await api.api.players({ id }).get();
+	return unwrapEdenResponse(result);
 }
