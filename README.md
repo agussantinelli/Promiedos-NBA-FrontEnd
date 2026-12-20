@@ -462,7 +462,7 @@ pnpm build
     <tr>
       <td><strong>Fase 1</strong></td>
       <td>Base de datos PostgreSQL, migraciones Kysely y seeds NBA</td>
-      <td>⬜ Pendiente</td>
+      <td>✅ Completada</td>
       <td><a href="./ROADMAP.md#fase-1--base-de-datos-migraciones-y-seeds-nba">Ver Fase 1</a></td>
     </tr>
     <tr>
