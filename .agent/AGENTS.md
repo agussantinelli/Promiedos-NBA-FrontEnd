@@ -26,13 +26,15 @@
 
 | Tecnología | Versión (`package.json`) | Rol en el Sistema |
 |---|---|---|
-| **SvelteKit** | `@sveltejs/kit ^2.50.2` | Framework full-stack web: file-based routing, SSR, `load` functions y error boundaries. |
-| **Svelte 5** | `svelte ^5.54.0` | Compilador UI reactivo sin Virtual DOM con **Runes mode obligatorio** (`svelte.config.js`). |
-| **Vite** | `vite ^7.3.1` | Dev server con HMR y bundler de producción. |
-| **Adapter Auto** | `@sveltejs/adapter-auto ^7.0.0` | Adaptador automático de despliegue (se fijará por plataforma en Fase 4). |
+| **SvelteKit** | `@sveltejs/kit ^2.70.4` | Framework full-stack web: file-based routing, SSR, `load` functions y error boundaries. |
+| **Svelte 5** | `svelte ^5.61.1` | Compilador UI reactivo sin Virtual DOM con **Runes mode obligatorio** (`svelte.config.js`). |
+| **Vite** | `vite ^7.3.8` | Dev server con HMR y bundler de producción. |
+| **Adapter Auto** | `@sveltejs/adapter-auto ^7.0.1` | Adaptador automático de despliegue (se fijará por plataforma en Fase 9). |
 | **Vite Plugin Svelte** | `@sveltejs/vite-plugin-svelte ^6.2.4` | Integración oficial de compilación Svelte en Vite. |
+| **Lucide Svelte** | `@lucide/svelte ^1.94.0` | Iconografía SVG accesible (regla `no-emojis`). |
+| **Vitest** | `vitest ^5.1.2` | Runner de tests unitarios 1:1 e integración de `load()`. |
 | **TypeScript** | `typescript ^5.9.3` | Tipado estático estricto (`strict: true`, `checkJs: true`). |
-| **svelte-check** | `svelte-check ^4.4.2` | Verificación de tipos y diagnósticos A11y en archivos `.svelte` y `.ts`. |
+| **svelte-check** | `svelte-check ^4.8.1` | Verificación de tipos y diagnósticos A11y en archivos `.svelte` y `.ts`. |
 | **pnpm** | `>= 9.x` | Gestor de paquetes oficial del repositorio. |
 
 ---
