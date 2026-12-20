@@ -1,7 +1,7 @@
 <h1 align="center">🏀 Promiedos NBA – FrontEnd</h1>
 
 <p align="center">
-  <img src="src/public/logo-escudo-completo.png" alt="Promiedos NBA Logo" width="250" height="250">
+  <img src="src/lib/assets/logo-app-icon.png" alt="Promiedos NBA Logo" width="250" height="250">
 </p>
 
 <div align="center">
@@ -314,7 +314,7 @@ pnpm build
 <pre><code>Promiedos-NBA-FrontEnd/
 ├── .agent/
 │   ├── AGENTS.md                           # Guía operativa maestra para agentes IA y devs
-│   └── skills/                             # 19 skills normativas atómicas
+│   └── skills/                             # 20 skills normativas atómicas
 ├── .github/workflows/ci.yml                # CI base (check, lint, build)
 ├── docs/
 │   ├── code/                               # Arquitectura, módulos/dominio, seguridad, UI/rutas y ADRs
@@ -322,15 +322,17 @@ pnpm build
 │   └── guides/                             # Setup, testing, convenciones, A11y/responsive, deploy y runbook
 ├── src/
 │   ├── lib/
-│   │   ├── assets/                         # Assets internos
+│   │   ├── api/                            # Cliente HTTP base (PUBLIC_API_URL, ApiError) (+ tests/)
+│   │   ├── assets/                         # Favicon y variantes de logo de marca
+│   │   ├── components/                     # UI Svelte 5 (common/, layout/, widgets/)
+│   │   ├── services/                       # Servicios HTTP por dominio (+ tests/)
 │   │   ├── types/                          # DTOs compartidos con el BackEnd
+│   │   ├── utils/                          # Formateadores de dominio NBA (+ tests/)
 │   │   └── index.ts
-│   ├── public/                             # Prototipos de marca (5 variantes de logo)
-│   ├── routes/
-│   │   ├── +layout.svelte                  # Layout raíz Svelte 5 ($props)
-│   │   └── +page.svelte                    # Página inicial
+│   ├── routes/                             # /, /standings, /teams, /teams/[id], /games/[id]
 │   ├── app.css                             # Design tokens, breakpoints y reset accesible
 │   └── app.html                            # Template HTML base (lang="es")
+├── tests/integration/                      # Tests de load() y propagación de errores SvelteKit
 ├── .env.example                            # Plantilla versionada de variables públicas
 ├── MANIFEST.md                             # Visión, alcance y DoD (centralizado para ambos repos)
 ├── package.json
