@@ -22,3 +22,4 @@ Directrices para que el frontend se vea impecable en cualquier dispositivo.
    ```
 5. **Touch Targets**: Los elementos interactivos deben tener un área mínima de 44×44px.
 6. **Scoreboard primero**: Los componentes clave (scoreboard, tabla de stats) deben ser completamente funcionales en mobile antes de trabajar el layout desktop.
+7. **Tokens de Color Oficiales**: Usar exclusivamente las variables de paleta definidas en `src/app.css` (`--color-navy-base`, `--color-nba-red`, `--color-pure-white`, `--color-basketball-gold`, `--color-live-blue`, `--color-stadium-gray` y sus alias semánticos); nunca hardcodear hex en componentes.
