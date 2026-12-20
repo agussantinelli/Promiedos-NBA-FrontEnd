@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { ApiError } from '$lib/services/api-client';
+import { ApiError } from '$lib/api/client';
 import { fetchGameById } from '$lib/services/game-service';
 import type { PageLoad } from './$types';
 

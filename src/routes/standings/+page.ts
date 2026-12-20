@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { ApiError } from '$lib/services/api-client';
+import { ApiError } from '$lib/api/client';
 import { fetchStandings } from '$lib/services/standing-service';
 import type { PageLoad } from './$types';
 
