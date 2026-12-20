@@ -43,7 +43,7 @@
 Promiedos-NBA-FrontEnd/
 ├── .agent/
 │   ├── AGENTS.md                 # Esta guía operativa
-│   └── skills/<skill>/SKILL.md   # 20 skills normativas atómicas
+│   └── skills/<skill>/SKILL.md   # 21 skills normativas atómicas
 ├── docs/
 │   ├── code/                     # Arquitectura, módulos/dominio, seguridad, UI/rutas y ADRs
 │   ├── tech/                     # Stack, motor Svelte 5/Kit, integración API y hosting
@@ -143,3 +143,4 @@ Promiedos-NBA-FrontEnd/
 | 18 | `production-deploy` | Adapters SvelteKit, variables productivas, build, preview y verificación CORS | [SKILL.md](./skills/production-deploy/SKILL.md) |
 | 19 | `no-browser` | Prohibición absoluta del subagente del navegador en Promiedos-NBA | [SKILL.md](./skills/no-browser/SKILL.md) |
 | 20 | `no-emojis` | Prohibición absoluta de emojis en UI/código y uso obligatorio de `@lucide/svelte` | [SKILL.md](./skills/no-emojis/SKILL.md) |
+| 21 | `env-config` | Prohibición de hardcodear variables/URLs de entorno en código y uso obligatorio de `.env` | [SKILL.md](./skills/env-config/SKILL.md) |
