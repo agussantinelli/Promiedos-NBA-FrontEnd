@@ -74,4 +74,21 @@ describe('api-client', () => {
 			}),
 		).rejects.toMatchObject({ status: 503 });
 	});
+
+	it('throws ApiError 500 when baseUrl and PUBLIC_API_URL are missing', async () => {
+		vi.stubEnv('PUBLIC_API_URL', '');
+		try {
+			await expect(
+				apiGet('/api/teams', {
+					fetchFn: vi.fn() as unknown as typeof fetch,
+					baseUrl: '   ',
+				}),
+			).rejects.toMatchObject({
+				status: 500,
+				message: 'Missing required environment variable: PUBLIC_API_URL',
+			});
+		} finally {
+			vi.unstubAllEnvs();
+		}
+	});
 });
