@@ -314,7 +314,7 @@ pnpm build
 <pre><code>Promiedos-NBA-FrontEnd/
 ├── .agent/
 │   ├── AGENTS.md                           # Guía operativa maestra para agentes IA y devs
-│   └── skills/                             # 20 skills normativas atómicas
+│   └── skills/                             # 21 skills normativas atómicas
 ├── .github/workflows/ci.yml                # CI base (check, lint, build)
 ├── docs/
 │   ├── code/                               # Arquitectura, módulos/dominio, seguridad, UI/rutas y ADRs
