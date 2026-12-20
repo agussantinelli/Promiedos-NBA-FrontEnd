@@ -27,12 +27,12 @@ En `Promiedos-NBA-FrontEnd`, **SvelteKit 2** cumple el rol de **framework de apl
 ```typescript
 import { error } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
-import { getGameById } from '$lib/services/game-service';
-import { ApiError } from '$lib/services/api-client';
+import { fetchGameById } from '$lib/services/game-service';
+import { ApiError } from '$lib/api/client';
 
 export const load: PageLoad = async ({ fetch, params }) => {
   try {
-    const game = await getGameById(Number(params.id), fetch);
+    const game = await fetchGameById(Number(params.id), { fetchFn: fetch });
     return { game };
   } catch (err) {
     if (err instanceof ApiError) {
