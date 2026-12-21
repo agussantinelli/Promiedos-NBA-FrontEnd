@@ -5,6 +5,12 @@ export interface QuarterScores {
   away: number[];
 }
 
+export interface BroadcasterDto {
+  name: string;
+  scope: 'national' | 'local' | 'streaming';
+  url?: string;
+}
+
 export interface GameTeamDto {
   id: number;
   name: string;
@@ -22,6 +28,7 @@ export interface GameDto {
   homeScore: number | null;
   awayScore: number | null;
   quarterScores: QuarterScores | null;
+  broadcasters?: BroadcasterDto[];
   scheduledAt: string;
   homeTeam: GameTeamDto;
   awayTeam: GameTeamDto;
