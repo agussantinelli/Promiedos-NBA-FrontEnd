@@ -5,6 +5,16 @@ import type { ApiErrorPayload } from '$lib/types/api';
 
 const REQUEST_TIMEOUT_MS = 10_000;
 
+function logApiFailure(context: Record<string, unknown>): void {
+	if (import.meta.env?.MODE === 'test') {
+		return;
+	}
+	const url = context.url ? String(context.url) : '';
+	const errName = context.errorName ? String(context.errorName) : 'ApiError';
+	const errMsg = context.errorMessage ?? context.message ?? 'Request failed';
+	console.error(`[EDEN ERROR] ${url} -> ${errName}: ${String(errMsg)}`);
+}
+
 export class ApiError extends Error {
 	readonly status: number;
 
@@ -59,6 +69,11 @@ export function createApiClient(options: ApiRequestOptions = {}) {
 					signal: init?.signal ?? AbortSignal.timeout(timeoutMs),
 				});
 			} catch (err) {
+				logApiFailure({
+					url: String(input),
+					errorName: err instanceof Error ? err.name : 'UnknownError',
+					errorMessage: err instanceof Error ? err.message : String(err),
+				});
 				if (err instanceof Error && err.name === 'TimeoutError') {
 					throw new ApiError(504, 'Tiempo de espera agotado al conectar con el servidor.');
 				}
@@ -83,7 +98,11 @@ export function unwrapEdenResponse<T>(result: {
 				: typeof result.status === 'number'
 					? result.status
 					: 500;
-		throw new ApiError(status, extractErrorMessage(status, result.error.value));
+		const message = extractErrorMessage(status, result.error.value);
+		if (status >= 500) {
+			logApiFailure({ status, message, value: result.error.value });
+		}
+		throw new ApiError(status, message);
 	}
 	return result.data as T;
 }

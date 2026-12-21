@@ -2,7 +2,13 @@ import type { Elysia } from 'elysia';
 import type { GameDto, TodayGamesDto } from '$lib/types/game';
 import type { PaginatedPlayersDto, PlayerDto } from '$lib/types/player';
 import type { StandingsDto } from '$lib/types/standing';
-import type { ListTeamsFilters, TeamDetailDto, TeamSummaryDto } from '$lib/types/team';
+import type {
+	ListTeamsFilters,
+	TeamDetailDto,
+	TeamRecentGameDto,
+	TeamRosterDto,
+	TeamSummaryDto,
+} from '$lib/types/team';
 
 export type PromiedosApi = Elysia<
 	'',
@@ -53,6 +59,24 @@ export type PromiedosApi = Elysia<
 						query: unknown;
 						headers: unknown;
 						response: { 200: TeamDetailDto };
+					};
+					'recent-games': {
+						get: {
+							body: unknown;
+							params: { id: number };
+							query: { limit?: number };
+							headers: unknown;
+							response: { 200: TeamRecentGameDto[] };
+						};
+					};
+					roster: {
+						get: {
+							body: unknown;
+							params: { id: number };
+							query: unknown;
+							headers: unknown;
+							response: { 200: TeamRosterDto };
+						};
 					};
 				}
 			>;
