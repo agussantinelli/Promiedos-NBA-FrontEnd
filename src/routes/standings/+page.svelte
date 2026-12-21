@@ -50,10 +50,14 @@
 	}
 
 	function formatGamesBehind(value: number): string {
-		if (value === 0) {
+		return Number.isInteger(value) ? String(value) : value.toFixed(1);
+	}
+
+	function formatStreak(value: string | undefined): string {
+		if (!value || value === '—') {
 			return '—';
 		}
-		return Number.isInteger(value) ? String(value) : value.toFixed(1);
+		return value.replace(/^W/i, 'G').replace(/^L/i, 'P');
 	}
 </script>
 
@@ -111,6 +115,83 @@
 				<span class="table-card__count tabular-nums">{tableData.rows.length} equipos</span>
 			</div>
 
+			<div class="mobile-standings">
+				{#each tableData.rows as row (row.teamId)}
+					<a
+						class="mobile-row"
+						class:is-cup-winner={row.isNbaCupWinner}
+						href={resolve('/teams/[id]', { id: String(row.teamId) })}
+					>
+						<span
+							class="mobile-rank tabular-nums"
+							class:mobile-rank--playoff={!tableData.isCombined && row.rank <= 6}
+							class:mobile-rank--playin={!tableData.isCombined && row.rank >= 7 && row.rank <= 10}
+						>
+							{row.rank}
+						</span>
+
+						<TeamLogo src={row.logoUrl} name={row.name} size="md" />
+
+						<div class="mobile-row__content">
+							<div class="mobile-row__title">
+								<span class="mobile-row__name">{row.name}</span>
+								{#if tableData.isCombined}
+									<span class="mobile-row__conf">{row.conference === 'East' ? 'E' : 'O'}</span>
+								{/if}
+								{#if row.isNbaCupWinner}
+									<span class="cup-badge" title="Campeón NBA Cup">
+										<Trophy size={10} strokeWidth={2.5} aria-hidden="true" />
+										<span>NBA CUP</span>
+									</span>
+								{/if}
+							</div>
+
+							<div class="mobile-stats tabular-nums">
+								<div class="mobile-stat mobile-stat--dj">
+									<span
+										class="mobile-stat__val col-dj"
+										class:dj-leader={row.gamesBehind === 0}
+									>
+										{formatGamesBehind(row.gamesBehind)}
+									</span>
+									<span class="mobile-stat__lbl col-dj-lbl">DJ</span>
+								</div>
+								<div class="mobile-stat">
+									<span class="mobile-stat__val mobile-stat__val--strong">{row.wins}-{row.losses}</span>
+									<span class="mobile-stat__lbl">PG-PP</span>
+								</div>
+								<div class="mobile-stat">
+									<span class="mobile-stat__val">{formatWinPct(row.winPct)}</span>
+									<span class="mobile-stat__lbl">%</span>
+								</div>
+								<div class="mobile-stat">
+									<span class="mobile-stat__val">{row.lastTen}</span>
+									<span class="mobile-stat__lbl">U10</span>
+								</div>
+								<div class="mobile-stat">
+									<span
+										class="mobile-stat__val"
+										class:streak-win={row.streak?.startsWith('W')}
+										class:streak-loss={row.streak?.startsWith('L')}
+									>
+										{formatStreak(row.streak)}
+									</span>
+									<span class="mobile-stat__lbl">RAC</span>
+								</div>
+								<div class="mobile-stat">
+									<span class="mobile-stat__val">{row.homeRecord}</span>
+									<span class="mobile-stat__lbl">LOC</span>
+								</div>
+								<div class="mobile-stat">
+									<span class="mobile-stat__val">{row.awayRecord}</span>
+									<span class="mobile-stat__lbl">VIS</span>
+								</div>
+							</div>
+						</div>
+					</a>
+				{/each}
+			</div>
+
 			<div class="table-wrap">
 				<table class="standings-table tabular-nums">
 					<thead>
@@ -120,13 +201,15 @@
 							{#if tableData.isCombined}
 								<th scope="col" class="col-conf" title="Conferencia">CONF</th>
 							{/if}
-							<th scope="col">PJ</th>
-							<th scope="col">PG</th>
-							<th scope="col">PP</th>
-							<th scope="col">%</th>
-							<th scope="col" title="Diferencia de juegos respecto al líder">DJ</th>
-							<th scope="col" title="Récord como local">LOC</th>
-							<th scope="col" title="Récord como visitante">VIS</th>
+							<th scope="col" class="col-stat col-dj-head" title="Diferencia de juegos respecto al líder">DJ</th>
+							<th scope="col" class="col-stat">PG</th>
+							<th scope="col" class="col-stat">PP</th>
+							<th scope="col" class="col-stat">%</th>
+							<th scope="col" class="col-record" title="Últimos 10 partidos (L10)">U10</th>
+							<th scope="col" class="col-stat" title="Racha actual">RAC</th>
+							<th scope="col" class="col-stat" title="Partidos jugados">PJ</th>
+							<th scope="col" class="col-record" title="Récord como local">LOC</th>
+							<th scope="col" class="col-record" title="Récord como visitante">VIS</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -156,11 +239,19 @@
 								{#if tableData.isCombined}
 									<td class="col-conf">{row.conference === 'East' ? 'E' : 'O'}</td>
 								{/if}
-								<td>{row.played}</td>
+								<td class="col-dj" class:dj-leader={row.gamesBehind === 0}>{formatGamesBehind(row.gamesBehind)}</td>
 								<td class="col-strong">{row.wins}</td>
 								<td>{row.losses}</td>
 								<td>{formatWinPct(row.winPct)}</td>
-								<td>{formatGamesBehind(row.gamesBehind)}</td>
+								<td class="col-record">{row.lastTen}</td>
+								<td
+									class="col-stat"
+									class:streak-win={row.streak?.startsWith('W')}
+									class:streak-loss={row.streak?.startsWith('L')}
+								>
+									{formatStreak(row.streak)}
+								</td>
+								<td>{row.played}</td>
 								<td class="col-record">{row.homeRecord}</td>
 								<td class="col-record">{row.awayRecord}</td>
 							</tr>
@@ -284,14 +375,125 @@
 		color: var(--color-muted);
 	}
 
+	.mobile-standings {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.mobile-row {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		padding: 0.65rem 0.75rem;
+		border-bottom: 1px solid var(--color-border);
+		text-decoration: none;
+		color: var(--color-text);
+	}
+
+	.mobile-row:last-child {
+		border-bottom: none;
+	}
+
+	.mobile-row:hover {
+		background-color: var(--color-surface-hover);
+	}
+
+	.mobile-rank {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 1.75rem;
+		height: 1.75rem;
+		border-radius: 9999px;
+		background-color: rgba(148, 163, 184, 0.12);
+		color: var(--color-muted);
+		font-size: 0.8125rem;
+		font-weight: 800;
+	}
+
+	.mobile-rank--playoff {
+		background-color: rgba(22, 163, 74, 0.22);
+		color: #4ade80;
+	}
+
+	.mobile-rank--playin {
+		background-color: rgba(234, 88, 12, 0.22);
+		color: #fb923c;
+	}
+
+	.mobile-row__content {
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+		min-width: 0;
+		flex: 1;
+	}
+
+	.mobile-row__title {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		min-width: 0;
+	}
+
+	.mobile-row__name {
+		font-size: 0.9375rem;
+		font-weight: 700;
+		color: var(--color-pure-white);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.mobile-row__conf {
+		font-size: 0.6875rem;
+		font-weight: 700;
+		color: var(--color-muted);
+	}
+
+	.mobile-stats {
+		display: grid;
+		grid-template-columns: repeat(7, minmax(0, 1fr));
+		gap: 0.2rem;
+	}
+
+	.mobile-stat {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		line-height: 1.15;
+	}
+
+	.mobile-stat__val {
+		font-size: 0.78rem;
+		font-weight: 700;
+		color: var(--color-text);
+		white-space: nowrap;
+	}
+
+	.mobile-stat__val--strong {
+		color: var(--color-pure-white);
+	}
+
+	.mobile-stat__lbl {
+		font-size: 0.625rem;
+		font-weight: 600;
+		color: var(--color-muted);
+		text-transform: uppercase;
+	}
+
 	.table-wrap {
+		display: none;
 		overflow-x: auto;
 	}
 
 	.standings-table {
 		width: 100%;
+		min-width: 680px;
+		table-layout: fixed;
 		border-collapse: collapse;
-		text-align: right;
+		text-align: center;
 		font-size: 0.8125rem;
 	}
 
@@ -299,6 +501,16 @@
 	.standings-table td {
 		padding: 0.45rem 0.5rem;
 		border-bottom: 1px solid var(--color-border);
+	}
+
+	.standings-table th:first-child,
+	.standings-table td:first-child {
+		padding-left: 0.75rem;
+	}
+
+	.standings-table th:last-child,
+	.standings-table td:last-child {
+		padding-right: 1rem;
 	}
 
 	.standings-table thead th {
@@ -318,7 +530,7 @@
 	}
 
 	.col-rank {
-		width: 2rem;
+		width: 2.5rem;
 		text-align: center;
 		color: var(--color-muted);
 		font-weight: 700;
@@ -326,12 +538,50 @@
 
 	.col-team {
 		text-align: left;
+		width: auto;
 	}
 
 	.col-conf {
+		width: 3.25rem;
 		text-align: center;
 		color: var(--color-muted);
 		font-weight: 700;
+	}
+
+	.col-stat {
+		width: 3.25rem;
+	}
+
+	.streak-win {
+		color: #22c55e;
+		font-weight: 700;
+	}
+
+	.streak-loss {
+		color: #ef4444;
+		font-weight: 700;
+	}
+
+	.col-dj-head {
+		color: #93c5fd;
+	}
+
+	.col-dj {
+		color: #93c5fd;
+		background-color: rgba(37, 99, 235, 0.06);
+	}
+
+	.mobile-stat--dj .col-dj {
+		background-color: transparent;
+	}
+
+	.col-dj-lbl {
+		color: #60a5fa;
+	}
+
+	.dj-leader {
+		color: var(--color-highlight);
+		font-weight: 800;
 	}
 
 	.col-strong {
@@ -340,26 +590,34 @@
 	}
 
 	.col-record {
+		width: 4.5rem;
 		color: var(--color-muted);
 		white-space: nowrap;
 	}
 
 	.zone-playoff .col-rank {
-		border-left: 3px solid var(--color-action);
+		border-left: 3px solid #16a34a;
 	}
 
 	.zone-playin .col-rank {
-		border-left: 3px solid var(--color-highlight);
+		border-left: 3px solid #ea580c;
 	}
 
 	.team-link {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
+		max-width: 100%;
 		min-height: 36px;
 		color: var(--color-text);
 		text-decoration: none;
 		font-weight: 600;
+	}
+
+	.team-link__name {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.team-link:hover .team-link__name {
@@ -412,11 +670,11 @@
 	}
 
 	.legend-dot--playoff {
-		background-color: var(--color-action);
+		background-color: #16a34a;
 	}
 
 	.legend-dot--playin {
-		background-color: var(--color-highlight);
+		background-color: #ea580c;
 	}
 
 	@media (min-width: 768px) {
@@ -424,6 +682,14 @@
 			flex-direction: row;
 			align-items: center;
 			justify-content: space-between;
+		}
+
+		.mobile-standings {
+			display: none;
+		}
+
+		.table-wrap {
+			display: block;
 		}
 	}
 </style>

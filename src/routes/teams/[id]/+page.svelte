@@ -2,9 +2,64 @@
 	import { resolve } from '$app/paths';
 	import Badge from '$lib/components/common/Badge.svelte';
 	import TeamLogo from '$lib/components/common/TeamLogo.svelte';
+	import type { TeamRosterPlayerDto } from '$lib/types/team';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+	let showAllGames = $state(false);
+
+	const visibleGames = $derived(
+		showAllGames ? data.recentGames : data.recentGames.slice(0, 5),
+	);
+
+	function formatShortDate(iso: string): string {
+		const date = new Date(iso);
+		return date.toLocaleDateString('es-AR', {
+			day: '2-digit',
+			month: '2-digit',
+		});
+	}
+
+	function formatBirthDate(iso: string | null): string {
+		if (!iso) return '—';
+		const [year, month, day] = iso.split('-');
+		if (!year || !month || !day) return iso;
+		return `${day}/${month}/${year}`;
+	}
+
+	function computeAge(iso: string | null): string {
+		if (!iso) return '—';
+		const birth = new Date(`${iso}T00:00:00Z`);
+		if (Number.isNaN(birth.getTime())) return '—';
+		const now = new Date();
+		let age = now.getUTCFullYear() - birth.getUTCFullYear();
+		const monthDiff = now.getUTCMonth() - birth.getUTCMonth();
+		if (monthDiff < 0 || (monthDiff === 0 && now.getUTCDate() < birth.getUTCDate())) {
+			age--;
+		}
+		return String(age);
+	}
+
+	function positionGroupLabel(position: string | null): 'Bases' | 'Aleros' | 'Pívots' {
+		if (!position) return 'Aleros';
+		if (position.startsWith('G')) return 'Bases';
+		if (position === 'C') return 'Pívots';
+		return 'Aleros';
+	}
+
+	const rosterGroups = $derived.by(() => {
+		const groups: Record<'Bases' | 'Aleros' | 'Pívots', TeamRosterPlayerDto[]> = {
+			Bases: [],
+			Aleros: [],
+			Pívots: [],
+		};
+		for (const player of data.roster.players) {
+			groups[positionGroupLabel(player.position)].push(player);
+		}
+		return (['Bases', 'Aleros', 'Pívots'] as const)
+			.map((label) => ({ label, players: groups[label] }))
+			.filter((group) => group.players.length > 0);
+	});
 </script>
 
 <svelte:head>
@@ -38,22 +93,168 @@
 		</div>
 	</header>
 
-	<section class="team-facts" aria-label="Información de la franquicia">
-		<div class="fact-card">
-			<span class="fact-card__label">Año de fundación</span>
-			<strong class="fact-card__value tabular-nums">
-				{data.team.foundedYear ?? '—'}
-			</strong>
+	<div class="team-grid">
+		<div class="team-grid__main">
+			<section class="panel" aria-labelledby="recent-games-heading">
+				<div class="panel__header">
+					<h2 id="recent-games-heading" class="panel__title">Resultados recientes</h2>
+				</div>
+
+				{#if data.recentGames.length === 0}
+					<p class="panel__empty">Sin partidos finalizados registrados para esta franquicia.</p>
+				{:else}
+					<div class="table-wrap">
+						<table class="data-table">
+							<caption class="sr-only">Últimos resultados de {data.team.city} {data.team.name}</caption>
+							<thead>
+								<tr>
+									<th scope="col">Día</th>
+									<th scope="col">L/V</th>
+									<th scope="col">vs Equipo</th>
+									<th scope="col" class="num">Res</th>
+								</tr>
+							</thead>
+							<tbody>
+								{#each visibleGames as game (game.gameId)}
+									<tr>
+										<td class="tabular-nums">{formatShortDate(game.scheduledAt)}</td>
+										<td>{game.isHome ? 'L' : 'V'}</td>
+										<td>
+											<a
+												class="opponent-link"
+												href={resolve('/games/[id]', { id: String(game.gameId) })}
+											>
+												<TeamLogo
+													src={game.opponent.logoUrl}
+													name={game.opponent.name}
+													size="sm"
+													decorative={true}
+												/>
+												<span>{game.opponent.name}</span>
+											</a>
+										</td>
+										<td class="num tabular-nums">
+											<span class="result-pill" class:win={game.result === 'W'} class:loss={game.result === 'L'}>
+												{game.teamScore}-{game.opponentScore}
+											</span>
+										</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+
+					{#if data.recentGames.length > 5}
+						<button
+							type="button"
+							class="panel__more"
+							onclick={() => (showAllGames = !showAllGames)}
+						>
+							{showAllGames ? 'Ver menos' : 'Ver más'}
+						</button>
+					{/if}
+				{/if}
+			</section>
+
+			<section class="panel" aria-labelledby="roster-heading">
+				<div class="panel__header">
+					<h2 id="roster-heading" class="panel__title">Plantel</h2>
+				</div>
+
+				<div class="table-wrap">
+					<table class="data-table">
+						<caption class="sr-only">Plantel de {data.team.city} {data.team.name}</caption>
+						<thead>
+							<tr>
+								<th scope="col">Jugadores</th>
+								<th scope="col" class="num">Edad</th>
+								<th scope="col" class="num">Nacimiento</th>
+								<th scope="col" class="num">Altura</th>
+							</tr>
+						</thead>
+						<tbody>
+							{#if data.roster.headCoach}
+								<tr class="group-row">
+									<th scope="colgroup" colspan="4">Entrenador</th>
+								</tr>
+								<tr>
+									<td>
+										<div class="player-cell">
+											<span class="jersey-tag">HC</span>
+											<div>
+												<strong>{data.roster.headCoach}</strong>
+												<span class="player-role">Entrenador Principal</span>
+											</div>
+										</div>
+									</td>
+									<td class="num">—</td>
+									<td class="num">—</td>
+									<td class="num">—</td>
+								</tr>
+							{/if}
+
+							{#each rosterGroups as group (group.label)}
+								<tr class="group-row">
+									<th scope="colgroup" colspan="4">{group.label}</th>
+								</tr>
+								{#each group.players as player (player.id)}
+									<tr>
+										<td>
+											<div class="player-cell">
+												<span class="jersey-tag tabular-nums">
+													{player.jerseyNumber ?? '—'}
+												</span>
+												<div>
+													<strong>{player.firstName} {player.lastName}</strong>
+													<span class="player-role">{player.position ?? 'Jugador'}</span>
+												</div>
+											</div>
+										</td>
+										<td class="num tabular-nums">{computeAge(player.birthDate)}</td>
+										<td class="num tabular-nums">{formatBirthDate(player.birthDate)}</td>
+										<td class="num tabular-nums">{player.height ?? '—'}</td>
+									</tr>
+								{/each}
+							{/each}
+
+							{#if data.roster.players.length === 0 && !data.roster.headCoach}
+								<tr>
+									<td colspan="4" class="panel__empty">Sin jugadores cargados para esta franquicia.</td>
+								</tr>
+							{/if}
+						</tbody>
+					</table>
+				</div>
+			</section>
 		</div>
-		<div class="fact-card">
-			<span class="fact-card__label">Estadio</span>
-			<strong class="fact-card__value">{data.team.arena ?? '—'}</strong>
-		</div>
-		<div class="fact-card">
-			<span class="fact-card__label">Títulos oficiales</span>
-			<strong class="fact-card__value tabular-nums">{data.team.championships}</strong>
-		</div>
-	</section>
+
+		<aside class="team-grid__side" aria-label="Ficha rápida de la franquicia">
+			<section class="panel">
+				<dl class="club-meta">
+					<div class="club-meta__row">
+						<dt>Apodo</dt>
+						<dd>{data.team.nickname ?? data.team.name}</dd>
+					</div>
+					<div class="club-meta__row">
+						<dt>Fundación</dt>
+						<dd class="tabular-nums">{data.team.foundedYear ?? '—'}</dd>
+					</div>
+					<div class="club-meta__row">
+						<dt>Estadio</dt>
+						<dd>{data.team.arena ?? '—'}</dd>
+					</div>
+					<div class="club-meta__row">
+						<dt>Ciudad</dt>
+						<dd>{data.team.city}</dd>
+					</div>
+					<div class="club-meta__row">
+						<dt>Títulos</dt>
+						<dd class="tabular-nums">{data.team.championships}</dd>
+					</div>
+				</dl>
+			</section>
+		</aside>
+	</div>
 </article>
 
 <style>
@@ -112,32 +313,190 @@
 		gap: var(--space-2);
 	}
 
-	.team-facts {
+	.team-grid {
 		display: grid;
 		grid-template-columns: 1fr;
-		gap: var(--space-3);
+		gap: var(--space-4);
+		align-items: start;
 	}
 
-	.fact-card {
+	.team-grid__main {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+		min-width: 0;
+	}
+
+	.panel {
 		background-color: var(--color-surface);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
-		padding: var(--space-4);
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-1);
+		overflow: hidden;
 	}
 
-	.fact-card__label {
-		font-size: 0.8rem;
-		color: var(--color-muted);
+	.panel__header {
+		padding: var(--space-3) var(--space-4);
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.panel__title {
+		margin: 0;
+		font-size: 0.9rem;
+		font-weight: 700;
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
+		color: var(--color-text);
 	}
 
-	.fact-card__value {
-		font-size: 1.25rem;
+	.panel__empty {
+		margin: 0;
+		padding: var(--space-4);
+		color: var(--color-muted);
+		font-size: 0.9rem;
+	}
+
+	.panel__more {
+		width: 100%;
+		padding: var(--space-2) var(--space-4);
+		background: transparent;
+		border: 0;
+		border-top: 1px solid var(--color-border);
+		color: var(--color-highlight);
+		font-weight: 600;
+		font-size: 0.85rem;
+		cursor: pointer;
+	}
+
+	.table-wrap {
+		overflow-x: auto;
+	}
+
+	.data-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.875rem;
+	}
+
+	.data-table th,
+	.data-table td {
+		padding: var(--space-2) var(--space-3);
+		border-bottom: 1px solid var(--color-border);
+		text-align: left;
+		white-space: nowrap;
+	}
+
+	.data-table thead th {
+		font-size: 0.75rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		color: var(--color-muted);
+	}
+
+	.data-table .num {
+		text-align: right;
+	}
+
+	.group-row th {
+		background-color: rgba(37, 99, 235, 0.14);
 		color: var(--color-text);
+		font-size: 0.75rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		text-align: center;
+	}
+
+	.opponent-link {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.opponent-link:hover {
+		color: var(--color-highlight);
+	}
+
+	.result-pill {
+		font-weight: 700;
+	}
+
+	.result-pill.win {
+		color: #22c55e;
+	}
+
+	.result-pill.loss {
+		color: #ef4444;
+	}
+
+	.player-cell {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	.player-cell div {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.player-role {
+		font-size: 0.75rem;
+		color: var(--color-muted);
+	}
+
+	.jersey-tag {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 1.75rem;
+		height: 1.5rem;
+		padding: 0 0.35rem;
+		border-radius: var(--radius-sm);
+		background-color: rgba(255, 255, 255, 0.08);
+		font-size: 0.75rem;
+		font-weight: 700;
+	}
+
+	.club-meta {
+		margin: 0;
+	}
+
+	.club-meta__row {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--space-3);
+		padding: var(--space-3) var(--space-4);
+		border-bottom: 1px solid var(--color-border);
+		font-size: 0.875rem;
+	}
+
+	.club-meta__row:last-child {
+		border-bottom: 0;
+	}
+
+	.club-meta__row dt {
+		color: var(--color-muted);
+		font-weight: 600;
+	}
+
+	.club-meta__row dd {
+		margin: 0;
+		font-weight: 700;
+		text-align: right;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
 	}
 
 	@media (min-width: 640px) {
@@ -145,9 +504,11 @@
 			flex-direction: row;
 			align-items: center;
 		}
+	}
 
-		.team-facts {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
+	@media (min-width: 900px) {
+		.team-grid {
+			grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr);
 		}
 	}
 </style>

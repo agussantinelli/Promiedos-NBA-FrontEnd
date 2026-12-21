@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Tv } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import Badge from '$lib/components/common/Badge.svelte';
 	import TeamLogo from '$lib/components/common/TeamLogo.svelte';
@@ -6,6 +7,10 @@
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+
+	const broadcasters = $derived(
+		Array.isArray(data.game.broadcasters) ? data.game.broadcasters : [],
+	);
 
 	const statusInfo = $derived(formatGameStatus(data.game));
 	const quarterLabels = $derived.by(() => {
@@ -76,6 +81,22 @@
 			</a>
 		</div>
 	</section>
+
+	{#if broadcasters.length > 0}
+		<section class="broadcasts" aria-label="Transmisión oficial">
+			<div class="broadcasts__label">
+				<Tv size={15} strokeWidth={2} aria-hidden="true" />
+				<span>Dónde ver</span>
+			</div>
+			<div class="broadcasts__list">
+				{#each broadcasters as broadcaster (broadcaster.name)}
+					<Badge variant={broadcaster.scope === 'national' ? 'action' : 'neutral'}>
+						{broadcaster.name}
+					</Badge>
+				{/each}
+			</div>
+		</section>
+	{/if}
 
 	{#if data.game.quarterScores}
 		<section class="quarters" aria-labelledby="quarters-title">
@@ -264,6 +285,35 @@
 		clip: rect(0, 0, 0, 0);
 		white-space: nowrap;
 		border: 0;
+	}
+
+	.broadcasts {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		padding: var(--space-3) var(--space-4);
+		background-color: var(--color-surface);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+	}
+
+	.broadcasts__label {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		font-size: 0.85rem;
+		font-weight: 700;
+		color: var(--color-muted);
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+	}
+
+	.broadcasts__list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
 	}
 
 	@media (min-width: 640px) {
