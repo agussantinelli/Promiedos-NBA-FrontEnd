@@ -14,8 +14,8 @@
 | `/` | `+page.ts` / `+page.svelte` | `GET /api/games/today` · `/by-date` | Dashboard de partidos de la jornada con `DateNavigator` (calendario custom) y `ScoreCard`. |
 | `/standings` | `+page.ts` / `+page.svelte` | `GET /api/standings` | Tabla de posiciones (`Este`, `Oeste`, `Ambas` unida) con `PJ`, `PG`, `PP`, `%`, `DJ`, `LOC`, `VIS` e insignia `NBA CUP`. |
 | `/teams` | `+page.ts` / `+page.svelte` | `GET /api/teams` | Franquicias agrupadas por división con segmented control por conferencia. |
-| `/teams/[id]` | `+page.ts` / `+page.svelte` | `GET /api/teams/:id` | Ficha básica de franquicia (estadio, fundación, títulos). |
-| `/games/[id]` | `+page.ts` / `+page.svelte` | `GET /api/games/:id` | Marcador principal, estado y tabla de parciales por cuarto. |
+| `/teams/[id]` | `+page.ts` / `+page.svelte` | `GET /api/teams/:id`, `/recent-games`, `/roster` | Ficha de franquicia: últimos 5 partidos (`Ver más`), `Roster` agrupado por posición y datos del club/estadio. |
+| `/games/[id]` | `+page.ts` / `+page.svelte` | `GET /api/games/:id`, `/teams/:id/recent-games` | Marcador principal, transmisores oficiales, parciales por cuarto y previa con últimos 5 partidos de ambos equipos. |
 
 ### Rutas Planificadas (Fases 4–10)
 | Ruta | Loader | Endpoint BackEnd Consumido | Fase |
