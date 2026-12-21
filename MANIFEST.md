@@ -136,8 +136,9 @@ flowchart LR
 | **Fase 7** | Archivo Histórico, HoF y Mapa Interactivo | Migración `004` (`awards`, NBA/ABA, HoF, `daily_facts`), `/history`, fichas culturales, *Dato del día* y mapa de clubes. | ⬜ Pendiente |
 | **Fase 8** | Tiempo Real UI, Noticias y Resiliencia | Polling con `document.visibilityState`, `aria-live`, portal `/news`, skeletons, estados vacíos y reintentos locales. | ⬜ Pendiente |
 | **Fase 9** | Suite E2E Funcional (Playwright) | Playwright CLI (`375px` y `1280px`) validando todos los flujos del sistema NBA end-to-end. | ⬜ Pendiente |
-| **Fase 10** | Hardening, Observabilidad y Producción | CORS estricto, headers OWASP, rate limit, CSP, logs JSON, `/health/ready`, Sentry, PostgreSQL TLS y deploy HTTPS. | ⬜ Pendiente |
-| **Fase 11** | Expansión Multi-Liga | Rutas por liga, reglas FIBA `10` min vs NBA `12` min, JJOO, EuroLeague, EuroBasket, ACB, LNB y G League. | ⬜ Pendiente |
+| **Fase 10** | Seeding Histórico Masivo y Recapitulación NBA/ABA | Relocalizaciones completas, escudos históricos por era, quinteto + 6to hombre de cada campeón NBA/ABA, FMVP, resultado exacto de series, dorsales retirados y rivalidades. | ⬜ Pendiente |
+| **Fase 11** | Hardening, Observabilidad y Producción | CORS estricto, headers OWASP, rate limit, CSP, logs JSON, `/health/ready`, Sentry, PostgreSQL TLS y deploy HTTPS. | ⬜ Pendiente |
+| **Fase 12** | Expansión Multi-Liga | Rutas por liga, reglas FIBA `10` min vs NBA `12` min, JJOO, EuroLeague, EuroBasket, ACB, LNB y G League. | ⬜ Pendiente |
 
 👉 Seguimiento detallado y checklists ejecutables en **[`ROADMAP.md`](./ROADMAP.md)**.
 
