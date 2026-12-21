@@ -40,7 +40,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 ---
 
-## 📊 Tabla Resumen de Etapas (Fases 0–14)
+## 📊 Tabla Resumen de Etapas (Fases 0–15)
 
 | Fase | Nombre | Alcance Principal | Estado |
 |---|---|---|---|
@@ -56,9 +56,10 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 | **Fase 9** | Suite E2E Funcional (Playwright) | Playwright CLI (`375px` y `1280px`) validando todos los flujos del sistema NBA end-to-end. | ⬜ Pendiente |
 | **Fase 10** | Seeding Histórico Masivo NBA/ABA | Relocalizaciones completas, escudos históricos por era, quinteto + 6to hombre de cada campeón NBA/ABA, FMVP, resultado exacto de series, dorsales retirados y rivalidades. | ⬜ Pendiente |
 | **Fase 11** | Equipos Históricos Icónicos y Top 3 Leyendas | Pestaña **Equipos Históricos** (GSW '08/'16/'18, Heat de LeBron, Spurs '99, Celtics '08, Bulls de Jordan, Celtics '60, Bad Boys) y **Mejor Jugador + Top 3** en `/teams/[id]`. | ⬜ Pendiente |
-| **Fase 12** | Crónicas, Mejores Historias y Datos Curiosos NBA/ABA | Relatos curados en español (fusión NBA–ABA 1976, traspaso Shai×PG/Kawhi, Aspiration/Kawhi, veto CP3, Kobe, Magic y reglas/hazañas) en `/history/stories` y *Dato del día*. | ⬜ Pendiente |
-| **Fase 13** | Hardening, Observabilidad y Producción | CORS estricto, headers OWASP, rate limit, CSP, logs JSON, `/health/ready`, Sentry, PostgreSQL TLS y deploy HTTPS. | ⬜ Pendiente |
-| **Fase 14** | Expansión Multi-Liga | Rutas por liga, reglas FIBA `10` min vs NBA `12` min, JJOO, EuroLeague, EuroBasket, ACB, LNB y G League. | ⬜ Pendiente |
+| **Fase 12** | Crónicas, Mejores Historias y Datos Curiosos NBA/ABA | Relatos curados en español (fusión NBA–ABA 1976, Atenas 2004, traspaso Shai×PG/Kawhi, Aspiration/Kawhi, veto CP3, Kobe, Magic y reglas/hazañas) en `/history/stories` y *Dato del día*. | ⬜ Pendiente |
+| **Fase 13** | Secciones Exclusivas: Mundial de Básquet y JJOO | Torneos FIBA de selecciones (`/world-cup` y `/olympics`): fase de grupos, llaves, medallero histórico, MVPs y reglas FIBA `10` min. | ⬜ Pendiente |
+| **Fase 14** | Hardening, Observabilidad y Producción | CORS estricto, headers OWASP, rate limit, CSP, logs JSON, `/health/ready`, Sentry, PostgreSQL TLS y deploy HTTPS. | ⬜ Pendiente |
+| **Fase 15** | Expansión Multi-Liga y Eliminatorias Sudamericanas | Eliminatorias Sudamericanas / ventanas FIBA, rutas por liga, EuroLeague, EuroBasket, ACB, LNB y G League. | ⬜ Pendiente |
 
 ---
 
@@ -330,7 +331,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
   - [ ] **Traspasos, vetos y negocios que cambiaron la liga:** el traspaso de **Shai Gilgeous-Alexander + picks por Paul George** (y la llegada de **Kawhi Leonard**), el caso **Aspiration y Kawhi Leonard**, y el **veto de David Stern al traspaso de Chris Paul (CP3) a los Lakers** (*"Basketball Reasons"*, 2011).
   - [ ] **Casos judiciales, impacto cultural y momentos extradeportivos:** **Magic Johnson y su anuncio sobre el VIH (1991)** (retiro, All-Star 1992, Dream Team y concientización global), y **Kobe Bryant y el proceso judicial de Colorado (2003)** con su impacto mediático y deportivo.
   - [ ] **Reglas e hitos que cambiaron el básquet:** el reloj de 24 segundos de Danny Biasone, la creación de la regla de *goaltending*, la ampliación de la zona pintada y el *Hack-a-Shaq*.
-  - [ ] **Hazañas, drafts y curiosidades míticas:** los 100 puntos de Wilt Chamberlain (1962), el *Flu Game* de Michael Jordan (1997), el Draft de 1984 / 2003, la dinastía de los 11 anillos de Bill Russell y el *Malice at the Palace* (2004).
+  - [ ] **Hazañas, drafts y curiosidades míticas:** **Atenas 2004** (el oro olímpico de la Generación Dorada argentina y la derrota del Dream Team estadounidense), los 100 puntos de Wilt Chamberlain (1962), el *Flu Game* de Michael Jordan (1997), el Draft de 1984 / 2003, la dinastía de los 11 anillos de Bill Russell y el *Malice at the Palace* (2004).
 
 #### 12.2 FrontEnd — Sección de Historias y Curiosidades (`Promiedos-NBA-FrontEnd`)
 - [ ] Implementar `/history/stories` y `/history/stories/[slug]` con filtros por categoría (*Fusión NBA–ABA*, *Traspasos y Vetos*, *Impacto Cultural y Justicia*, *Reglas e Hitos*, *Dinastías y Récords*, *Curiosidades*), lectura limpia y enlaces cruzados a `/teams/[id]` y `/history`.
@@ -341,18 +342,34 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 ---
 
-### Fase 13 — Hardening, Observabilidad y Lanzamiento a Producción
+### Fase 13 — Secciones Exclusivas: Mundial de Básquet (FIBA) y Juegos Olímpicos (JJOO)
 
-#### 13.1 Hardening BackEnd (`Promiedos-NBA-BackEnd`)
+#### 13.1 BackEnd — Modelo de Selecciones, Grupos y Llaves FIBA (`Promiedos-NBA-BackEnd`)
+- [ ] Crear migración `008_fiba_world_cup_and_olympics.ts` para `tournaments` (Mundial FIBA y JJOO), `national_teams`, `tournament_groups`, `tournament_brackets` y `olympic_world_medalists` (reglas FIBA de `10` minutos por cuarto).
+- [ ] Exponer rutas `/api/tournaments/world-cup` y `/api/tournaments/olympics` (ediciones, fase de grupos, cruces de eliminación directa, líderes, MVPs y medallero histórico).
+- [ ] Seedear historial completo de campeones olímpicos y mundialistas (incluyendo Atenas 2004, Dream Team 1992, España 2006/2019, Alemania 2023, etc.).
+
+#### 13.2 FrontEnd — Vistas Dedicadas `/world-cup` y `/olympics` (`Promiedos-NBA-FrontEnd`)
+- [ ] Implementar secciones exclusivas `/world-cup` (Mundial de Básquet FIBA) y `/olympics` (Juegos Olímpicos) accesibles desde `Navbar.svelte`.
+- [ ] Mostrar tablas de fase de grupos, cuadro interactivo de cuartos/semis/final, medallero histórico, MVPs y ficha por selección nacional.
+
+> **Criterio de verificación (Cierre Fase 13):**
+> El Mundial de Básquet y los Juegos Olímpicos cuentan con secciones exclusivas navegables de punta a punta con sus grupos, llaves, medallero y reglas FIBA en español.
+
+---
+
+### Fase 14 — Hardening, Observabilidad y Lanzamiento a Producción
+
+#### 14.1 Hardening BackEnd (`Promiedos-NBA-BackEnd`)
 - [ ] Validar `CORS_ORIGIN` al arranque en `NODE_ENV=production` (prohibir `*` y exigir lista blanca exacta).
 - [ ] Inyectar cabeceras OWASP en `.onAfterHandle(...)` (`X-Content-Type-Options`, `X-Frame-Options`, `Strict-Transport-Security`, `Referrer-Policy`).
 - [ ] Integrar rate limiting por IP (`elysia-rate-limit` o equivalente) devolviendo `429` + `Retry-After`.
 
-#### 13.2 Hardening FrontEnd (`Promiedos-NBA-FrontEnd`)
+#### 14.2 Hardening FrontEnd (`Promiedos-NBA-FrontEnd`)
 - [ ] Configurar CSP (`kit.csp` en `svelte.config.js`) y cabeceras de seguridad en `src/hooks.server.ts`.
 - [ ] Verificar `rel="noopener noreferrer"` en links externos y cero `{@html}` sin sanitizar.
 
-#### 13.3 Observabilidad, Auditoría y Deploy Cloud (Ambos Repos)
+#### 14.3 Observabilidad, Auditoría y Deploy Cloud (Ambos Repos)
 - [ ] **BackEnd:** Integrar logger estructurado JSON (`pino` o `@bogeychan/elysia-logger`) con redacción de cabeceras sensibles, endpoint `GET /health/ready` (`SELECT 1` contra PostgreSQL) y `@sentry/bun` en `.onError(...)` para `5xx`.
 - [ ] **FrontEnd:** Configurar `handleError` en `src/hooks.client.ts` y `src/hooks.server.ts` con `@sentry/sveltekit` condicionado a `PUBLIC_SENTRY_DSN`.
 - [ ] Ejecutar auditoría de dependencias en ambos repos (`pnpm audit` en FrontEnd y revisión de `bun.lock` en BackEnd) sin vulnerabilidades `high`/`critical`.
@@ -361,25 +378,27 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 - [ ] Fijar adapter productivo explícito en `Promiedos-NBA-FrontEnd/svelte.config.js` (`@sveltejs/adapter-vercel` / `cloudflare` / `netlify`), configurar `PUBLIC_API_URL` y desplegar sobre HTTPS.
 - [ ] Validar `CORS_ORIGIN` real, flujo completo en producción y Runbooks (`05_TROUBLESHOOTING_RUNBOOK.md` / `06_TROUBLESHOOTING_RUNBOOK.md`).
 
-> **Criterio de verificación (Cierre Fase 13 — Producción Live):**
+> **Criterio de verificación (Cierre Fase 14 — Producción Live):**
 > Ambos repositorios corren en producción sobre HTTPS, CI/CD + Unit + Integration + E2E están en verde, `/health/ready` responde `200 OK` y la experiencia móvil/desktop está validada en producción.
 
 ---
 
-### Fase 14 — Expansión Multi-Liga
+### Fase 15 — Expansión Multi-Liga y Eliminatorias Sudamericanas
 
-#### 14.1 BackEnd — Generalización Multi-Competición (`Promiedos-NBA-BackEnd`)
+#### 15.1 BackEnd — Generalización Multi-Competición y Ventanas FIBA (`Promiedos-NBA-BackEnd`)
 - [ ] Activar rutas parametrizadas por liga (`/api/leagues`, `/api/leagues/:slug/games`, `/teams`, `/stats/leaders`).
 - [ ] Parametrizar reglas por competición en `leagues` (duración de cuartos FIBA `10` min vs NBA `12` min, formatos de tabla/playoffs).
-- [ ] Implementar adaptadores en `src/integrations/` para **JJOO**, **EuroLeague**, **EuroBasket**, **Liga ACB**, **Liga Nacional Argentina (LNB)** y **G League**.
+- [ ] Incorporar soporte completo para **Eliminatorias Sudamericanas / Ventanas FIBA Américas** (grupos, tabla de posiciones clasificatoria, cruces rumbo al Mundial y JJOO).
+- [ ] Implementar adaptadores en `src/integrations/` para **Eliminatorias Sudamericanas / FIBA**, **EuroLeague**, **EuroBasket**, **Liga ACB**, **Liga Nacional Argentina (LNB)** y **G League**.
 
-#### 14.2 FrontEnd — Selector y Vistas Multi-Liga (`Promiedos-NBA-FrontEnd`)
+#### 15.2 FrontEnd — Selector, Eliminatorias y Vistas Multi-Liga (`Promiedos-NBA-FrontEnd`)
 - [ ] Incorporar selector global de competición accesible en `Navbar.svelte` y rutas `/leagues/[slug]/...`.
+- [ ] Agregar vista de **Eliminatorias Sudamericanas** (fixture por ventanas FIBA, grupos y cupos de clasificación) junto a las ligas internacionales.
 - [ ] Reutilizar `ScoreCard.svelte`, `BoxscoreTable.svelte` y `LeadersTable.svelte` parametrizados por competición sin duplicación.
 
-> **Criterio de verificación (Cierre Fase 14):**
-> Al menos una segunda competición FIBA/regional coexiste con la NBA compartiendo el mismo modelo relacional y componentes UI sin duplicación de código ni regresiones en las suites existentes.
+> **Criterio de verificación (Cierre Fase 15):**
+> Las Eliminatorias Sudamericanas y al menos una segunda competición FIBA/regional coexisten con la NBA compartiendo el mismo modelo relacional y componentes UI sin duplicación de código ni regresiones en las suites existentes.
 
 ---
 
-_Última actualización: Fases 0–4 completadas; Fase 10 en seeding histórico masivo, Fase 11 en equipos históricos y Top 3 leyendas, Fase 12 en crónicas y datos curiosos NBA/ABA, Fase 13 en producción y Fase 14 en expansión multi-liga._
+_Última actualización: Fases 0–4 completadas; Fase 10 en seeding histórico masivo, Fase 11 en equipos históricos y Top 3 leyendas, Fase 12 en crónicas y datos curiosos, Fase 13 en Mundial de Básquet y JJOO, Fase 14 en producción y Fase 15 en expansión multi-liga y Eliminatorias Sudamericanas._
