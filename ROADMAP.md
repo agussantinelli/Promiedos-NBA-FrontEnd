@@ -195,8 +195,12 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 - [ ] Implementar agregador de **noticias NBA en tiempo real** (fuentes oficiales/RSS cacheadas) y endpoint `GET /api/news`.
 
 #### 5.2 Seeding Completo en Base de Datos (`Promiedos-NBA-BackEnd`)
-- [ ] Ampliar `src/db/seed.ts` ("seeding bueno") para poblar en PostgreSQL datos maestros completos y verificados: 30 franquicias con estadios/coordenadas/colores/logos, planteles completos (`players` con fotos y dorsales), temporadas y metadatos base.
+- [ ] Ampliar `src/db/seed.ts` ("seeding bueno") para poblar en PostgreSQL datos maestros completos y verificados: 30 franquicias con estadios (capacidad, inauguración, dirección, foto, coordenadas), colores/logos, planteles completos (`players` con fecha de nacimiento, altura, dorsales, posición y `head_coach`), temporadas y metadatos base.
 - [ ] Tests unitarios en `src/integrations/*.spec.ts` (timeout, `429`, `503`, payload malformado) y tests de TTL/invalidación de caché.
+
+#### 5.3 Ficha de Equipo: Resultados Recientes y Roster (Ambos Repos)
+- [ ] **BackEnd:** Ampliar `GET /api/teams/:id` (o exponer `GET /api/teams/:id/recent-games` y `GET /api/teams/:id/roster`) devolviendo los últimos resultados (`L/V`, rival, marcador) y el plantel completo con coach y datos físicos.
+- [ ] **FrontEnd (`/teams/[id]` — Pestaña `Principal`):** Implementar tarjeta de **Resultados Recientes** (Día, `L/V`, vs Equipo, Resultado y *Ver más*), tabla de **Plantel / Roster** agrupada por rol/posición (Head Coach, Bases, Aleros, Pívots con edad, nacimiento y altura) y bloque de **Datos del Club** (apodo, fundación, estadio, ciudad).
 
 > **Criterio de verificación (Cierre Fase 5):**
 > No quedan datos de negocio hardcodeados en servicios: partidos y standings se sincronizan en tiempo real desde el proveedor externo hacia PostgreSQL/caché, el seeding maestro es completo e idempotente y todas las suites pasan en verde.
@@ -219,6 +223,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 - [ ] Implementar `BoxscoreTable.svelte` + `.spec.ts` en `/games/[id]` (scroll horizontal accesible `tabindex="0"`, `<caption>`, `<th scope="col|row">`, `tabular-nums`).
 - [ ] Implementar `/players` (buscador/filtros) y `/players/[id]` (perfil + tabla por temporada).
 - [ ] Implementar `/stats` (`LeadersTable.svelte` ordenable por `PPG`, `APG`, `RPG`, `BPG`, `SPG`, `Stocks`).
+- [ ] Agregar en `/teams/[id]` (pestaña `Principal`) el bloque de **Estadísticas Principales del Equipo** (selector de temporada y líderes internos del plantel en `PPG`, `APG`, `RPG`, `Stocks` con *Ver más*).
 - [ ] Tests de integración para `/stats` y `/players` en ambos repos.
 
 > **Criterio de verificación (Cierre Fase 6):**
@@ -239,7 +244,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 #### 7.2 FrontEnd — Archivo Histórico, HoF, Dato del Día y Mapa de Clubes (`Promiedos-NBA-FrontEnd`)
 - [ ] Implementar `/history` con filtros por categoría (`MVP`, `Campeones NBA y ABA` con quintetos expandibles, `Hall of Fame`, `All-Star`) y año/década.
-- [ ] Enriquecer `/teams/[id]` con historial de títulos **NBA y ABA**, quintetos campeones, **Hall of Fame de la franquicia**, estadio, colores e idiosincrasia en español.
+- [ ] Enriquecer `/teams/[id]` con la nueva pestaña **`Estadio`** (mapa interactivo de ubicación de la Arena con enlace externo a Maps, foto de la cancha y ficha técnica: nombre, capacidad, año de inauguración, ciudad y dirección exacta) y la pestaña **`Historia`** (títulos **NBA y ABA**, quintetos campeones, **Hall of Fame de la franquicia**, colores e idiosincrasia en español).
 - [ ] Implementar **mapa interactivo de franquicias** en `/teams` (o `/teams/map`) ubicando cada club y estadio con filtro por conferencia y enlace directo a `/teams/[id]`.
 - [ ] Incorporar el widget **Dato del día** en la Home `/` consumiendo `GET /api/history/fact-of-the-day`.
 - [ ] Ejecutar auditoría WCAG 2.1 completa (`04_RESPONSIVE_AND_A11Y_AUDIT.md`).
