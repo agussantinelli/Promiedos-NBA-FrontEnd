@@ -88,12 +88,27 @@
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
-      <td><strong>Fase 4</strong></td>
-      <td>CSP/headers en <code>hooks.server.ts</code>, Sentry, suite E2E Playwright y deploy productivo</td>
+      <td><strong>Fase 10</strong></td>
+      <td>Seeding histórico masivo NBA/ABA (relocalizaciones, escudos, quintetos campeones, FMVP y series)</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
-      <td><strong>Fase 5</strong></td>
+      <td><strong>Fase 11</strong></td>
+      <td>Equipos Históricos icónicos (GSW '08/'16/'18, Heat LeBron, Spurs '99, Celtics '08/'60, Bulls, Bad Boys) y Top 3 leyendas por club</td>
+      <td>⬜ Pendiente</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 12</strong></td>
+      <td>Crónicas, mejores historias y datos curiosos NBA/ABA (fusión NBA–ABA, Shai×PG/Kawhi, veto CP3, Kobe, Magic)</td>
+      <td>⬜ Pendiente</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 13</strong></td>
+      <td>Hardening, CSP/headers en <code>hooks.server.ts</code>, Sentry y deploy productivo</td>
+      <td>⬜ Pendiente</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 14</strong></td>
       <td>Selector y vistas multi-liga (FIBA, EuroLeague, ACB, LNB, G League)</td>
       <td>⬜ Pendiente</td>
     </tr>
