@@ -3,7 +3,13 @@ import {
 	unwrapEdenResponse,
 	type ApiRequestOptions,
 } from '$lib/api/client';
-import type { ListTeamsFilters, TeamDetailDto, TeamSummaryDto } from '$lib/types/team';
+import type {
+	ListTeamsFilters,
+	TeamDetailDto,
+	TeamRecentGameDto,
+	TeamRosterDto,
+	TeamSummaryDto,
+} from '$lib/types/team';
 
 export async function fetchTeams(
 	filters: ListTeamsFilters = {},
@@ -27,5 +33,24 @@ export async function fetchTeamById(
 ): Promise<TeamDetailDto> {
 	const api = createApiClient(options);
 	const result = await api.api.teams({ id }).get();
+	return unwrapEdenResponse(result);
+}
+
+export async function fetchTeamRecentGames(
+	id: number,
+	limit = 10,
+	options: ApiRequestOptions = {},
+): Promise<TeamRecentGameDto[]> {
+	const api = createApiClient(options);
+	const result = await api.api.teams({ id })['recent-games'].get({ query: { limit } });
+	return unwrapEdenResponse(result);
+}
+
+export async function fetchTeamRoster(
+	id: number,
+	options: ApiRequestOptions = {},
+): Promise<TeamRosterDto> {
+	const api = createApiClient(options);
+	const result = await api.api.teams({ id }).roster.get();
 	return unwrapEdenResponse(result);
 }
