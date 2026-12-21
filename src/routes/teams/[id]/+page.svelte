@@ -182,80 +182,144 @@
           <h2 id="roster-heading" class="panel__title">Roster</h2>
         </div>
 
-        <div class="table-wrap">
-          <table class="data-table">
-            <caption class="sr-only">
-              Roster de {data.team.city}
-              {data.team.name}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Jugadores</th>
-                <th scope="col" class="num">Edad</th>
-                <th scope="col" class="num">Nacimiento</th>
-                <th scope="col" class="num">Altura</th>
-              </tr>
-            </thead>
-            <tbody>
-              {#if data.roster.headCoach}
-                <tr class="group-row">
-                  <th scope="colgroup" colspan="4">Entrenador</th>
-                </tr>
-                <tr>
-                  <td>
-                    <div class="player-cell">
-                      <span class="jersey-tag">HC</span>
-                      <div>
-                        <strong>{data.roster.headCoach}</strong>
-                        <span class="player-role">Entrenador Principal</span>
+          <div class="roster-mobile">
+            {#if data.roster.headCoach}
+              <div class="roster-mobile__group">Entrenador</div>
+              <div class="roster-mobile__row">
+                <span class="jersey-tag">HC</span>
+                <div class="roster-mobile__body">
+                  <div class="roster-mobile__top">
+                    <strong>{data.roster.headCoach}</strong>
+                    <span class="player-role">Entrenador Principal</span>
+                  </div>
+                </div>
+              </div>
+            {/if}
+
+            {#each rosterGroups as group (group.label)}
+              <div class="roster-mobile__group">{group.label}</div>
+              {#each group.players as player (player.id)}
+                <div class="roster-mobile__row">
+                  <span class="jersey-tag tabular-nums">
+                    {player.jerseyNumber ?? '—'}
+                  </span>
+                  <div class="roster-mobile__body">
+                    <div class="roster-mobile__top">
+                      <strong>{player.firstName} {player.lastName}</strong>
+                      <span class="player-role">
+                        {player.position ?? 'Jugador'}
+                      </span>
+                    </div>
+                    <div class="roster-mobile__stats tabular-nums">
+                      <div class="roster-stat">
+                        <span class="roster-stat__val">
+                          {computeAge(player.birthDate)}
+                        </span>
+                        <span class="roster-stat__lbl">EDAD</span>
+                      </div>
+                      <div class="roster-stat">
+                        <span class="roster-stat__val">
+                          {formatBirthDate(player.birthDate)}
+                        </span>
+                        <span class="roster-stat__lbl">NACIMIENTO</span>
+                      </div>
+                      <div class="roster-stat">
+                        <span class="roster-stat__val">
+                          {player.height ?? '—'}
+                        </span>
+                        <span class="roster-stat__lbl">ALTURA</span>
                       </div>
                     </div>
-                  </td>
-                  <td class="num">—</td>
-                  <td class="num">—</td>
-                  <td class="num">—</td>
-                </tr>
-              {/if}
+                  </div>
+                </div>
+              {/each}
+            {/each}
 
-              {#each rosterGroups as group (group.label)}
-                <tr class="group-row">
-                  <th scope="colgroup" colspan="4">{group.label}</th>
+            {#if data.roster.players.length === 0 && !data.roster.headCoach}
+              <p class="panel__empty">
+                Sin jugadores cargados para esta franquicia.
+              </p>
+            {/if}
+          </div>
+
+          <div class="table-wrap roster-table-wrap">
+            <table class="data-table">
+              <caption class="sr-only">
+                Roster de {data.team.city}
+                {data.team.name}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Jugadores</th>
+                  <th scope="col" class="num">Edad</th>
+                  <th scope="col" class="num">Nacimiento</th>
+                  <th scope="col" class="num">Altura</th>
                 </tr>
-                {#each group.players as player (player.id)}
+              </thead>
+              <tbody>
+                {#if data.roster.headCoach}
+                  <tr class="group-row">
+                    <th scope="colgroup" colspan="4">Entrenador</th>
+                  </tr>
                   <tr>
                     <td>
                       <div class="player-cell">
-                        <span class="jersey-tag tabular-nums">
-                          {player.jerseyNumber ?? '—'}
-                        </span>
+                        <span class="jersey-tag">HC</span>
                         <div>
-                          <strong>{player.firstName} {player.lastName}</strong>
-                          <span class="player-role">
-                            {player.position ?? 'Jugador'}
-                          </span>
+                          <strong>{data.roster.headCoach}</strong>
+                          <span class="player-role">Entrenador Principal</span>
                         </div>
                       </div>
                     </td>
-                    <td class="num tabular-nums">
-                      {computeAge(player.birthDate)}
-                    </td>
-                    <td class="num tabular-nums">
-                      {formatBirthDate(player.birthDate)}
-                    </td>
-                    <td class="num tabular-nums">{player.height ?? '—'}</td>
+                    <td class="num">—</td>
+                    <td class="num">—</td>
+                    <td class="num">—</td>
                   </tr>
-                {/each}
-              {/each}
+                {/if}
 
-              {#if data.roster.players.length === 0 && !data.roster.headCoach}
-                <tr>
-                  <td colspan="4" class="panel__empty">
-                    Sin jugadores cargados para esta franquicia.
-                  </td>
-                </tr>
-              {/if}
-            </tbody>
-          </table>
+                {#each rosterGroups as group (group.label)}
+                  <tr class="group-row">
+                    <th scope="colgroup" colspan="4">{group.label}</th>
+                  </tr>
+                  {#each group.players as player (player.id)}
+                    <tr>
+                      <td>
+                        <div class="player-cell">
+                          <span class="jersey-tag tabular-nums">
+                            {player.jerseyNumber ?? '—'}
+                          </span>
+                          <div>
+                            <strong>
+                              {player.firstName}
+                              {player.lastName}
+                            </strong>
+                            <span class="player-role">
+                              {player.position ?? 'Jugador'}
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="num tabular-nums">
+                        {computeAge(player.birthDate)}
+                      </td>
+                      <td class="num tabular-nums">
+                        {formatBirthDate(player.birthDate)}
+                      </td>
+                      <td class="num tabular-nums">{player.height ?? '—'}</td>
+                    </tr>
+                  {/each}
+                {/each}
+
+                {#if data.roster.players.length === 0 && !data.roster.headCoach}
+                  <tr>
+                    <td colspan="4" class="panel__empty">
+                      Sin jugadores cargados para esta franquicia.
+                    </td>
+                  </tr>
+                {/if}
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
     </div>
@@ -531,10 +595,96 @@
     border: 0;
   }
 
+  .roster-table-wrap {
+    display: none;
+  }
+
+  .roster-mobile {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .roster-mobile__group {
+    padding: 0.45rem var(--space-3);
+    background-color: rgba(37, 99, 235, 0.14);
+    color: var(--color-text);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-align: center;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .roster-mobile__row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.65rem var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .roster-mobile__row:last-child {
+    border-bottom: 0;
+  }
+
+  .roster-mobile__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .roster-mobile__top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .roster-mobile__top strong {
+    font-size: 0.9rem;
+    color: var(--color-pure-white);
+  }
+
+  .roster-mobile__stats {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) 4.5rem;
+    gap: 0.4rem;
+  }
+
+  .roster-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+  }
+
+  .roster-stat__val {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .roster-stat__lbl {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--color-muted);
+  }
+
   @media (min-width: 640px) {
     .team-hero__identity {
       flex-direction: row;
       align-items: center;
+    }
+
+    .roster-mobile {
+      display: none;
+    }
+
+    .roster-table-wrap {
+      display: block;
     }
   }
 
