@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Tv } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import TeamLogo from '$lib/components/common/TeamLogo.svelte';
 	import type { GameDto } from '$lib/types/game';
@@ -9,6 +10,8 @@
 	}
 
 	let { game }: Props = $props();
+
+	const broadcasters = $derived(Array.isArray(game.broadcasters) ? game.broadcasters : []);
 
 	const statusInfo = $derived(formatGameStatus(game));
 	const awayWon = $derived(
@@ -86,6 +89,13 @@
 			<span class="score-card__score tabular-nums">{game.homeScore ?? '—'}</span>
 		</div>
 	</div>
+
+	{#if broadcasters.length > 0}
+		<div class="score-card__broadcast">
+			<Tv size={12} strokeWidth={2} aria-hidden="true" />
+			<span>{broadcasters.map((b) => b.name).join(' · ')}</span>
+		</div>
+	{/if}
 </a>
 
 <style>
@@ -211,5 +221,23 @@
 		font-weight: 800;
 		min-width: 2.25rem;
 		text-align: right;
+	}
+
+	.score-card__broadcast {
+		display: flex;
+		align-items: center;
+		gap: 0.375rem;
+		padding: 0.35rem 0.75rem;
+		border-top: 1px solid var(--color-border);
+		background-color: rgba(6, 14, 29, 0.55);
+		font-size: 0.7rem;
+		font-weight: 600;
+		color: var(--color-muted);
+	}
+
+	.score-card__broadcast span {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 </style>
