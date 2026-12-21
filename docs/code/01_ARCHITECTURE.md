@@ -54,7 +54,8 @@ src/
 ├── app.d.ts
 ├── app.html
 ├── hooks.client.ts            # handleError cliente / Sentry (Fase 4)
-├── hooks.server.ts            # Security headers / CSP / handleError SSR (Fase 4)
+├── hooks.client.ts            # handleError CSR en navegador (dev legible / prod JSON)
+├── hooks.server.ts            # handle (headers SSR) + handleError SSR (ver 06_HOOKS.md)
 ├── lib/
 │   ├── api/                   # client.ts (PUBLIC_API_URL, ApiError) (+ tests/)
 │   ├── assets/                # Favicon y variantes de logo
