@@ -122,7 +122,7 @@ flowchart LR
 
 ---
 
-## 7. Evolución por Etapas (Fases 0–14)
+## 7. Evolución por Etapas (Fases 0–15)
 
 | Fase | Nombre | Objetivo Principal | Estado |
 |---|---|---|---|
@@ -138,9 +138,10 @@ flowchart LR
 | **Fase 9** | Suite E2E Funcional (Playwright) | Playwright CLI (`375px` y `1280px`) validando todos los flujos del sistema NBA end-to-end. | ⬜ Pendiente |
 | **Fase 10** | Seeding Histórico Masivo NBA/ABA | Relocalizaciones, escudos por era, quintetos campeones + FMVP + series, dorsales retirados y rivalidades. | ⬜ Pendiente |
 | **Fase 11** | Equipos Históricos Icónicos y Top 3 Leyendas | Pestaña **Equipos Históricos** (GSW '08/'16/'18, Heat de LeBron, Spurs '99, Celtics '08, Bulls de Jordan, Celtics '60, Bad Boys) y **Mejor Jugador + Top 3** en `/teams/[id]`. | ⬜ Pendiente |
-| **Fase 12** | Crónicas, Mejores Historias y Datos Curiosos NBA/ABA | Relatos curados en español (fusión NBA–ABA 1976, traspaso Shai×PG/Kawhi, Aspiration/Kawhi, veto CP3, Kobe, Magic y reglas/hazañas) en `/history/stories` y *Dato del día*. | ⬜ Pendiente |
-| **Fase 13** | Hardening, Observabilidad y Producción | CORS estricto, headers OWASP, rate limit, CSP, logs JSON, `/health/ready`, Sentry, PostgreSQL TLS y deploy HTTPS. | ⬜ Pendiente |
-| **Fase 14** | Expansión Multi-Liga | Rutas por liga, reglas FIBA `10` min vs NBA `12` min, JJOO, EuroLeague, EuroBasket, ACB, LNB y G League. | ⬜ Pendiente |
+| **Fase 12** | Crónicas, Mejores Historias y Datos Curiosos NBA/ABA | Relatos curados en español (fusión NBA–ABA 1976, Atenas 2004, traspaso Shai×PG/Kawhi, Aspiration/Kawhi, veto CP3, Kobe, Magic y reglas/hazañas) en `/history/stories` y *Dato del día*. | ⬜ Pendiente |
+| **Fase 13** | Secciones Exclusivas: Mundial de Básquet y JJOO | Torneos FIBA de selecciones (`/world-cup` y `/olympics`): fase de grupos, llaves, medallero histórico, MVPs y reglas FIBA `10` min. | ⬜ Pendiente |
+| **Fase 14** | Hardening, Observabilidad y Producción | CORS estricto, headers OWASP, rate limit, CSP, logs JSON, `/health/ready`, Sentry, PostgreSQL TLS y deploy HTTPS. | ⬜ Pendiente |
+| **Fase 15** | Expansión Multi-Liga y Eliminatorias Sudamericanas | Eliminatorias Sudamericanas / ventanas FIBA, rutas por liga, EuroLeague, EuroBasket, ACB, LNB y G League. | ⬜ Pendiente |
 
 👉 Seguimiento detallado y checklists ejecutables en **[`ROADMAP.md`](./ROADMAP.md)**.
 
