@@ -404,7 +404,8 @@ pnpm build
     <a href="./docs/code/02_MODULES_AND_DOMAIN.md"><code>02_MODULES_AND_DOMAIN.md</code></a> ·
     <a href="./docs/code/03_SECURITY.md"><code>03_SECURITY.md</code></a> ·
     <a href="./docs/code/04_UI_SYSTEM_AND_ROUTES.md"><code>04_UI_SYSTEM_AND_ROUTES.md</code></a> ·
-    <a href="./docs/code/05_DESIGN_DECISIONS.md"><code>05_DESIGN_DECISIONS.md</code></a>
+    <a href="./docs/code/05_DESIGN_DECISIONS.md"><code>05_DESIGN_DECISIONS.md</code></a> ·
+    <a href="./docs/code/06_HOOKS.md"><code>06_HOOKS.md</code></a>
   </li>
   <li>
     <strong>Tecnologías e Integraciones (<a href="./docs/tech/"><code>docs/tech/</code></a>):</strong>
