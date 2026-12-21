@@ -215,16 +215,17 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 - [ ] Implementar `src/utils/stats-math.ts` + `tests/stats-math.spec.ts` (`PPG`, `APG`, `RPG`, `BPG`, `SPG`, `MPG`, **`Stocks`** = `steals + blocks`, protección `gamesPlayed === 0 => 0`).
 - [ ] Implementar `stats-service.ts` + `stats-repository.ts` + tests 1:1 y endpoints Elysia:
   - [ ] `GET /api/teams/:id/stats`
+  - [ ] `GET /api/teams/:id/games` (calendario y resultados completos de la temporada del equipo)
   - [ ] `GET /api/players/:id/stats`
   - [ ] `GET /api/stats/leaders?metric=ppg|apg|rpg|bpg|spg|stocks&season=...&limit=20`
-- [ ] Ampliar `GET /api/games/:id` (y `GameDto`) para devolver boxscore completo, líderes del partido y canales/plataformas oficiales de transmisión (`broadcasters`).
+- [ ] Ampliar `GET /api/games/:id` (y `GameDto`) para devolver **marcador y parciales por cuarto**, **estadísticas individuales completas de cada jugador** de ambos equipos (`MIN`, `PTS`, `REB`, `AST`, `STL`, `BLK`, `Stocks`, `TO`, `FG`, `3PT`, `FT`, `+/-`, titular/suplente), líderes del partido y canales/plataformas oficiales de transmisión (`broadcasters`).
 
 #### 6.2 FrontEnd — Boxscores, Jugadores, Líderes y Transmisiones (`Promiedos-NBA-FrontEnd`)
 - [ ] Mostrar en `ScoreCard.svelte` y `/games/[id]` las páginas/plataformas oficiales donde se transmite cada partido (*NBA League Pass*, *ESPN*, *Disney+*, *Prime Video*, etc.).
-- [ ] Implementar `BoxscoreTable.svelte` + `.spec.ts` en `/games/[id]` (scroll horizontal accesible `tabindex="0"`, `<caption>`, `<th scope="col|row">`, `tabular-nums`).
+- [ ] Implementar en `/games/[id]` el **marcador completo** (en vivo y final, con parciales por cuarto `Q1`–`Q4`/`OT`) junto con `BoxscoreTable.svelte` + `.spec.ts` mostrando las **estadísticas individuales de cada jugador** de ambos equipos (titulares y suplentes, scroll horizontal accesible `tabindex="0"`, `<caption>`, `<th scope="col|row">`, `tabular-nums`).
 - [ ] Implementar `/players` (buscador/filtros) y `/players/[id]` (perfil + tabla por temporada).
 - [ ] Implementar `/stats` (`LeadersTable.svelte` ordenable por `PPG`, `APG`, `RPG`, `BPG`, `SPG`, `Stocks`).
-- [ ] Agregar en `/teams/[id]` (pestaña `Principal`) el bloque de **Estadísticas Principales del Equipo** (selector de temporada y líderes internos del plantel en `PPG`, `APG`, `RPG`, `Stocks` con *Ver más*).
+- [ ] Agregar en `/teams/[id]` (pestaña `Principal`) el bloque de **Estadísticas Principales del Equipo** (selector de temporada y líderes internos del plantel en `PPG`, `APG`, `RPG`, `Stocks` con *Ver más*) y conectar el botón **Ver más** de *Últimos 5 partidos* hacia la vista completa de todos los partidos del equipo (`/teams/[id]/games`).
 - [ ] Tests de integración para `/stats` y `/players` en ambos repos.
 
 > **Criterio de verificación (Cierre Fase 6):**
@@ -244,7 +245,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 - [ ] Implementar `history-service.ts` + `history-repository.ts` + rutas `/api/history/mvps`, `/champions?league=all|nba|aba`, `/hall-of-fame`, `/fact-of-the-day`, `/all-star` + `/api/teams/:id/hall-of-fame`.
 
 #### 7.2 FrontEnd — Archivo Histórico, HoF, Dato del Día y Mapa de Clubes (`Promiedos-NBA-FrontEnd`)
-- [ ] Implementar `/history` con filtros por categoría (`MVP`, `Campeones NBA y ABA` con quintetos expandibles, `Hall of Fame`, `All-Star`) y año/década.
+- [ ] Implementar `/history` con filtros por categoría (`MVP`, `Campeones NBA y ABA` con quintetos expandibles, `Hall of Fame`, `All-Star`) y año/década, e incorporar una vista dedicada de **Palmarés** (`/palmares` o pestaña en `/history`) con el ranking histórico de títulos NBA/ABA, años de cada anillo, Finals MVP, finales perdidas y comparación entre franquicias (manteniendo `/teams` enfocado en los récords de la temporada actual).
 - [ ] Enriquecer `/teams/[id]` con la nueva pestaña **`Estadio`** (mapa interactivo de ubicación de la Arena con enlace externo a Maps, foto de la cancha y ficha técnica: nombre, capacidad, año de inauguración, ciudad y dirección exacta) y la pestaña **`Historia`** (títulos **NBA y ABA**, quintetos campeones, **Hall of Fame de la franquicia**, colores e idiosincrasia en español).
 - [ ] Implementar **mapa interactivo de franquicias** en `/teams` (o `/teams/map`) ubicando cada club y estadio con filtro por conferencia y enlace directo a `/teams/[id]`.
 - [ ] Incorporar el widget **Dato del día** en la Home `/` consumiendo `GET /api/history/fact-of-the-day`.
@@ -294,7 +295,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 #### 10.2 FrontEnd — Vistas de Recapitulación Histórica por Club y Era (`Promiedos-NBA-FrontEnd`)
 - [ ] Enriquecer `/teams/[id]` con línea de tiempo de **relocalizaciones**, galería de **escudos históricos**, pared de **dorsales retirados**, récord histórico y clásicos/rivalidades.
-- [ ] Enriquecer `/history` con explorador completo de cada Final NBA/ABA (resultado de serie, FMVP, quinteto titular + 6to hombre y coach).
+- [ ] Enriquecer `/history` y **Palmarés** con el explorador completo de cada Final NBA/ABA (resultado de serie, FMVP, finales perdidas, comparativa entre franquicias, quinteto titular + 6to hombre y coach).
 
 > **Criterio de verificación (Cierre Fase 10):**
 > Cada una de las 30 franquicias cuenta con su árbol histórico completo (relocalizaciones, escudos por era, dorsales retirados) y todas las Finales NBA/ABA tienen resultado de serie, FMVP y quinteto campeón verificado en PostgreSQL.
