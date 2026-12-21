@@ -69,8 +69,7 @@
 		>
 			<div class="score-card__team">
 				<TeamLogo src={game.awayTeam.logoUrl} name={game.awayTeam.abbreviation} size="sm" />
-				<span class="score-card__name">{game.awayTeam.name}</span>
-				<span class="score-card__abbr">{game.awayTeam.abbreviation}</span>
+				<span class="score-card__name">{game.awayTeam.city} {game.awayTeam.name}</span>
 			</div>
 			<span class="score-card__score tabular-nums">{game.awayScore ?? '—'}</span>
 		</div>
@@ -83,8 +82,7 @@
 		>
 			<div class="score-card__team">
 				<TeamLogo src={game.homeTeam.logoUrl} name={game.homeTeam.abbreviation} size="sm" />
-				<span class="score-card__name">{game.homeTeam.name}</span>
-				<span class="score-card__abbr">{game.homeTeam.abbreviation}</span>
+				<span class="score-card__name">{game.homeTeam.city} {game.homeTeam.name}</span>
 			</div>
 			<span class="score-card__score tabular-nums">{game.homeScore ?? '—'}</span>
 		</div>
@@ -208,12 +206,6 @@
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
-	}
-
-	.score-card__abbr {
-		font-size: 0.75rem;
-		font-weight: 600;
-		color: var(--color-muted);
 	}
 
 	.score-card__score {

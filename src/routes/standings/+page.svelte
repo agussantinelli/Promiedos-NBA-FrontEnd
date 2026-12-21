@@ -134,7 +134,7 @@
 
 						<div class="mobile-row__content">
 							<div class="mobile-row__title">
-								<span class="mobile-row__name">{row.name}</span>
+								<span class="mobile-row__name">{row.city} {row.name}</span>
 								{#if tableData.isCombined}
 									<span class="mobile-row__conf">{row.conference === 'East' ? 'E' : 'O'}</span>
 								{/if}
@@ -226,8 +226,7 @@
 										href={resolve('/teams/[id]', { id: String(row.teamId) })}
 									>
 										<TeamLogo src={row.logoUrl} name={row.abbreviation} size="sm" />
-										<span class="team-link__name">{row.name}</span>
-										<span class="team-link__abbr">{row.abbreviation}</span>
+										<span class="team-link__name">{row.city} {row.name}</span>
 										{#if row.isNbaCupWinner}
 											<span class="cup-badge" title="Campeón NBA Cup">
 												<Trophy size={11} strokeWidth={2.5} aria-hidden="true" />
@@ -622,11 +621,6 @@
 
 	.team-link:hover .team-link__name {
 		color: var(--color-highlight);
-	}
-
-	.team-link__abbr {
-		font-size: 0.7rem;
-		color: var(--color-muted);
 	}
 
 	.is-cup-winner {
