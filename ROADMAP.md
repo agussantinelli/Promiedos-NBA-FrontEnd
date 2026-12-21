@@ -12,7 +12,7 @@
 | **Fase Activa** | **Fase 4 ✅ Completada** → Próxima: **Fase 5 — Datos Reales en Vivo, Standings Dinámicos y Seeding Completo** |
 | **Repo BackEnd** | `Promiedos-NBA-BackEnd` — **Bun `1.5.0`**, **Elysia `^1.4.33`**, `@elysiajs/cors ^1.4.3`, **Kysely `^0.29.10`**, `kysely-postgres-js ^5.1.0`, `postgres ^3.4.11`, TypeScript `^5.9.3`, Prettier `^3.10.3`. |
 | **Repo FrontEnd** | `Promiedos-NBA-FrontEnd` — **SvelteKit `^2.70.4`**, **Svelte `^5.61.1`** (Runes mode forzado), **Vite `^7.3.8`**, **Eden Treaty (`@elysiajs/eden ^1.4.0`)**, `@lucide/svelte ^1.94.0`, `vitest ^5.1.2`, `svelte-check ^4.8.1`, TypeScript `^5.9.3`, `pnpm 12.28.0`. |
-| **Estado BackEnd** | API Core en `src/app.ts` (`createApp()`), capas `routes -> services -> repositories -> db` (lazy `getDb()`), rutas `/api/teams`, `/api/games`, `/api/players`, `/api/standings`, DTOs en `src/types/`, contrato `NbaDataProvider` (`src/integrations/nba-provider.ts`), Kysely + `001`/`002` + `seed.ts`, CI con `postgres:16`. |
+| **Estado BackEnd** | API Core en `src/app.ts` (`createApp()`), capas `routes -> services -> repositories -> db` (lazy `getDb()`), rutas `/api/teams`, `/api/games`, `/api/players`, `/api/standings`, DTOs en `src/types/`, contrato `NbaDataProvider` (`src/providers/nba-provider.ts`), Kysely + `001`/`002` + `seed.ts`, CI con `postgres:16`. |
 | **Estado FrontEnd** | Layout WCAG 2.1 (`Navbar`, `Footer`, `+error.svelte`), paleta oscura (`#050B16`), iconos `@lucide/svelte`, **Eden Treaty** en `src/lib/api/` (`client.ts`, `contract.ts`, `PUBLIC_API_URL` en `.env`), servicios por dominio, `TeamLogo`, rutas `/`, `/standings`, `/teams`, `/teams/[id]`, `/games/[id]` y 5 logos en `src/lib/assets/`. |
 | **Testing Actual** | **BackEnd:** Unit `11` archivos / `50` tests · Integration `4` archivos / `16` tests (`bun test`: `66` totales) · E2E `0`. **FrontEnd:** Unit `6` archivos / `19` tests · Integration `1` archivo / `5` tests (`vitest run`: `24 pass`) · E2E `0`. |
 | **Puertos Locales** | BackEnd: `http://localhost:3000` (`GET /health`) · FrontEnd: `http://localhost:5173` · PostgreSQL: `localhost:5432` |
@@ -49,7 +49,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 | **Fase 2** | BackEnd Core API & Testing (`bun test`) | `createApp()`, servicios (`teams`, `games`, `players`), plugins Elysia/TypeBox y tests Unit 1:1 + Integration. | ✅ Completada |
 | **Fase 3** | FrontEnd Layout, Diseño Base y Vistas Core | Navbar/Footer WCAG 2.1, `+error.svelte`, `src/lib/api/client.ts`, Vitest 1:1, Dashboard `/`, `/standings`, `/teams`, `/teams/[id]`, `/games/[id]`. | ✅ Completada |
 | **Fase 4** | Investigación de APIs y Migración a Eden Treaty | Comparar proveedores en tiempo real (*balldontlie*, *API-NBA*, *cdn.nba.com*, *Sportradar*, *ESPN*/RSS) y migrar el cliente HTTP a **Eden Treaty** (`@elysiajs/eden`). | ✅ Completada |
-| **Fase 5** | Datos Reales en Vivo, Standings y Seeding | Cero datos hardcodeados: standings y partidos en tiempo real, seeding completo en PostgreSQL, `NbaDataProvider` y `CacheStore` TTL. | ⬜ Pendiente |
+| **Fase 5** | Datos Reales en Vivo, Standings y Seeding | Cero datos hardcodeados: standings y partidos en tiempo real, seeding completo en PostgreSQL, `NbaDataProvider` y `CacheStore` TTL. | ✅ Completada |
 | **Fase 6** | Boxscores, Jugadores, Stats y Broadcasters | Migración `003` boxscores/`team_season_stats`/`broadcasters`, `stats-math.ts` (`Stocks`), `/players`, `/stats` y `BoxscoreTable`. | ⬜ Pendiente |
 | **Fase 7** | Archivo Histórico, HoF y Mapa Interactivo | Migración `004` (`awards`, NBA/ABA, HoF, `daily_facts`), `/history`, fichas culturales, *Dato del día* y mapa de clubes. | ⬜ Pendiente |
 | **Fase 8** | Tiempo Real UI, Noticias y Resiliencia | Polling con `document.visibilityState`, `aria-live`, portal `/news`, skeletons, estados vacíos y reintentos locales. | ⬜ Pendiente |
@@ -175,7 +175,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 #### 4.1 Investigación de Proveedores de Datos NBA en Tiempo Real (`Promiedos-NBA-BackEnd`)
 - [x] Comparar APIs para partidos en vivo, standings, boxscores, transmisiones (`broadcasters`) y noticias (*balldontlie*, *API-NBA / API-Sports*, *cdn.nba.com*, *Sportradar*, *ESPN* / feeds RSS) evaluando latencia, rate limits, cobertura histórica y costos (`docs/tech/05_DATA_INGESTION_AND_CACHE.md` + `ADR-07`).
-- [x] Definir el contrato `NbaDataProvider` (`src/integrations/nba-provider.ts`) y la estrategia híbrida (`cdn.nba.com` vivo + `balldontlie` respaldo + RSS noticias) para eliminar todo dato hardcodeado en Fase 5.
+- [x] Definir el contrato `NbaDataProvider` (`src/providers/nba-provider.ts`) y la estrategia híbrida (`cdn.nba.com` vivo + `balldontlie` respaldo + RSS noticias) para eliminar todo dato hardcodeado en Fase 5.
 
 #### 4.2 Migración del Cliente HTTP a Eden Treaty (Ambos Repos)
 - [x] Decisión cerrada: **Eden Treaty (`@elysiajs/eden`)** elegido como reemplazo de `fetch` crudo para comunicación FrontEnd ↔ BackEnd con type-safety end-to-end.
@@ -190,18 +190,18 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 ### Fase 5 — Datos Reales en Vivo, Standings Dinámicos y Seeding Completo
 
 #### 5.1 Cero Datos Hardcodeados e Ingesta en Tiempo Real (`Promiedos-NBA-BackEnd`)
-- [ ] Eliminar todo dato hardcodeado (partidos de muestra y constante `NBA_CUP_WINNER_ABBR` en `standing-service.ts`): los partidos del día/fecha, partidos en vivo y standings (`DJ`, `LOC`, `VIS`, ganador **NBA Cup**) deben obtenerse en tiempo real desde la API externa + PostgreSQL.
-- [ ] Implementar adaptador `NbaDataProvider` en `src/integrations/` con cliente HTTP resiliente (`AbortSignal.timeout(8000)`, retries con backoff exponencial + jitter, respeto de `Retry-After` y validación TypeBox).
-- [ ] Implementar jobs incrementales idempotentes (`ENABLE_LIVE_SYNC`) + `CacheStore` en memoria con TTL diferenciados (`15-30s` vivo, `5-15m` standings/líderes, `6h` equipos, `24h` historia) y `GET /api/games/live`.
-- [ ] Implementar agregador de **noticias NBA en tiempo real** (fuentes oficiales/RSS cacheadas) y endpoint `GET /api/news`.
+- [x] Eliminar todo dato hardcodeado (partidos de muestra y constante `NBA_CUP_WINNER_ABBR` en `standing-service.ts`): los partidos del día/fecha, partidos en vivo y standings (`DJ`, `LOC`, `VIS`, ganador **NBA Cup**) deben obtenerse en tiempo real desde la API externa + PostgreSQL.
+- [x] Implementar adaptador `NbaDataProvider` en `src/providers/` con cliente HTTP resiliente (`AbortSignal.timeout(8000)`, retries con backoff exponencial + jitter, respeto de `Retry-After` y validación TypeBox).
+- [x] Implementar jobs incrementales idempotentes (`ENABLE_LIVE_SYNC`) + `CacheStore` en memoria con TTL diferenciados (`15-30s` vivo, `5-15m` standings/líderes, `6h` equipos, `24h` historia) y `GET /api/games/live`.
+- [x] Implementar agregador de **noticias NBA en tiempo real** (fuentes oficiales/RSS cacheadas) y endpoint `GET /api/news`.
 
 #### 5.2 Seeding Completo en Base de Datos (`Promiedos-NBA-BackEnd`)
-- [ ] Ampliar `src/db/seed.ts` ("seeding bueno") para poblar en PostgreSQL datos maestros completos y verificados: 30 franquicias con estadios (capacidad, inauguración, dirección, foto, coordenadas), colores/logos, planteles completos (`players` con fecha de nacimiento, altura, dorsales, posición y `head_coach`), temporadas y metadatos base.
-- [ ] Tests unitarios en `src/integrations/*.spec.ts` (timeout, `429`, `503`, payload malformado) y tests de TTL/invalidación de caché.
+- [x] Ampliar `src/db/seed.ts` ("seeding bueno") para poblar en PostgreSQL datos maestros completos y verificados: 30 franquicias con estadios (capacidad, inauguración, dirección, foto, coordenadas), colores/logos, planteles completos (`players` con fecha de nacimiento, altura, dorsales, posición y `head_coach`), temporadas y metadatos base.
+- [x] Tests unitarios en `src/providers/tests/*.spec.ts` (timeout, `429`, `503`, payload malformado) y tests de TTL/invalidación de caché.
 
 #### 5.3 Ficha de Equipo: Resultados Recientes y Roster (Ambos Repos)
-- [ ] **BackEnd:** Ampliar `GET /api/teams/:id` (o exponer `GET /api/teams/:id/recent-games` y `GET /api/teams/:id/roster`) devolviendo los últimos resultados (`L/V`, rival, marcador) y el plantel completo con coach y datos físicos.
-- [ ] **FrontEnd (`/teams/[id]` — Pestaña `Principal`):** Implementar tarjeta de **Resultados Recientes** (Día, `L/V`, vs Equipo, Resultado y *Ver más*), tabla de **Plantel / Roster** agrupada por rol/posición (Head Coach, Bases, Aleros, Pívots con edad, nacimiento y altura) y bloque de **Datos del Club** (apodo, fundación, estadio, ciudad).
+- [x] **BackEnd:** Ampliar `GET /api/teams/:id` (o exponer `GET /api/teams/:id/recent-games` y `GET /api/teams/:id/roster`) devolviendo los últimos resultados (`L/V`, rival, marcador) y el plantel completo con coach y datos físicos.
+- [x] **FrontEnd (`/teams/[id]` — Pestaña `Principal`):** Implementar tarjeta de **Resultados Recientes** (Día, `L/V`, vs Equipo, Resultado y *Ver más*), tabla de **Plantel / Roster** agrupada por rol/posición (Head Coach, Bases, Aleros, Pívots con edad, nacimiento y altura) y bloque de **Datos del Club** (apodo, fundación, estadio, ciudad).
 
 > **Criterio de verificación (Cierre Fase 5):**
 > No quedan datos de negocio hardcodeados en servicios: partidos y standings se sincronizan en tiempo real desde el proveedor externo hacia PostgreSQL/caché, el seeding maestro es completo e idempotente y todas las suites pasan en verde.
@@ -389,7 +389,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 - [ ] Activar rutas parametrizadas por liga (`/api/leagues`, `/api/leagues/:slug/games`, `/teams`, `/stats/leaders`).
 - [ ] Parametrizar reglas por competición en `leagues` (duración de cuartos FIBA `10` min vs NBA `12` min, formatos de tabla/playoffs).
 - [ ] Incorporar soporte completo para **Eliminatorias Sudamericanas / Ventanas FIBA Américas** (grupos, tabla de posiciones clasificatoria, cruces rumbo al Mundial y JJOO).
-- [ ] Implementar adaptadores en `src/integrations/` para **Eliminatorias Sudamericanas / FIBA**, **EuroLeague**, **EuroBasket**, **Liga ACB**, **Liga Nacional Argentina (LNB)** y **G League**.
+- [ ] Implementar adaptadores en `src/providers/` para **Eliminatorias Sudamericanas / FIBA**, **EuroLeague**, **EuroBasket**, **Liga ACB**, **Liga Nacional Argentina (LNB)** y **G League**.
 
 #### 15.2 FrontEnd — Selector, Eliminatorias y Vistas Multi-Liga (`Promiedos-NBA-FrontEnd`)
 - [ ] Incorporar selector global de competición accesible en `Navbar.svelte` y rutas `/leagues/[slug]/...`.
@@ -401,4 +401,4 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 ---
 
-_Última actualización: Fases 0–4 completadas; Fase 10 en seeding histórico masivo, Fase 11 en equipos históricos y Top 3 leyendas, Fase 12 en crónicas y datos curiosos, Fase 13 en Mundial de Básquet y JJOO, Fase 14 en producción y Fase 15 en expansión multi-liga y Eliminatorias Sudamericanas._
+_Última actualización: Fases 0–5 completadas; Fase 10 en seeding histórico masivo, Fase 11 en equipos históricos y Top 3 leyendas, Fase 12 en crónicas y datos curiosos, Fase 13 en Mundial de Básquet y JJOO, Fase 14 en producción y Fase 15 en expansión multi-liga y Eliminatorias Sudamericanas._
