@@ -54,8 +54,9 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 | **Fase 7** | Archivo Histórico, HoF y Mapa Interactivo | Migración `004` (`awards`, NBA/ABA, HoF, `daily_facts`), `/history`, fichas culturales, *Dato del día* y mapa de clubes. | ⬜ Pendiente |
 | **Fase 8** | Tiempo Real UI, Noticias y Resiliencia | Polling con `document.visibilityState`, `aria-live`, portal `/news`, skeletons, estados vacíos y reintentos locales. | ⬜ Pendiente |
 | **Fase 9** | Suite E2E Funcional (Playwright) | Playwright CLI (`375px` y `1280px`) validando todos los flujos del sistema NBA end-to-end. | ⬜ Pendiente |
-| **Fase 10** | Hardening, Observabilidad y Producción | CORS estricto, headers OWASP, rate limit, CSP, logs JSON, `/health/ready`, Sentry, PostgreSQL TLS y deploy HTTPS. | ⬜ Pendiente |
-| **Fase 11** | Expansión Multi-Liga | Rutas por liga, reglas FIBA `10` min vs NBA `12` min, JJOO, EuroLeague, EuroBasket, ACB, LNB y G League. | ⬜ Pendiente |
+| **Fase 10** | Seeding Histórico Masivo y Recapitulación NBA/ABA | Relocalizaciones completas, escudos históricos por era, quinteto + 6to hombre de cada campeón NBA/ABA, FMVP, resultado exacto de series, dorsales retirados y rivalidades. | ⬜ Pendiente |
+| **Fase 11** | Hardening, Observabilidad y Producción | CORS estricto, headers OWASP, rate limit, CSP, logs JSON, `/health/ready`, Sentry, PostgreSQL TLS y deploy HTTPS. | ⬜ Pendiente |
+| **Fase 12** | Expansión Multi-Liga | Rutas por liga, reglas FIBA `10` min vs NBA `12` min, JJOO, EuroLeague, EuroBasket, ACB, LNB y G League. | ⬜ Pendiente |
 
 ---
 
@@ -273,18 +274,37 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 ---
 
-### Fase 10 — Hardening, Observabilidad y Lanzamiento a Producción
+### Fase 10 — Seeding Histórico Masivo y Recapitulación Integral NBA/ABA
 
-#### 10.1 Hardening BackEnd (`Promiedos-NBA-BackEnd`)
+#### 10.1 BackEnd — Seeding Masivo de Franquicias, Campeones y Eras (`Promiedos-NBA-BackEnd`)
+- [ ] Crear migración `005_historical_relocations_logos_and_retired_jerseys.ts` para `franchise_relocations`, `franchise_logos` (escudos históricos por rango de temporadas), `retired_jerseys` (dorsales retirados) y `franchise_rivalries`.
+- [ ] Ejecutar seeding masivo e idempotente (`src/db/seed-history.ts`) cubriendo:
+  - [ ] **Todas las relocalizaciones y cambios de nombre** de las 30 franquicias (ej. *Minneapolis → LA Lakers*, *Syracuse → Philadelphia 76ers*, *Seattle → OKC Thunder*, *Vancouver → Memphis*, *New Jersey → Brooklyn*, *Buffalo/San Diego → LA Clippers*, *Rochester/Cincinnati/Kansas City → Sacramento*, *Fort Wayne → Detroit*, etc.) con ciudades, años y estadios históricos.
+  - [ ] **Escudos históricos por era** (`franchise_logos`) vinculados a cada etapa y relocalización.
+  - [ ] **Todos los campeones NBA (1947–presente) y ABA (1968–1976)** con campeón, subcampeón, **resultado final de la serie** (`4-0`..`4-3`), **FMVP** (con sus promedios de Finales) y **quinteto titular + 6to hombre / rotación clave** de cada equipo campeón.
+  - [ ] **Extras de valor histórico:** dorsales retirados por franquicia, líderes históricos por club (puntos/asistencias/rebotes/partidos) y principales rivalidades de Playoffs.
+
+#### 10.2 FrontEnd — Vistas de Recapitulación Histórica por Club y Era (`Promiedos-NBA-FrontEnd`)
+- [ ] Enriquecer `/teams/[id]` con línea de tiempo de **relocalizaciones**, galería de **escudos históricos**, pared de **dorsales retirados**, récord histórico y clásicos/rivalidades.
+- [ ] Enriquecer `/history` con explorador completo de cada Final NBA/ABA (resultado de serie, FMVP, quinteto titular + 6to hombre y coach).
+
+> **Criterio de verificación (Cierre Fase 10):**
+> Cada una de las 30 franquicias cuenta con su árbol histórico completo (relocalizaciones, escudos por era, dorsales retirados) y todas las Finales NBA/ABA tienen resultado de serie, FMVP y quinteto campeón verificado en PostgreSQL antes del deploy.
+
+---
+
+### Fase 11 — Hardening, Observabilidad y Lanzamiento a Producción
+
+#### 11.1 Hardening BackEnd (`Promiedos-NBA-BackEnd`)
 - [ ] Validar `CORS_ORIGIN` al arranque en `NODE_ENV=production` (prohibir `*` y exigir lista blanca exacta).
 - [ ] Inyectar cabeceras OWASP en `.onAfterHandle(...)` (`X-Content-Type-Options`, `X-Frame-Options`, `Strict-Transport-Security`, `Referrer-Policy`).
 - [ ] Integrar rate limiting por IP (`elysia-rate-limit` o equivalente) devolviendo `429` + `Retry-After`.
 
-#### 10.2 Hardening FrontEnd (`Promiedos-NBA-FrontEnd`)
+#### 11.2 Hardening FrontEnd (`Promiedos-NBA-FrontEnd`)
 - [ ] Configurar CSP (`kit.csp` en `svelte.config.js`) y cabeceras de seguridad en `src/hooks.server.ts`.
 - [ ] Verificar `rel="noopener noreferrer"` en links externos y cero `{@html}` sin sanitizar.
 
-#### 10.3 Observabilidad, Auditoría y Deploy Cloud (Ambos Repos)
+#### 11.3 Observabilidad, Auditoría y Deploy Cloud (Ambos Repos)
 - [ ] **BackEnd:** Integrar logger estructurado JSON (`pino` o `@bogeychan/elysia-logger`) con redacción de cabeceras sensibles, endpoint `GET /health/ready` (`SELECT 1` contra PostgreSQL) y `@sentry/bun` en `.onError(...)` para `5xx`.
 - [ ] **FrontEnd:** Configurar `handleError` en `src/hooks.client.ts` y `src/hooks.server.ts` con `@sentry/sveltekit` condicionado a `PUBLIC_SENTRY_DSN`.
 - [ ] Ejecutar auditoría de dependencias en ambos repos (`pnpm audit` en FrontEnd y revisión de `bun.lock` en BackEnd) sin vulnerabilidades `high`/`critical`.
@@ -293,25 +313,25 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 - [ ] Fijar adapter productivo explícito en `Promiedos-NBA-FrontEnd/svelte.config.js` (`@sveltejs/adapter-vercel` / `cloudflare` / `netlify`), configurar `PUBLIC_API_URL` y desplegar sobre HTTPS.
 - [ ] Validar `CORS_ORIGIN` real, flujo completo en producción y Runbooks (`05_TROUBLESHOOTING_RUNBOOK.md` / `06_TROUBLESHOOTING_RUNBOOK.md`).
 
-> **Criterio de verificación (Cierre Fase 10 — Producción Live):**
+> **Criterio de verificación (Cierre Fase 11 — Producción Live):**
 > Ambos repositorios corren en producción sobre HTTPS, CI/CD + Unit + Integration + E2E están en verde, `/health/ready` responde `200 OK` y la experiencia móvil/desktop está validada en producción.
 
 ---
 
-### Fase 11 — Expansión Multi-Liga
+### Fase 12 — Expansión Multi-Liga
 
-#### 11.1 BackEnd — Generalización Multi-Competición (`Promiedos-NBA-BackEnd`)
+#### 12.1 BackEnd — Generalización Multi-Competición (`Promiedos-NBA-BackEnd`)
 - [ ] Activar rutas parametrizadas por liga (`/api/leagues`, `/api/leagues/:slug/games`, `/teams`, `/stats/leaders`).
 - [ ] Parametrizar reglas por competición en `leagues` (duración de cuartos FIBA `10` min vs NBA `12` min, formatos de tabla/playoffs).
 - [ ] Implementar adaptadores en `src/integrations/` para **JJOO**, **EuroLeague**, **EuroBasket**, **Liga ACB**, **Liga Nacional Argentina (LNB)** y **G League**.
 
-#### 11.2 FrontEnd — Selector y Vistas Multi-Liga (`Promiedos-NBA-FrontEnd`)
+#### 12.2 FrontEnd — Selector y Vistas Multi-Liga (`Promiedos-NBA-FrontEnd`)
 - [ ] Incorporar selector global de competición accesible en `Navbar.svelte` y rutas `/leagues/[slug]/...`.
 - [ ] Reutilizar `ScoreCard.svelte`, `BoxscoreTable.svelte` y `LeadersTable.svelte` parametrizados por competición sin duplicación.
 
-> **Criterio de verificación (Cierre Fase 11):**
+> **Criterio de verificación (Cierre Fase 12):**
 > Al menos una segunda competición FIBA/regional coexiste con la NBA compartiendo el mismo modelo relacional y componentes UI sin duplicación de código ni regresiones en las suites existentes.
 
 ---
 
-_Última actualización: Fases 0–3 completadas; Fase 4 dedicada a investigación técnica (APIs en tiempo real + cliente HTTP), Fase 5 a datos reales sin hardcodeo + seeding completo, Fases 6–9 a funcionalidad completa + E2E, Fase 10 a producción y Fase 11 a expansión multi-liga._
+_Última actualización: Fases 0–4 completadas; Fase 10 añadida para seeding histórico masivo previo al deploy, Fase 11 en producción y Fase 12 en expansión multi-liga._
