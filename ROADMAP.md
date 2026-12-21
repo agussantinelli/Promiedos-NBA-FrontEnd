@@ -40,7 +40,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 ---
 
-## 📊 Tabla Resumen de Etapas (Fases 0–10)
+## 📊 Tabla Resumen de Etapas (Fases 0–14)
 
 | Fase | Nombre | Alcance Principal | Estado |
 |---|---|---|---|
@@ -54,9 +54,11 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 | **Fase 7** | Archivo Histórico, HoF y Mapa Interactivo | Migración `004` (`awards`, NBA/ABA, HoF, `daily_facts`), `/history`, fichas culturales, *Dato del día* y mapa de clubes. | ⬜ Pendiente |
 | **Fase 8** | Tiempo Real UI, Noticias y Resiliencia | Polling con `document.visibilityState`, `aria-live`, portal `/news`, skeletons, estados vacíos y reintentos locales. | ⬜ Pendiente |
 | **Fase 9** | Suite E2E Funcional (Playwright) | Playwright CLI (`375px` y `1280px`) validando todos los flujos del sistema NBA end-to-end. | ⬜ Pendiente |
-| **Fase 10** | Seeding Histórico Masivo y Recapitulación NBA/ABA | Relocalizaciones completas, escudos históricos por era, quinteto + 6to hombre de cada campeón NBA/ABA, FMVP, resultado exacto de series, dorsales retirados y rivalidades. | ⬜ Pendiente |
-| **Fase 11** | Hardening, Observabilidad y Producción | CORS estricto, headers OWASP, rate limit, CSP, logs JSON, `/health/ready`, Sentry, PostgreSQL TLS y deploy HTTPS. | ⬜ Pendiente |
-| **Fase 12** | Expansión Multi-Liga | Rutas por liga, reglas FIBA `10` min vs NBA `12` min, JJOO, EuroLeague, EuroBasket, ACB, LNB y G League. | ⬜ Pendiente |
+| **Fase 10** | Seeding Histórico Masivo NBA/ABA | Relocalizaciones completas, escudos históricos por era, quinteto + 6to hombre de cada campeón NBA/ABA, FMVP, resultado exacto de series, dorsales retirados y rivalidades. | ⬜ Pendiente |
+| **Fase 11** | Equipos Históricos Icónicos y Top 3 Leyendas | Pestaña **Equipos Históricos** (GSW '08/'16/'18, Heat de LeBron, Spurs '99, Celtics '08, Bulls de Jordan, Celtics '60, Bad Boys) y **Mejor Jugador + Top 3** en `/teams/[id]`. | ⬜ Pendiente |
+| **Fase 12** | Crónicas, Mejores Historias y Datos Curiosos NBA/ABA | Relatos curados en español (fusión NBA–ABA 1976, traspaso Shai×PG/Kawhi, Aspiration/Kawhi, veto CP3, Kobe, Magic y reglas/hazañas) en `/history/stories` y *Dato del día*. | ⬜ Pendiente |
+| **Fase 13** | Hardening, Observabilidad y Producción | CORS estricto, headers OWASP, rate limit, CSP, logs JSON, `/health/ready`, Sentry, PostgreSQL TLS y deploy HTTPS. | ⬜ Pendiente |
+| **Fase 14** | Expansión Multi-Liga | Rutas por liga, reglas FIBA `10` min vs NBA `12` min, JJOO, EuroLeague, EuroBasket, ACB, LNB y G League. | ⬜ Pendiente |
 
 ---
 
@@ -289,22 +291,61 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 - [ ] Enriquecer `/history` con explorador completo de cada Final NBA/ABA (resultado de serie, FMVP, quinteto titular + 6to hombre y coach).
 
 > **Criterio de verificación (Cierre Fase 10):**
-> Cada una de las 30 franquicias cuenta con su árbol histórico completo (relocalizaciones, escudos por era, dorsales retirados) y todas las Finales NBA/ABA tienen resultado de serie, FMVP y quinteto campeón verificado en PostgreSQL antes del deploy.
+> Cada una de las 30 franquicias cuenta con su árbol histórico completo (relocalizaciones, escudos por era, dorsales retirados) y todas las Finales NBA/ABA tienen resultado de serie, FMVP y quinteto campeón verificado en PostgreSQL.
 
 ---
 
-### Fase 11 — Hardening, Observabilidad y Lanzamiento a Producción
+### Fase 11 — Equipos Históricos Icónicos y Top 3 Leyendas por Club
 
-#### 11.1 Hardening BackEnd (`Promiedos-NBA-BackEnd`)
+#### 11.1 BackEnd — Equipos Históricos y Leyendas por Franquicia (`Promiedos-NBA-BackEnd`)
+- [ ] Crear migración `006_iconic_squads_and_franchise_legends.ts` para `iconic_squads` (planteles icónicos por temporada, récord, coach y contexto) y `franchise_legends` (ranking histórico por club).
+- [ ] Seedear (`src/db/seed-legends.ts`) ambos catálogos:
+  - [ ] **Mejor jugador histórico y Top 3 mejores jugadores de cada una de las 30 franquicias** (`franchise_legends`), con sus logros, promedios y años en el club.
+  - [ ] **Equipos históricos icónicos (`iconic_squads`):** *GSW '07/'08 ("We Believe")*, *GSW 73-9 ('16)* y *GSW '18*, *Miami Heat de LeBron ('12/'13)*, *San Antonio Spurs del '99* (Twin Towers), *Boston Celtics '08* (Garnett/Pierce/Allen), *Chicago Bulls de Jordan ('91–'93 y '96–'98)*, *Boston Celtics de los '60* (Bill Russell), *Detroit Pistons "Bad Boys" ('89/'90)*, *Showtime Lakers ('80s)*, entre otros.
+- [ ] Exponer `GET /api/history/iconic-squads` y `GET /api/teams/:id/legends`.
+
+#### 11.2 FrontEnd — Pestaña de Equipos Históricos y Podio por Club (`Promiedos-NBA-FrontEnd`)
+- [ ] Incorporar la pestaña **Equipos Históricos** en `/history` (o `/history/iconic-teams`) para recorrer planteles legendarios por era, quinteto, récord y legado.
+- [ ] Agregar en `/teams/[id]` el bloque destacado de **Mejor Jugador Histórico y Top 3 del Club**.
+
+> **Criterio de verificación (Cierre Fase 11):**
+> Cada franquicia exhibe su Mejor Jugador Histórico y Top 3 en `/teams/[id]`, y la pestaña **Equipos Históricos** permite explorar todos los planteles icónicos con su contexto y quinteto.
+
+---
+
+### Fase 12 — Crónicas, Mejores Historias y Datos Curiosos NBA/ABA
+
+#### 12.1 BackEnd — Modelo Editorial y Seed de Historias (`Promiedos-NBA-BackEnd`)
+- [ ] Crear migración `007_historical_stories_and_curiosities.ts` para la tabla `historical_stories` (`id`, `slug`, `title`, `category`, `era`, `summary`, `body_markdown`, `related_team_ids`, `related_season_id`, `featured`).
+- [ ] Exponer `GET /api/history/stories` (filtros por categoría, era o franquicia) y `GET /api/history/stories/:slug`, enlazándolos con el widget *Dato del día*.
+- [ ] Seedear (`src/db/seed-stories.ts`) una colección curada en español de las mejores historias y curiosidades NBA/ABA:
+  - [ ] **La Fusión NBA–ABA (1976):** el balón tricolor, la línea de 3 puntos, el primer Concurso de Volcadas, la absorción de Nets, Nuggets, Pacers y Spurs, el impacto del Dr. J y el legendario contrato televisivo perpetuo de los hermanos Silna (*Spirits of St. Louis*).
+  - [ ] **Traspasos, vetos y negocios que cambiaron la liga:** el traspaso de **Shai Gilgeous-Alexander + picks por Paul George** (y la llegada de **Kawhi Leonard**), el caso **Aspiration y Kawhi Leonard**, y el **veto de David Stern al traspaso de Chris Paul (CP3) a los Lakers** (*"Basketball Reasons"*, 2011).
+  - [ ] **Casos judiciales, impacto cultural y momentos extradeportivos:** **Magic Johnson y su anuncio sobre el VIH (1991)** (retiro, All-Star 1992, Dream Team y concientización global), y **Kobe Bryant y el proceso judicial de Colorado (2003)** con su impacto mediático y deportivo.
+  - [ ] **Reglas e hitos que cambiaron el básquet:** el reloj de 24 segundos de Danny Biasone, la creación de la regla de *goaltending*, la ampliación de la zona pintada y el *Hack-a-Shaq*.
+  - [ ] **Hazañas, drafts y curiosidades míticas:** los 100 puntos de Wilt Chamberlain (1962), el *Flu Game* de Michael Jordan (1997), el Draft de 1984 / 2003, la dinastía de los 11 anillos de Bill Russell y el *Malice at the Palace* (2004).
+
+#### 12.2 FrontEnd — Sección de Historias y Curiosidades (`Promiedos-NBA-FrontEnd`)
+- [ ] Implementar `/history/stories` y `/history/stories/[slug]` con filtros por categoría (*Fusión NBA–ABA*, *Traspasos y Vetos*, *Impacto Cultural y Justicia*, *Reglas e Hitos*, *Dinastías y Récords*, *Curiosidades*), lectura limpia y enlaces cruzados a `/teams/[id]` y `/history`.
+- [ ] Destacar historias relacionadas dentro de `/history` y en el widget *Dato del día* de `/`.
+
+> **Criterio de verificación (Cierre Fase 12):**
+> Los usuarios pueden explorar crónicas verificadas y datos curiosos de la NBA y la ABA en español desde `/history/stories`, navegando directamente a las franquicias y temporadas protagonistas.
+
+---
+
+### Fase 13 — Hardening, Observabilidad y Lanzamiento a Producción
+
+#### 13.1 Hardening BackEnd (`Promiedos-NBA-BackEnd`)
 - [ ] Validar `CORS_ORIGIN` al arranque en `NODE_ENV=production` (prohibir `*` y exigir lista blanca exacta).
 - [ ] Inyectar cabeceras OWASP en `.onAfterHandle(...)` (`X-Content-Type-Options`, `X-Frame-Options`, `Strict-Transport-Security`, `Referrer-Policy`).
 - [ ] Integrar rate limiting por IP (`elysia-rate-limit` o equivalente) devolviendo `429` + `Retry-After`.
 
-#### 11.2 Hardening FrontEnd (`Promiedos-NBA-FrontEnd`)
+#### 13.2 Hardening FrontEnd (`Promiedos-NBA-FrontEnd`)
 - [ ] Configurar CSP (`kit.csp` en `svelte.config.js`) y cabeceras de seguridad en `src/hooks.server.ts`.
 - [ ] Verificar `rel="noopener noreferrer"` en links externos y cero `{@html}` sin sanitizar.
 
-#### 11.3 Observabilidad, Auditoría y Deploy Cloud (Ambos Repos)
+#### 13.3 Observabilidad, Auditoría y Deploy Cloud (Ambos Repos)
 - [ ] **BackEnd:** Integrar logger estructurado JSON (`pino` o `@bogeychan/elysia-logger`) con redacción de cabeceras sensibles, endpoint `GET /health/ready` (`SELECT 1` contra PostgreSQL) y `@sentry/bun` en `.onError(...)` para `5xx`.
 - [ ] **FrontEnd:** Configurar `handleError` en `src/hooks.client.ts` y `src/hooks.server.ts` con `@sentry/sveltekit` condicionado a `PUBLIC_SENTRY_DSN`.
 - [ ] Ejecutar auditoría de dependencias en ambos repos (`pnpm audit` en FrontEnd y revisión de `bun.lock` en BackEnd) sin vulnerabilidades `high`/`critical`.
@@ -313,25 +354,25 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 - [ ] Fijar adapter productivo explícito en `Promiedos-NBA-FrontEnd/svelte.config.js` (`@sveltejs/adapter-vercel` / `cloudflare` / `netlify`), configurar `PUBLIC_API_URL` y desplegar sobre HTTPS.
 - [ ] Validar `CORS_ORIGIN` real, flujo completo en producción y Runbooks (`05_TROUBLESHOOTING_RUNBOOK.md` / `06_TROUBLESHOOTING_RUNBOOK.md`).
 
-> **Criterio de verificación (Cierre Fase 11 — Producción Live):**
+> **Criterio de verificación (Cierre Fase 13 — Producción Live):**
 > Ambos repositorios corren en producción sobre HTTPS, CI/CD + Unit + Integration + E2E están en verde, `/health/ready` responde `200 OK` y la experiencia móvil/desktop está validada en producción.
 
 ---
 
-### Fase 12 — Expansión Multi-Liga
+### Fase 14 — Expansión Multi-Liga
 
-#### 12.1 BackEnd — Generalización Multi-Competición (`Promiedos-NBA-BackEnd`)
+#### 14.1 BackEnd — Generalización Multi-Competición (`Promiedos-NBA-BackEnd`)
 - [ ] Activar rutas parametrizadas por liga (`/api/leagues`, `/api/leagues/:slug/games`, `/teams`, `/stats/leaders`).
 - [ ] Parametrizar reglas por competición en `leagues` (duración de cuartos FIBA `10` min vs NBA `12` min, formatos de tabla/playoffs).
 - [ ] Implementar adaptadores en `src/integrations/` para **JJOO**, **EuroLeague**, **EuroBasket**, **Liga ACB**, **Liga Nacional Argentina (LNB)** y **G League**.
 
-#### 12.2 FrontEnd — Selector y Vistas Multi-Liga (`Promiedos-NBA-FrontEnd`)
+#### 14.2 FrontEnd — Selector y Vistas Multi-Liga (`Promiedos-NBA-FrontEnd`)
 - [ ] Incorporar selector global de competición accesible en `Navbar.svelte` y rutas `/leagues/[slug]/...`.
 - [ ] Reutilizar `ScoreCard.svelte`, `BoxscoreTable.svelte` y `LeadersTable.svelte` parametrizados por competición sin duplicación.
 
-> **Criterio de verificación (Cierre Fase 12):**
+> **Criterio de verificación (Cierre Fase 14):**
 > Al menos una segunda competición FIBA/regional coexiste con la NBA compartiendo el mismo modelo relacional y componentes UI sin duplicación de código ni regresiones en las suites existentes.
 
 ---
 
-_Última actualización: Fases 0–4 completadas; Fase 10 añadida para seeding histórico masivo previo al deploy, Fase 11 en producción y Fase 12 en expansión multi-liga._
+_Última actualización: Fases 0–4 completadas; Fase 10 en seeding histórico masivo, Fase 11 en equipos históricos y Top 3 leyendas, Fase 12 en crónicas y datos curiosos NBA/ABA, Fase 13 en producción y Fase 14 en expansión multi-liga._
