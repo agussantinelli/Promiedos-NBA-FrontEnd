@@ -46,6 +46,16 @@ export async function fetchTeamRecentGames(
 	return unwrapEdenResponse(result);
 }
 
+export async function fetchTeamAllGames(
+	id: number,
+	limit = 82,
+	options: ApiRequestOptions = {},
+): Promise<TeamRecentGameDto[]> {
+	const api = createApiClient(options);
+	const result = await api.api.teams({ id }).games.get({ query: { limit } });
+	return unwrapEdenResponse(result);
+}
+
 export async function fetchTeamRoster(
 	id: number,
 	options: ApiRequestOptions = {},
