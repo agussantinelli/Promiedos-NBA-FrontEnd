@@ -1,7 +1,5 @@
 <script lang="ts">
 	import { ExternalLink, Newspaper, RefreshCw } from '@lucide/svelte';
-	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
 	import Badge from '$lib/components/common/Badge.svelte';
 	import EmptyState from '$lib/components/common/EmptyState.svelte';
 	import SkeletonCard from '$lib/components/common/SkeletonCard.svelte';
@@ -13,13 +11,11 @@
 	let { data }: { data: PageData } = $props();
 
 	let itemsOverride = $state<NewsItemDto[] | null>(null);
-	let selectedTeam = $state('');
 	let loading = $state(false);
 	let refreshError = $state<string | null>(null);
 
 	$effect(() => {
 		itemsOverride = null;
-		selectedTeam = data.team;
 		refreshError = null;
 	});
 
@@ -28,18 +24,13 @@
 	async function refreshNews() {
 		loading = items.length === 0;
 		try {
-			itemsOverride = await fetchNews({ team: selectedTeam || undefined, limit: 30 });
+			itemsOverride = await fetchNews({ limit: 30 });
 			refreshError = null;
 		} catch {
 			refreshError = 'No se pudieron actualizar las noticias en este momento.';
 		} finally {
 			loading = false;
 		}
-	}
-
-	function handleTeamChange() {
-		const target = selectedTeam ? `/news?team=${encodeURIComponent(selectedTeam)}` : '/news';
-		void goto(resolve(target as '/news'));
 	}
 
 	function formatDateTime(iso: string): string {
@@ -81,18 +72,6 @@
 		</div>
 
 		<div class="news-page__controls">
-			<select
-				class="filter-select"
-				aria-label="Filtrar noticias por franquicia"
-				bind:value={selectedTeam}
-				onchange={handleTeamChange}
-			>
-				<option value="">Todas las franquicias</option>
-				{#each data.teams as team (team.id)}
-					<option value={team.abbreviation}>{team.city} {team.name}</option>
-				{/each}
-			</select>
-
 			<button type="button" class="refresh-btn" onclick={refreshNews} aria-label="Actualizar noticias">
 				<RefreshCw size={15} strokeWidth={2} aria-hidden="true" />
 				<span>Actualizar</span>
@@ -116,7 +95,7 @@
 	{:else if items.length === 0}
 		<EmptyState
 			title="Sin noticias disponibles"
-			description="No encontramos noticias recientes para esa franquicia."
+			description="No encontramos noticias recientes en este momento."
 		/>
 	{:else}
 		<div class="news-grid">
@@ -194,16 +173,6 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-2);
-	}
-
-	.filter-select {
-		min-height: 40px;
-		padding: 0 0.75rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background-color: var(--color-surface);
-		color: var(--color-text);
-		font-size: 0.875rem;
 	}
 
 	.refresh-btn {
