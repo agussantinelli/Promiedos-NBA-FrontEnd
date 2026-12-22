@@ -3,6 +3,12 @@ import type { GameDto, TodayGamesDto } from '$lib/types/game';
 import type { PaginatedPlayersDto, PlayerDto } from '$lib/types/player';
 import type { StandingsDto } from '$lib/types/standing';
 import type {
+	PlayerSeasonStatsDto,
+	StatsLeaderDto,
+	StatsMetric,
+	TeamStatsSummaryDto,
+} from '$lib/types/stats';
+import type {
 	ListTeamsFilters,
 	TeamDetailDto,
 	TeamRecentGameDto,
@@ -78,6 +84,24 @@ export type PromiedosApi = Elysia<
 							response: { 200: TeamRosterDto };
 						};
 					};
+					games: {
+						get: {
+							body: unknown;
+							params: { id: number };
+							query: { limit?: number };
+							headers: unknown;
+							response: { 200: TeamRecentGameDto[] };
+						};
+					};
+					stats: {
+						get: {
+							body: unknown;
+							params: { id: number };
+							query: unknown;
+							headers: unknown;
+							response: { 200: TeamStatsSummaryDto };
+						};
+					};
 				}
 			>;
 			games: {
@@ -134,6 +158,15 @@ export type PromiedosApi = Elysia<
 						headers: unknown;
 						response: { 200: PlayerDto };
 					};
+					stats: {
+						get: {
+							body: unknown;
+							params: { id: number };
+							query: unknown;
+							headers: unknown;
+							response: { 200: PlayerSeasonStatsDto };
+						};
+					};
 				}
 			>;
 			standings: {
@@ -143,6 +176,17 @@ export type PromiedosApi = Elysia<
 					query: unknown;
 					headers: unknown;
 					response: { 200: StandingsDto };
+				};
+			};
+			stats: {
+				leaders: {
+					get: {
+						body: unknown;
+						params: Record<never, string>;
+						query: { metric?: StatsMetric; limit?: number };
+						headers: unknown;
+						response: { 200: StatsLeaderDto[] };
+					};
 				};
 			};
 		};
