@@ -11,11 +11,11 @@
 |---|---|---|---|
 | Layout Raíz | `src/routes/+layout.svelte` | — | `Navbar` (`Partidos`, `Posiciones`, `Equipos`), skip link, `<main>` y `Footer` compacto. |
 | Error Boundary | `src/routes/+error.svelte` | — | Manejo en español de `400`, `404`, `500` y API inaccesible. |
-| `/` | `+page.ts` / `+page.svelte` | `GET /api/games/today` · `/by-date` | Dashboard de partidos de la jornada con `DateNavigator` (calendario custom) y `ScoreCard`. |
-| `/standings` | `+page.ts` / `+page.svelte` | `GET /api/standings` | Tabla de posiciones (`Este`, `Oeste`, `Ambas` unida) con `PJ`, `PG`, `PP`, `%`, `DJ`, `LOC`, `VIS` e insignia `NBA CUP`. |
-| `/teams` | `+page.ts` / `+page.svelte` | `GET /api/teams` | Franquicias agrupadas por división con segmented control por conferencia. |
-| `/teams/[id]` | `+page.ts` / `+page.svelte` | `GET /api/teams/:id`, `/recent-games`, `/roster` | Ficha de franquicia: últimos 5 partidos (`Ver más`), `Roster` agrupado por posición y datos del club/estadio. |
-| `/games/[id]` | `+page.ts` / `+page.svelte` | `GET /api/games/:id`, `/teams/:id/recent-games` | Marcador principal, transmisores oficiales, parciales por cuarto y previa con últimos 5 partidos de ambos equipos. |
+| `/` | `+page.ts` / `+page.svelte` | `GET /api/games/today` · `/by-date` | Dashboard de partidos de la jornada con `DateNavigator` (calendario custom), `ScoreCard` (`{city} {name}` sin abreviaturas) y canales oficiales. |
+| `/standings` | `+page.ts` / `+page.svelte` | `GET /api/standings` | Tabla de posiciones (`Este`, `Oeste`, `Ambas` unida) con `{city} {name}`, `DJ`, `PG`, `PP`, `%`, `U10`, `RAC`, `PJ`, `LOC`, `VIS` e insignia `NBA CUP`. |
+| `/teams` | `+page.ts` / `+page.svelte` | `GET /api/teams`, `/api/standings` | Divisiones en grilla 3×2 (desktop) con tarjetas estilo mobile mostrando récords actuales (`PG-PP`, `%`, `U10`, `RAC`, `LOC`). |
+| `/teams/[id]` | `+page.ts` / `+page.svelte` | `GET /api/teams/:id`, `/recent-games`, `/roster` | Ficha de franquicia: **Últimos 5 partidos** (`Ver más`), **Roster** agrupado por posición (tabla en desktop / tarjetas en mobile) y datos del club/estadio. |
+| `/games/[id]` | `+page.ts` / `+page.svelte` | `GET /api/games/:id`, `/teams/:id/recent-games` | Marcador principal (`{city} {name}`), transmisores oficiales, parciales por cuarto y previa con **Últimos 5 partidos** de ambos equipos. |
 
 ### Rutas Planificadas (Fases 4–10)
 | Ruta | Loader | Endpoint BackEnd Consumido | Fase |
