@@ -39,6 +39,7 @@
 	}
 </script>
 
+<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 <a class="back-link" href={fallbackHref} onclick={handleClick}>{label}</a>
 
 <style>

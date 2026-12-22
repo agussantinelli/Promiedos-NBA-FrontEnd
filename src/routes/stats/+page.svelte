@@ -21,7 +21,7 @@
 	];
 
 	function selectMetric(metric: StatsMetric) {
-		void goto(`${resolve('/stats')}?metric=${metric}`);
+		void goto(resolve(`/stats?metric=${metric}` as '/stats'));
 	}
 </script>
 

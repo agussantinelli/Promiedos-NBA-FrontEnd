@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ChevronLeft, ChevronRight, Search, X } from '@lucide/svelte';
+	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Badge from '$lib/components/common/Badge.svelte';
@@ -46,23 +47,23 @@
 		return items;
 	});
 
-	function buildQueryUrl(page = 1): string {
-		const params = new URLSearchParams();
+	function buildQueryTarget(page = 1): '/players' {
+		const params = new SvelteURLSearchParams();
 		const trimmed = searchInput.trim();
 		if (trimmed) params.set('search', trimmed);
 		if (selectedTeamId) params.set('teamId', selectedTeamId);
 		if (page > 1) params.set('page', String(page));
 		const qs = params.toString();
-		return `${resolve('/players')}${qs ? `?${qs}` : ''}`;
+		return `/players${qs ? `?${qs}` : ''}` as '/players';
 	}
 
 	function handleSubmit(event: SubmitEvent) {
 		event.preventDefault();
-		void goto(buildQueryUrl(1));
+		void goto(resolve(buildQueryTarget(1)));
 	}
 
 	function handleTeamChange() {
-		void goto(buildQueryUrl(1));
+		void goto(resolve(buildQueryTarget(1)));
 	}
 
 	function clearFilters() {
@@ -189,7 +190,7 @@
 					{#if page > 1}
 						<a
 							class="page-btn page-btn--nav"
-							href={buildQueryUrl(page - 1)}
+							href={resolve(buildQueryTarget(page - 1))}
 							aria-label="Página anterior"
 						>
 							<ChevronLeft size={15} strokeWidth={2} aria-hidden="true" />
@@ -209,7 +210,7 @@
 							{:else if item === page}
 								<span class="page-num page-num--active" aria-current="page">{item}</span>
 							{:else}
-								<a class="page-num" href={buildQueryUrl(item)}>{item}</a>
+								<a class="page-num" href={resolve(buildQueryTarget(item))}>{item}</a>
 							{/if}
 						{/each}
 					</div>
@@ -217,7 +218,7 @@
 					{#if page < totalPages}
 						<a
 							class="page-btn page-btn--nav"
-							href={buildQueryUrl(page + 1)}
+							href={resolve(buildQueryTarget(page + 1))}
 							aria-label="Página siguiente"
 						>
 							<span>Siguiente</span>
