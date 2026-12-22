@@ -476,13 +476,13 @@ pnpm build
     <tr>
       <td><strong>Fase 5</strong></td>
       <td>Datos reales en vivo (cero hardcodeo), standings dinámicos, seeding completo y caché TTL</td>
-      <td>⬜ Pendiente</td>
+      <td>✅ Completada</td>
       <td><a href="./ROADMAP.md#fase-5--datos-reales-en-vivo-standings-dinámicos-y-seeding-completo">Ver Fase 5</a></td>
     </tr>
     <tr>
       <td><strong>Fase 6</strong></td>
       <td>Boxscores, jugadores, estadísticas avanzadas (<code>Stocks</code>) y transmisiones oficiales</td>
-      <td>⬜ Pendiente</td>
+      <td>✅ Completada</td>
       <td><a href="./ROADMAP.md#fase-6--boxscores-jugadores-estadísticas-avanzadas-y-transmisiones">Ver Fase 6</a></td>
     </tr>
     <tr>

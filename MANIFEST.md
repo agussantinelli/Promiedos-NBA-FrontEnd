@@ -181,7 +181,7 @@ flowchart LR
 
 ### DoD Global del MVP (Cierre de Fase 4)
 - API y Web desplegadas en producción sobre HTTPS con CORS configurado estrictamente.
-- Todos los endpoints core del MVP documentados en `Promiedos-NBA-BackEnd/docs/code/04_API_ENDPOINTS.md` y respondiendo `< 200ms` p95 en lecturas cacheadas.
+- Todos los endpoints core del MVP documentados en `Promiedos-NBA-BackEnd/docs/code/04_API_ENDPOINTS_CATALOG.md` y respondiendo `< 200ms` p95 en lecturas cacheadas.
 - Suites Unit, Integration y E2E ejecutándose en CI/CD en verde en ambos repositorios.
 - Auditoría de dependencias (`pnpm audit`) sin vulnerabilidades críticas/altas sin mitigar.
 - Experiencia móvil verificada sin scroll horizontal inesperado y navegación completa por teclado.

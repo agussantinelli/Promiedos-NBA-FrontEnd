@@ -135,14 +135,14 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 - [x] `src/routes/teams/index.ts` — `GET /api/teams` y `GET /api/teams/:id`.
 - [x] `src/routes/games/index.ts` — `GET /api/games/today`, `GET /api/games/by-date`, `GET /api/games/:id`.
 - [x] `src/routes/players/index.ts` — `GET /api/players` y `GET /api/players/:id`.
-- [x] Actualizar `docs/code/04_API_ENDPOINTS.md` con contratos reales de request/response.
+- [x] Actualizar `docs/code/04_API_ENDPOINTS_CATALOG.md` con contratos reales de request/response.
 
 #### 2.4 Suite Unitaria 1:1 e Integración HTTP (`Promiedos-NBA-BackEnd`)
 - [x] Tests unitarios 1:1 con `bun test`: `errors.spec.ts`, `nba-date.spec.ts` (`setSystemTime`), `team-service.spec.ts`, `game-service.spec.ts`, `player-service.spec.ts`.
 - [x] Tests de integración en `tests/integration/`: `health.integration.spec.ts`, `teams.integration.spec.ts`, `games.integration.spec.ts`, `players.integration.spec.ts` usando `app.handle(new Request(...))`.
 
 > **Criterio de verificación (Cierre Fase 2):**
-> `bun test` pasa en verde con cobertura 1:1 en todos los servicios/utilidades, todos los endpoints core responden JSON válido bajo validación TypeBox y `04_API_ENDPOINTS.md` refleja los contratos reales.
+> `bun test` pasa en verde con cobertura 1:1 en todos los servicios/utilidades, todos los endpoints core responden JSON válido bajo validación TypeBox y `04_API_ENDPOINTS_CATALOG.md` refleja los contratos reales.
 
 ---
 
