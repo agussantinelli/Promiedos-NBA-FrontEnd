@@ -147,3 +147,4 @@ Promiedos-NBA-FrontEnd/
 | 20 | `no-emojis` | Prohibición absoluta de emojis en UI/código y uso obligatorio de `@lucide/svelte` | [SKILL.md](./skills/no-emojis/SKILL.md) |
 | 21 | `env-config` | Prohibición de hardcodear variables/URLs de entorno en código y uso obligatorio de `.env` | [SKILL.md](./skills/env-config/SKILL.md) |
 | 22 | `eden-treaty` | Uso obligatorio de `createApiClient` + `unwrapEdenResponse` en cada llamada HTTP | [SKILL.md](./skills/eden-treaty/SKILL.md) |
+| 23 | `canonical-urls` | Slugs canónicos, redirección `302` y navegación de retorno real con `BackLink` | [SKILL.md](./skills/canonical-urls/SKILL.md) |
