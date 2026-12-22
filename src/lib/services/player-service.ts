@@ -3,33 +3,25 @@ import {
 	unwrapEdenResponse,
 	type ApiRequestOptions,
 } from '$lib/api/client';
-import type { ListPlayersFilters, PaginatedPlayersDto, PlayerDto } from '$lib/types/player';
+import type { PaginatedPlayersDto, PlayerDto } from '$lib/types/player';
+
+export interface ListPlayersFilters {
+	teamId?: number;
+	search?: string;
+	page?: number;
+	limit?: number;
+}
 
 export async function fetchPlayers(
-	filters: Partial<ListPlayersFilters> = {},
+	filters: ListPlayersFilters = {},
 	options: ApiRequestOptions = {},
 ): Promise<PaginatedPlayersDto> {
 	const api = createApiClient(options);
-	const query: {
-		teamId?: number;
-		search?: string;
-		page?: number;
-		limit?: number;
-	} = {};
-
-	if (filters.teamId !== undefined) {
-		query.teamId = filters.teamId;
-	}
-	if (filters.search?.trim()) {
-		query.search = filters.search.trim();
-	}
-	if (filters.page !== undefined) {
-		query.page = filters.page;
-	}
-	if (filters.limit !== undefined) {
-		query.limit = filters.limit;
-	}
-
+	const query: ListPlayersFilters = {};
+	if (filters.teamId !== undefined) query.teamId = filters.teamId;
+	if (filters.search) query.search = filters.search;
+	if (filters.page !== undefined) query.page = filters.page;
+	if (filters.limit !== undefined) query.limit = filters.limit;
 	const result = await api.api.players.get({ query });
 	return unwrapEdenResponse(result);
 }
