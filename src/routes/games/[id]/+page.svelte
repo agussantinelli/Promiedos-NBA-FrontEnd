@@ -3,7 +3,8 @@
 	import { resolve } from '$app/paths';
 	import Badge from '$lib/components/common/Badge.svelte';
 	import TeamLogo from '$lib/components/common/TeamLogo.svelte';
-	import { formatGameStatus } from '$lib/utils/format-game';
+	import BoxscoreTable from '$lib/components/widgets/BoxscoreTable.svelte';
+	import { buildGameSlug, formatGameStatus } from '$lib/utils/format-game';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -147,6 +148,14 @@
 		</section>
 	{/if}
 
+	{#if data.game.boxscore && (data.game.boxscore.away.players.length > 0 || data.game.boxscore.home.players.length > 0)}
+		<section class="boxscores" aria-labelledby="boxscores-title">
+			<h2 id="boxscores-title" class="boxscores__heading">Estadísticas de jugadores</h2>
+			<BoxscoreTable teamBoxscore={data.game.boxscore.away} />
+			<BoxscoreTable teamBoxscore={data.game.boxscore.home} />
+		</section>
+	{/if}
+
 	{#if data.game.status === 'scheduled'}
 		<section class="preview" aria-labelledby="preview-title">
 			<h2 id="preview-title" class="preview__heading">Previa · Últimos 5 partidos</h2>
@@ -206,7 +215,14 @@
 														class="preview-result"
 														class:win={recent.result === 'W'}
 														class:loss={recent.result === 'L'}
-														href={resolve('/games/[id]', { id: String(recent.gameId) })}
+														href={resolve('/games/[id]', {
+															id: buildGameSlug({
+																id: recent.gameId,
+																awayTeam: recent.isHome ? recent.opponent : side.team,
+																homeTeam: recent.isHome ? side.team : recent.opponent,
+																scheduledAt: recent.scheduledAt,
+															}),
+														})}
 													>
 														{recent.teamScore}-{recent.opponentScore}
 													</a>
@@ -395,6 +411,21 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-2);
+	}
+
+	.boxscores {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+
+	.boxscores__heading {
+		margin: 0;
+		font-size: 0.95rem;
+		font-weight: 800;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--color-highlight);
 	}
 
 	.preview {
