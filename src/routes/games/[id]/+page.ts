@@ -2,7 +2,8 @@ import { error, redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
 import { ApiError } from '$lib/api/client';
 import { fetchGameById } from '$lib/services/game-service';
-import { fetchTeamRecentGames } from '$lib/services/team-service';
+import { fetchTeamStatsSummary } from '$lib/services/stats-service';
+import { fetchTeamById, fetchTeamRecentGames } from '$lib/services/team-service';
 import { buildGameSlug, parseGameIdFromParam } from '$lib/utils/format-game';
 import type { PageLoad } from './$types';
 
@@ -27,13 +28,16 @@ export const load: PageLoad = async ({ fetch, params }) => {
 		redirect(302, resolve('/games/[id]', { id: canonicalSlug }));
 	}
 
-	const [awayRecentGames, homeRecentGames] =
+	const [awayRecentGames, homeRecentGames, awayStats, homeStats, homeTeamDetail] =
 		game.status === 'scheduled'
 			? await Promise.all([
 					fetchTeamRecentGames(game.awayTeam.id, 5, { fetchFn: fetch }).catch(() => []),
 					fetchTeamRecentGames(game.homeTeam.id, 5, { fetchFn: fetch }).catch(() => []),
+					fetchTeamStatsSummary(game.awayTeam.id, { fetchFn: fetch }).catch(() => null),
+					fetchTeamStatsSummary(game.homeTeam.id, { fetchFn: fetch }).catch(() => null),
+					fetchTeamById(game.homeTeam.id, { fetchFn: fetch }).catch(() => null),
 				])
-			: [[], []];
+			: [[], [], null, null, null];
 
-	return { game, awayRecentGames, homeRecentGames };
+	return { game, awayRecentGames, homeRecentGames, awayStats, homeStats, homeTeamDetail };
 };

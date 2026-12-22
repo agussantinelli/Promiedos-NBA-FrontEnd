@@ -1,25 +1,35 @@
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
 import { ApiError } from '$lib/api/client';
 import { fetchPlayerById } from '$lib/services/player-service';
 import { fetchPlayerStats } from '$lib/services/stats-service';
+import { buildPlayerSlug, parseNumericSlugId } from '$lib/utils/format-game';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ fetch, params }) => {
-	const id = Number(params.id);
-	if (!Number.isInteger(id) || id < 1) {
+	const id = parseNumericSlugId(params.id);
+	if (!id) {
 		error(400, 'El identificador del jugador no es válido.');
 	}
 
+	let player;
+	let stats;
 	try {
-		const [player, stats] = await Promise.all([
+		[player, stats] = await Promise.all([
 			fetchPlayerById(id, { fetchFn: fetch }),
 			fetchPlayerStats(id, { fetchFn: fetch }).catch(() => null),
 		]);
-		return { player, stats };
 	} catch (err) {
 		if (err instanceof ApiError) {
 			error(err.status, err.message);
 		}
 		error(500, 'No se pudo cargar la ficha del jugador.');
 	}
+
+	const canonicalSlug = buildPlayerSlug(player);
+	if (params.id !== canonicalSlug) {
+		redirect(302, resolve('/players/[id]', { id: canonicalSlug }));
+	}
+
+	return { player, stats };
 };

@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import EmptyState from '$lib/components/common/EmptyState.svelte';
 	import TeamLogo from '$lib/components/common/TeamLogo.svelte';
+	import { buildTeamSlug } from '$lib/utils/format-game';
 	import type { TeamStandingDto } from '$lib/types/standing';
 	import type { Conference, TeamSummaryDto } from '$lib/types/team';
 	import type { PageData } from './$types';
@@ -127,7 +128,7 @@
 							{@const standing = standingByTeamId.get(team.id)}
 							{@const streak = standing?.streak ?? '—'}
 							<li>
-								<a class="team-card" href={resolve('/teams/[id]', { id: String(team.id) })}>
+								<a class="team-card" href={resolve('/teams/[id]', { id: buildTeamSlug(team) })}>
 									<span class="team-card__rank tabular-nums" class:leader={index === 0}>
 										{index + 1}
 									</span>

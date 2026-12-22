@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import BackLink from '$lib/components/common/BackLink.svelte';
 	import TeamLogo from '$lib/components/common/TeamLogo.svelte';
-	import { buildGameSlug } from '$lib/utils/format-game';
+	import { buildGameSlug, buildTeamSlug } from '$lib/utils/format-game';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -19,9 +20,7 @@
 </svelte:head>
 
 <section class="team-games" aria-labelledby="team-games-title">
-	<a class="back-link" href={resolve('/teams/[id]', { id: String(data.team.id) })}>
-		← Volver a {data.team.city} {data.team.name}
-	</a>
+	<BackLink fallbackHref={resolve('/teams/[id]', { id: buildTeamSlug(data.team) })} />
 
 	<header class="team-games__header">
 		<TeamLogo
@@ -59,7 +58,7 @@
 								<td>
 									<a
 										class="opponent-link"
-										href={resolve('/teams/[id]', { id: String(game.opponent.id) })}
+										href={resolve('/teams/[id]', { id: buildTeamSlug(game.opponent) })}
 									>
 										<TeamLogo
 											src={game.opponent.logoUrl}
@@ -101,18 +100,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-4);
-	}
-
-	.back-link {
-		align-self: flex-start;
-		color: var(--color-muted);
-		text-decoration: none;
-		font-weight: 600;
-		font-size: 0.9rem;
-	}
-
-	.back-link:hover {
-		color: var(--color-highlight);
 	}
 
 	.team-games__header {

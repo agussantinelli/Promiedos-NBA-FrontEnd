@@ -1,8 +1,9 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
+  import BackLink from '$lib/components/common/BackLink.svelte';
   import Badge from '$lib/components/common/Badge.svelte';
   import TeamLogo from '$lib/components/common/TeamLogo.svelte';
-  import { buildGameSlug } from '$lib/utils/format-game';
+  import { buildGameSlug, buildTeamSlug } from '$lib/utils/format-game';
   import type { TeamRosterPlayerDto } from '$lib/types/team';
   import type { PageData } from './$types';
 
@@ -71,7 +72,7 @@
 </svelte:head>
 
 <article class="team-detail" aria-labelledby="team-title">
-  <a class="back-link" href={resolve('/teams')}>← Volver a franquicias</a>
+  <BackLink fallbackHref={resolve('/teams')} />
 
   <header class="team-hero">
     <div class="team-hero__identity">
@@ -99,7 +100,7 @@
 
   <div class="team-grid">
     <div class="team-grid__main">
-      <section class="panel" aria-labelledby="recent-games-heading">
+      <section class="panel panel--recent" aria-labelledby="recent-games-heading">
         <div class="panel__header">
           <h2 id="recent-games-heading" class="panel__title">
             Últimos 5 partidos
@@ -173,14 +174,14 @@
 
           <a
             class="panel__more"
-            href={resolve('/teams/[id]/games', { id: String(data.team.id) })}
+            href={resolve('/teams/[id]/games', { id: buildTeamSlug(data.team) })}
           >
             Ver más
           </a>
         {/if}
       </section>
 
-      <section class="panel" aria-labelledby="roster-heading">
+      <section class="panel panel--roster" aria-labelledby="roster-heading">
         <div class="panel__header">
           <h2 id="roster-heading" class="panel__title">Roster</h2>
         </div>
@@ -327,7 +328,7 @@
     </div>
 
     <aside class="team-grid__side" aria-label="Ficha rápida de la franquicia">
-      <section class="panel">
+      <section class="panel panel--meta">
         <dl class="club-meta">
           <div class="club-meta__row">
             <dt>Apodo</dt>
@@ -353,7 +354,7 @@
       </section>
 
       {#if data.teamStats && data.teamStats.gamesPlayed > 0}
-        <section class="panel" aria-labelledby="team-stats-heading">
+        <section class="panel panel--stats" aria-labelledby="team-stats-heading">
           <div class="panel__header">
             <h2 id="team-stats-heading" class="panel__title">Estadísticas principales</h2>
           </div>
@@ -387,20 +388,6 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-  }
-
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    align-self: flex-start;
-    color: var(--color-muted);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 0.9rem;
-  }
-
-  .back-link:hover {
-    color: var(--color-highlight);
   }
 
   .team-hero {
@@ -445,11 +432,25 @@
     align-items: start;
   }
 
-  .team-grid__main {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    min-width: 0;
+  .team-grid__main,
+  .team-grid__side {
+    display: contents;
+  }
+
+  .panel--recent {
+    order: 1;
+  }
+
+  .panel--meta {
+    order: 2;
+  }
+
+  .panel--stats {
+    order: 3;
+  }
+
+  .panel--roster {
+    order: 4;
   }
 
   .panel {
@@ -759,6 +760,21 @@
   @media (min-width: 900px) {
     .team-grid {
       grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr);
+    }
+
+    .team-grid__main,
+    .team-grid__side {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      min-width: 0;
+    }
+
+    .panel--recent,
+    .panel--meta,
+    .panel--stats,
+    .panel--roster {
+      order: 0;
     }
   }
 </style>

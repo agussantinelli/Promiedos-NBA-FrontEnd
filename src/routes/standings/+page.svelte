@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import EmptyState from '$lib/components/common/EmptyState.svelte';
 	import TeamLogo from '$lib/components/common/TeamLogo.svelte';
+	import { buildTeamSlug } from '$lib/utils/format-game';
 	import type { TeamStandingDto } from '$lib/types/standing';
 	import type { PageData } from './$types';
 
@@ -222,7 +223,7 @@
 					<a
 						class="mobile-row"
 						class:is-cup-winner={row.isNbaCupWinner}
-						href={resolve('/teams/[id]', { id: String(row.teamId) })}
+						href={resolve('/teams/[id]', { id: buildTeamSlug({ id: row.teamId, city: row.city, name: row.name }) })}
 					>
 						<span
 							class="mobile-rank tabular-nums"
@@ -378,7 +379,7 @@
 								<td class="col-team">
 									<a
 										class="team-link"
-										href={resolve('/teams/[id]', { id: String(row.teamId) })}
+										href={resolve('/teams/[id]', { id: buildTeamSlug({ id: row.teamId, city: row.city, name: row.name }) })}
 									>
 										<TeamLogo src={row.logoUrl} name={row.abbreviation} size="sm" />
 										<span class="team-link__name">{row.city} {row.name}</span>

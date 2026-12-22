@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import EmptyState from '$lib/components/common/EmptyState.svelte';
 	import TeamLogo from '$lib/components/common/TeamLogo.svelte';
+	import { buildPlayerSlug, buildTeamSlug } from '$lib/utils/format-game';
 	import type { StatsMetric } from '$lib/types/stats';
 	import type { PageData } from './$types';
 
@@ -15,6 +16,8 @@
 		{ key: 'stocks', label: 'Stocks' },
 		{ key: 'spg', label: 'SPG' },
 		{ key: 'bpg', label: 'BPG' },
+		{ key: 'fgPct', label: 'TC%' },
+		{ key: 'fg3Pct', label: '3P%' },
 	];
 
 	function selectMetric(metric: StatsMetric) {
@@ -31,7 +34,9 @@
 		<div>
 			<h1 id="stats-title" class="stats-page__title">Líderes de la Temporada</h1>
 			<p class="stats-page__sub">
-				Ranking por promedios individuales · Mínimo 70% de los partidos jugados por el equipo para calificar
+				Ranking por promedios individuales
+				<br />
+				Mínimo 70% de los partidos jugados por el equipo para calificar
 			</p>
 		</div>
 
@@ -61,14 +66,31 @@
 			<div class="leaders-mobile">
 				{#each data.leaders as row (row.playerId)}
 					<div class="leader-card">
-						<span class="leader-card__rank tabular-nums">{row.rank}</span>
 						<div class="leader-card__body">
 							<div class="leader-card__top">
-								<a class="player-link" href={resolve('/players/[id]', { id: String(row.playerId) })}>
-									{row.firstName} {row.lastName}
-								</a>
+								<div class="leader-card__player">
+									<span class="leader-card__rank tabular-nums">{row.rank}</span>
+									<a class="player-link" href={resolve('/players/[id]', { id: buildPlayerSlug({ id: row.playerId, firstName: row.firstName, lastName: row.lastName }) })}>
+										{#if row.photoUrl}
+											<img
+												class="player-avatar"
+												src={row.photoUrl}
+												alt={`${row.firstName} ${row.lastName}`}
+												loading="lazy"
+											/>
+										{:else}
+											<span class="player-avatar player-avatar--fallback">
+												{row.firstName[0] ?? ''}{row.lastName[0] ?? ''}
+											</span>
+										{/if}
+										<span>{row.firstName} {row.lastName}</span>
+									</a>
+								</div>
 								{#if row.team}
-									<span class="leader-card__team">{row.team.city} {row.team.name}</span>
+									<a class="leader-card__team" href={resolve('/teams/[id]', { id: buildTeamSlug(row.team) })}>
+										<TeamLogo src={row.team.logoUrl} name={row.team.name} size="sm" decorative={true} />
+										<span>{row.team.city} {row.team.name}</span>
+									</a>
 								{/if}
 							</div>
 							<div class="leader-card__stats tabular-nums">
@@ -78,6 +100,8 @@
 								<div class="l-stat"><span class="l-val" class:active-col={data.metric === 'spg'}>{row.spg.toFixed(1)}</span><span class="l-lbl">SPG</span></div>
 								<div class="l-stat"><span class="l-val" class:active-col={data.metric === 'bpg'}>{row.bpg.toFixed(1)}</span><span class="l-lbl">BPG</span></div>
 								<div class="l-stat"><span class="l-val" class:active-col={data.metric === 'stocks'}>{row.stocks.toFixed(1)}</span><span class="l-lbl">STK</span></div>
+								<div class="l-stat"><span class="l-val" class:active-col={data.metric === 'fgPct'}>{row.fgPct.toFixed(1)}%</span><span class="l-lbl">TC%</span></div>
+								<div class="l-stat"><span class="l-val" class:active-col={data.metric === 'fg3Pct'}>{row.fg3Pct.toFixed(1)}%</span><span class="l-lbl">3P%</span></div>
 							</div>
 						</div>
 					</div>
@@ -98,6 +122,8 @@
 							<th scope="col" class="col-stat num">SPG</th>
 							<th scope="col" class="col-stat num">BPG</th>
 							<th scope="col" class="col-stat num">STK</th>
+							<th scope="col" class="col-stat num">TC%</th>
+							<th scope="col" class="col-stat num">3P%</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -105,13 +131,25 @@
 							<tr>
 								<td class="col-rank">{row.rank}</td>
 								<td class="col-player">
-									<a class="player-link" href={resolve('/players/[id]', { id: String(row.playerId) })}>
-										{row.firstName} {row.lastName}
+									<a class="player-link" href={resolve('/players/[id]', { id: buildPlayerSlug({ id: row.playerId, firstName: row.firstName, lastName: row.lastName }) })}>
+										{#if row.photoUrl}
+											<img
+												class="player-avatar"
+												src={row.photoUrl}
+												alt={`${row.firstName} ${row.lastName}`}
+												loading="lazy"
+											/>
+										{:else}
+											<span class="player-avatar player-avatar--fallback">
+												{row.firstName[0] ?? ''}{row.lastName[0] ?? ''}
+											</span>
+										{/if}
+										<span>{row.firstName} {row.lastName}</span>
 									</a>
 								</td>
 								<td class="col-team">
 									{#if row.team}
-										<a class="team-link" href={resolve('/teams/[id]', { id: String(row.team.id) })}>
+										<a class="team-link" href={resolve('/teams/[id]', { id: buildTeamSlug(row.team) })}>
 											<TeamLogo src={row.team.logoUrl} name={row.team.name} size="sm" decorative={true} />
 											<span>{row.team.city} {row.team.name}</span>
 										</a>
@@ -126,6 +164,8 @@
 								<td class="col-stat num" class:active-col={data.metric === 'spg'}>{row.spg.toFixed(1)}</td>
 								<td class="col-stat num" class:active-col={data.metric === 'bpg'}>{row.bpg.toFixed(1)}</td>
 								<td class="col-stat num" class:active-col={data.metric === 'stocks'}>{row.stocks.toFixed(1)}</td>
+								<td class="col-stat num" class:active-col={data.metric === 'fgPct'}>{row.fgPct.toFixed(1)}%</td>
+								<td class="col-stat num" class:active-col={data.metric === 'fg3Pct'}>{row.fg3Pct.toFixed(1)}%</td>
 							</tr>
 						{/each}
 					</tbody>
@@ -163,23 +203,30 @@
 
 	.metric-tabs {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem;
-		padding: 0.25rem;
+		flex-wrap: nowrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.1rem;
+		padding: 0.2rem;
 		background-color: #060e1d;
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
+		width: 100%;
 	}
 
 	.metric-tab {
-		min-height: 36px;
-		padding: 0 0.75rem;
+		flex: 1 1 auto;
+		min-width: 0;
+		min-height: 32px;
+		padding: 0 0.22rem;
 		border: 1px solid transparent;
 		border-radius: var(--radius-sm);
 		background: transparent;
 		color: var(--color-muted);
 		font-weight: 700;
-		font-size: 0.8rem;
+		font-size: 0.68rem;
+		white-space: nowrap;
+		text-align: center;
 		cursor: pointer;
 	}
 
@@ -232,26 +279,44 @@
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.3rem;
+		gap: 0.65rem;
 	}
 
 	.leader-card__top {
 		display: flex;
-		align-items: baseline;
+		align-items: flex-start;
 		justify-content: space-between;
 		gap: 0.5rem;
 	}
 
+	.leader-card__player {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		min-width: 0;
+		min-height: 2.25rem;
+	}
+
 	.leader-card__team {
-		font-size: 0.72rem;
+		display: inline-flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: flex-start;
+		gap: 0.2rem;
+		font-size: 0.68rem;
 		color: var(--color-muted);
-		white-space: nowrap;
+		text-decoration: none;
+		text-align: center;
+		flex-shrink: 0;
+		width: 6.25rem;
+		line-height: 1.15;
 	}
 
 	.leader-card__stats {
 		display: grid;
-		grid-template-columns: repeat(6, minmax(0, 1fr));
-		gap: 0.25rem;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0.5rem 0.25rem;
+		padding-left: calc(1.5rem + 0.45rem + 1.65rem + var(--space-2));
 	}
 
 	.l-stat {
@@ -288,15 +353,15 @@
 	}
 
 	.leaders-table .col-player {
-		width: 12.5rem;
-	}
-
-	.leaders-table .col-team {
 		width: auto;
 	}
 
+	.leaders-table .col-team {
+		width: 12.5rem;
+	}
+
 	.leaders-table .col-stat {
-		width: 3.5rem;
+		width: 3.3rem;
 	}
 
 	.leaders-table .col-player,
@@ -348,12 +413,44 @@
 		color: var(--color-highlight);
 	}
 
+	.player-avatar {
+		width: 1.65rem;
+		height: 1.65rem;
+		border-radius: 9999px;
+		object-fit: cover;
+		object-position: top center;
+		background-color: rgba(255, 255, 255, 0.06);
+		flex-shrink: 0;
+	}
+
+	.player-avatar--fallback {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 0.65rem;
+		font-weight: 700;
+		color: var(--color-muted);
+	}
+
 	.active-col {
 		font-weight: 800;
 		color: var(--color-highlight);
 	}
 
 	@media (min-width: 640px) {
+		.metric-tabs {
+			width: auto;
+			gap: 0.25rem;
+			padding: 0.25rem;
+		}
+
+		.metric-tab {
+			flex: 0 0 auto;
+			min-height: 36px;
+			padding: 0 0.7rem;
+			font-size: 0.8rem;
+		}
+
 		.leaders-mobile {
 			display: none;
 		}

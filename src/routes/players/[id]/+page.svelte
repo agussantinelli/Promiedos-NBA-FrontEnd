@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import BackLink from '$lib/components/common/BackLink.svelte';
 	import Badge from '$lib/components/common/Badge.svelte';
 	import TeamLogo from '$lib/components/common/TeamLogo.svelte';
-	import { buildGameSlug } from '$lib/utils/format-game';
+	import { buildGameSlug, buildTeamSlug } from '$lib/utils/format-game';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -45,64 +46,76 @@
 </svelte:head>
 
 <article class="player-detail" aria-labelledby="player-name">
-	<a class="back-link" href={resolve('/players')}>← Volver a jugadores</a>
+	<BackLink fallbackHref={resolve('/players')} />
 
 	<header class="player-hero">
-		<div class="player-hero__avatar">
-			{#if data.player.photoUrl}
-				<img
-					src={data.player.photoUrl}
-					alt={`${data.player.firstName} ${data.player.lastName}`}
-				/>
-			{:else}
-				<span>{data.player.jerseyNumber ?? '—'}</span>
-			{/if}
-		</div>
-
-		<div class="player-hero__info">
-			<div class="player-hero__top">
-				<h1 id="player-name" class="player-hero__name">
-					{data.player.firstName} {data.player.lastName}
-				</h1>
-				{#if data.player.jerseyNumber !== null}
-					<span class="player-hero__jersey tabular-nums">#{data.player.jerseyNumber}</span>
+		<div class="player-hero__identity">
+			<div class="player-hero__avatar">
+				{#if data.player.photoUrl}
+					<img
+						src={data.player.photoUrl}
+						alt={`${data.player.firstName} ${data.player.lastName}`}
+					/>
+				{:else}
+					<span>{data.player.jerseyNumber ?? '—'}</span>
 				{/if}
 			</div>
 
-			<div class="player-hero__meta">
-				{#if data.player.position}
-					<Badge variant="action">{data.player.position}</Badge>
-				{/if}
-				{#if data.player.team}
-					<a
-						class="team-link"
-						href={resolve('/teams/[id]', { id: String(data.player.team.id) })}
-					>
-						{data.player.team.city} {data.player.team.name}
-					</a>
+			<div class="player-hero__info">
+				<div class="player-hero__top">
+					<h1 id="player-name" class="player-hero__name">
+						{data.player.firstName} {data.player.lastName}
+					</h1>
+					{#if data.player.jerseyNumber !== null}
+						<span class="player-hero__jersey tabular-nums">#{data.player.jerseyNumber}</span>
+					{/if}
+				</div>
+
+				<div class="player-hero__meta">
+					{#if data.player.position}
+						<Badge variant="action">{data.player.position}</Badge>
+					{/if}
+					{#if data.player.team}
+						<a
+							class="team-link"
+							href={resolve('/teams/[id]', { id: buildTeamSlug(data.player.team) })}
+						>
+							{#if data.player.team.logoUrl || data.stats?.team?.logoUrl}
+								<TeamLogo
+									src={data.player.team.logoUrl ?? data.stats?.team?.logoUrl ?? null}
+									name={`${data.player.team.city} ${data.player.team.name}`}
+									size="sm"
+									decorative={true}
+								/>
+							{/if}
+							<span>{data.player.team.city} {data.player.team.name}</span>
+						</a>
+					{:else}
+						<span class="player-hero__free-agent">Agente libre</span>
+					{/if}
+				</div>
+
+				{#if data.player.birthDate || data.player.height}
+					<dl class="player-bio">
+						{#if data.player.birthDate}
+							<div class="player-bio__item">
+								<dt>Edad</dt>
+								<dd class="tabular-nums">{computeAge(data.player.birthDate)}</dd>
+							</div>
+							<div class="player-bio__item">
+								<dt>Nacimiento</dt>
+								<dd class="tabular-nums">{formatBirthDate(data.player.birthDate)}</dd>
+							</div>
+						{/if}
+						{#if data.player.height}
+							<div class="player-bio__item">
+								<dt>Altura</dt>
+								<dd class="tabular-nums">{data.player.height}</dd>
+							</div>
+						{/if}
+					</dl>
 				{/if}
 			</div>
-
-			{#if data.player.birthDate || data.player.height}
-				<dl class="player-bio">
-					{#if data.player.birthDate}
-						<div class="player-bio__item">
-							<dt>Edad</dt>
-							<dd class="tabular-nums">{computeAge(data.player.birthDate)}</dd>
-						</div>
-						<div class="player-bio__item">
-							<dt>Nacimiento</dt>
-							<dd class="tabular-nums">{formatBirthDate(data.player.birthDate)}</dd>
-						</div>
-					{/if}
-					{#if data.player.height}
-						<div class="player-bio__item">
-							<dt>Altura</dt>
-							<dd class="tabular-nums">{data.player.height}</dd>
-						</div>
-					{/if}
-				</dl>
-			{/if}
 		</div>
 	</header>
 
@@ -149,22 +162,25 @@
 				</div>
 
 				<div class="games-mobile">
-					{#each data.stats.recentGames as game (game.gameId)}
-						<a
-							class="mobile-game"
-							href={resolve('/games/[id]', {
-								id: buildGameSlug({
-									id: game.gameId,
-									awayTeam: game.isHome ? game.opponent : (data.player.team ?? game.opponent),
-									homeTeam: game.isHome ? (data.player.team ?? game.opponent) : game.opponent,
-									scheduledAt: game.scheduledAt,
-								}),
-							})}
-						>
+					{#each data.stats.recentGames as game (game.gameId || game.scheduledAt)}
+						{@const gameHref =
+							game.gameId > 0
+								? resolve('/games/[id]', {
+										id: buildGameSlug({
+											id: game.gameId,
+											awayTeam: game.isHome ? game.opponent : (data.player.team ?? game.opponent),
+											homeTeam: game.isHome ? (data.player.team ?? game.opponent) : game.opponent,
+											scheduledAt: game.scheduledAt,
+										}),
+									})
+								: game.opponent.id > 0
+									? resolve('/teams/[id]', { id: buildTeamSlug(game.opponent) })
+									: undefined}
+						<a class="mobile-game" href={gameHref}>
 							<div class="mobile-game__top">
 								<div class="opponent-link">
 									<TeamLogo src={game.opponent.logoUrl} name={game.opponent.name} size="sm" decorative={true} />
-									<span>{game.opponent.city} {game.opponent.name}</span>
+									<span>{game.isHome ? 'vs' : '@'} {game.opponent.city} {game.opponent.name}</span>
 								</div>
 								<span class="mobile-game__date tabular-nums">{formatShortDate(game.scheduledAt)} · {Math.round(game.minutes)}m</span>
 							</div>
@@ -174,8 +190,8 @@
 								<div class="m-stat"><span class="m-val">{game.assists}</span><span class="m-lbl">AST</span></div>
 								<div class="m-stat"><span class="m-val">{game.stocks}</span><span class="m-lbl">STK</span></div>
 								<div class="m-stat">
-									<span class="m-val" class:pm-pos={game.plusMinus > 0} class:pm-neg={game.plusMinus < 0}>
-										{formatPlusMinus(game.plusMinus)}
+									<span class="m-val" class:pm-pos={game.gameId > 0 && game.plusMinus > 0} class:pm-neg={game.gameId > 0 && game.plusMinus < 0}>
+										{game.gameId > 0 ? formatPlusMinus(game.plusMinus) : '—'}
 									</span>
 									<span class="m-lbl">+/-</span>
 								</div>
@@ -201,23 +217,26 @@
 							</tr>
 						</thead>
 						<tbody>
-							{#each data.stats.recentGames as game (game.gameId)}
-								<tr>
-									<td>{formatShortDate(game.scheduledAt)}</td>
-									<td>
-										<a
-											class="opponent-link"
-											href={resolve('/games/[id]', {
+							{#each data.stats.recentGames as game (game.gameId || game.scheduledAt)}
+								{@const rowHref =
+									game.gameId > 0
+										? resolve('/games/[id]', {
 												id: buildGameSlug({
 													id: game.gameId,
 													awayTeam: game.isHome ? game.opponent : (data.player.team ?? game.opponent),
 													homeTeam: game.isHome ? (data.player.team ?? game.opponent) : game.opponent,
 													scheduledAt: game.scheduledAt,
 												}),
-											})}
-										>
+											})
+										: game.opponent.id > 0
+											? resolve('/teams/[id]', { id: buildTeamSlug(game.opponent) })
+											: undefined}
+								<tr>
+									<td>{formatShortDate(game.scheduledAt)}</td>
+									<td>
+										<a class="opponent-link" href={rowHref}>
 											<TeamLogo src={game.opponent.logoUrl} name={game.opponent.name} size="sm" decorative={true} />
-											<span>{game.opponent.city} {game.opponent.name}</span>
+											<span>{game.isHome ? 'vs' : '@'} {game.opponent.city} {game.opponent.name}</span>
 										</a>
 									</td>
 									<td class="num">{Math.round(game.minutes)}</td>
@@ -227,8 +246,8 @@
 									<td class="num">{game.steals}</td>
 									<td class="num">{game.blocks}</td>
 									<td class="num">{game.stocks}</td>
-									<td class="num" class:pm-pos={game.plusMinus > 0} class:pm-neg={game.plusMinus < 0}>
-										{formatPlusMinus(game.plusMinus)}
+									<td class="num" class:pm-pos={game.gameId > 0 && game.plusMinus > 0} class:pm-neg={game.gameId > 0 && game.plusMinus < 0}>
+										{game.gameId > 0 ? formatPlusMinus(game.plusMinus) : '—'}
 									</td>
 								</tr>
 							{/each}
@@ -253,32 +272,28 @@
 		gap: var(--space-4);
 	}
 
-	.back-link {
-		align-self: flex-start;
-		color: var(--color-muted);
-		text-decoration: none;
-		font-weight: 600;
-		font-size: 0.9rem;
-	}
-
-	.back-link:hover {
-		color: var(--color-highlight);
-	}
-
 	.player-hero {
 		display: flex;
 		flex-direction: column;
-		align-items: flex-start;
+		align-items: stretch;
+		justify-content: flex-start;
 		gap: var(--space-4);
-		padding: var(--space-5);
+		padding: var(--space-6);
 		background-color: var(--color-surface);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-lg);
 	}
 
+	.player-hero__identity {
+		display: flex;
+		align-items: center;
+		gap: 2rem;
+		min-width: 0;
+	}
+
 	.player-hero__avatar {
-		width: 84px;
-		height: 84px;
+		width: 96px;
+		height: 96px;
 		border-radius: 9999px;
 		background-color: rgba(6, 14, 29, 0.85);
 		border: 2px solid var(--color-border);
@@ -295,6 +310,7 @@
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+		object-position: top center;
 	}
 
 	.player-hero__info {
@@ -306,20 +322,25 @@
 
 	.player-hero__top {
 		display: flex;
-		align-items: baseline;
-		gap: 0.6rem;
+		align-items: center;
+		gap: 0.55rem;
 		flex-wrap: wrap;
 	}
 
 	.player-hero__name {
 		margin: 0;
-		font-size: 1.6rem;
+		font-size: 1.75rem;
 		line-height: 1.15;
 		color: var(--color-pure-white);
 	}
 
 	.player-hero__jersey {
-		font-size: 1.15rem;
+		display: inline-flex;
+		align-items: center;
+		padding: 0.15rem 0.5rem;
+		border-radius: var(--radius-sm);
+		background-color: rgba(255, 255, 255, 0.08);
+		font-size: 0.85rem;
 		font-weight: 800;
 		color: var(--color-muted);
 	}
@@ -328,10 +349,19 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--space-2);
+		gap: 0.5rem;
+	}
+
+	.player-hero__free-agent {
+		font-size: 0.85rem;
+		color: var(--color-muted);
+		font-weight: 600;
 	}
 
 	.team-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
 		color: var(--color-text);
 		text-decoration: none;
 		font-weight: 700;

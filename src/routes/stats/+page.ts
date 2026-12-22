@@ -4,7 +4,16 @@ import { fetchStatsLeaders } from '$lib/services/stats-service';
 import type { StatsMetric } from '$lib/types/stats';
 import type { PageLoad } from './$types';
 
-const VALID_METRICS = new Set<StatsMetric>(['ppg', 'apg', 'rpg', 'bpg', 'spg', 'stocks']);
+const VALID_METRICS = new Set<StatsMetric>([
+	'ppg',
+	'apg',
+	'rpg',
+	'bpg',
+	'spg',
+	'stocks',
+	'fgPct',
+	'fg3Pct',
+]);
 
 export const load: PageLoad = async ({ fetch, url }) => {
 	const rawMetric = url.searchParams.get('metric') as StatsMetric | null;
