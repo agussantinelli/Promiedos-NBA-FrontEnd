@@ -46,7 +46,7 @@
 </svelte:head>
 
 <article class="player-detail" aria-labelledby="player-name">
-	<BackLink fallbackHref={resolve('/players')} />
+	<BackLink fallbackHref={resolve('/stats')} />
 
 	<header class="player-hero">
 		<div class="player-hero__identity">

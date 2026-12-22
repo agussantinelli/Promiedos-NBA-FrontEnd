@@ -72,7 +72,7 @@
 </svelte:head>
 
 <article class="team-detail" aria-labelledby="team-title">
-  <BackLink fallbackHref={resolve('/teams')} />
+  <BackLink fallbackHref={resolve('/standings')} />
 
   <header class="team-hero">
     <div class="team-hero__identity">

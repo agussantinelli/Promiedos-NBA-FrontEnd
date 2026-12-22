@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { BarChart3, CalendarDays, Newspaper, Shield, Trophy, Users } from '@lucide/svelte';
+	import { BarChart3, CalendarDays, Newspaper, Trophy } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import logoNavbar from '$lib/assets/logo-navbar-horizontal.png';
@@ -7,8 +7,6 @@
 	const navLinks = [
 		{ href: resolve('/'), path: '/', label: 'Partidos', icon: CalendarDays },
 		{ href: resolve('/standings'), path: '/standings', label: 'Posiciones', icon: Trophy },
-		{ href: resolve('/teams'), path: '/teams', label: 'Franquicias', icon: Shield },
-		{ href: resolve('/players'), path: '/players', label: 'Jugadores', icon: Users },
 		{ href: resolve('/stats'), path: '/stats', label: 'Líderes', icon: BarChart3 },
 		{ href: resolve('/news'), path: '/news', label: 'Noticias', icon: Newspaper },
 	] as const;
@@ -90,7 +88,7 @@
 		margin: 0;
 		padding: 0;
 		display: grid;
-		grid-template-columns: repeat(6, minmax(0, 1fr));
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 
 	.navbar__item {
@@ -112,7 +110,7 @@
 		color: var(--color-muted);
 		text-decoration: none;
 		font-weight: 600;
-		font-size: 0.62rem;
+		font-size: 0.7rem;
 		letter-spacing: 0.01em;
 		transition:
 			color 0.12s ease,

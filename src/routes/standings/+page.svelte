@@ -1,15 +1,56 @@
 <script lang="ts">
 	import { ArrowDown, ArrowUp, Trophy } from '@lucide/svelte';
+	import { SvelteMap } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
 	import EmptyState from '$lib/components/common/EmptyState.svelte';
 	import TeamLogo from '$lib/components/common/TeamLogo.svelte';
 	import { buildTeamSlug } from '$lib/utils/format-game';
 	import type { TeamStandingDto } from '$lib/types/standing';
+	import type { TeamSummaryDto } from '$lib/types/team';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 
 	let view = $state<'East' | 'West' | 'both'>('East');
+
+	const DIVISION_ORDER = ['Atlantic', 'Central', 'Southeast', 'Northwest', 'Pacific', 'Southwest'];
+
+	const standingByTeamId = $derived.by(() => {
+		const map = new SvelteMap<number, TeamStandingDto>();
+		for (const row of [...data.standings.east, ...data.standings.west]) {
+			map.set(row.teamId, row);
+		}
+		return map;
+	});
+
+	const conferenceDivisions = $derived.by(() => {
+		if (view === 'both') {
+			return [];
+		}
+		const confTeams = data.teams.filter((t) => t.conference === view);
+		const groups = new SvelteMap<string, TeamSummaryDto[]>();
+		for (const team of confTeams) {
+			const list = groups.get(team.division) ?? [];
+			list.push(team);
+			groups.set(team.division, list);
+		}
+		return Array.from(groups.entries())
+			.sort(([a], [b]) => {
+				const idxA = DIVISION_ORDER.indexOf(a);
+				const idxB = DIVISION_ORDER.indexOf(b);
+				return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
+			})
+			.map(([name, teams]) => {
+				const sortedTeams = [...teams].sort((a, b) => {
+					const stA = standingByTeamId.get(a.id);
+					const stB = standingByTeamId.get(b.id);
+					const pctDiff = (stB?.winPct ?? 0) - (stA?.winPct ?? 0);
+					if (pctDiff !== 0) return pctDiff;
+					return (stB?.wins ?? 0) - (stA?.wins ?? 0);
+				});
+				return { name, teams: sortedTeams };
+			});
+	});
 
 	type SortKey =
 		| 'rank'
@@ -435,6 +476,79 @@
 				Campeón vigente
 			</span>
 		</footer>
+
+		{#if conferenceDivisions.length > 0}
+			<section class="divisions-section" aria-labelledby="divisions-heading">
+				<header class="divisions-section__header">
+					<h2 id="divisions-heading" class="divisions-section__title">
+						Divisiones · {view === 'East' ? 'Conferencia Este' : 'Conferencia Oeste'}
+					</h2>
+				</header>
+
+				<div class="divisions-grid">
+					{#each conferenceDivisions as division (division.name)}
+						<section class="division-card" aria-labelledby={`div-${division.name}`}>
+							<header class="division-card__header">
+								<h3 id={`div-${division.name}`} class="division-card__title">
+									{division.name}
+								</h3>
+								<span class="division-card__conf">
+									{view === 'East' ? 'Este' : 'Oeste'}
+								</span>
+							</header>
+
+							<ul class="division-card__list">
+								{#each division.teams as team, index (team.id)}
+									{@const standing = standingByTeamId.get(team.id)}
+									{@const streak = standing?.streak ?? '—'}
+									<li>
+										<a class="div-team-card" href={resolve('/teams/[id]', { id: buildTeamSlug(team) })}>
+											<span class="div-team-card__rank tabular-nums" class:leader={index === 0}>
+												{index + 1}
+											</span>
+											<TeamLogo src={team.logoUrl} name={team.abbreviation} size="md" />
+											<div class="div-team-card__body">
+												<span class="div-team-card__name">{team.city} {team.name}</span>
+												<div class="div-team-card__stats tabular-nums">
+													<div class="div-stat">
+														<span class="div-stat__val div-stat__val--strong">
+															{standing ? `${standing.wins}-${standing.losses}` : '—'}
+														</span>
+														<span class="div-stat__lbl">PG-PP</span>
+													</div>
+													<div class="div-stat">
+														<span class="div-stat__val">{formatWinPct(standing?.winPct ?? 0)}</span>
+														<span class="div-stat__lbl">%</span>
+													</div>
+													<div class="div-stat">
+														<span class="div-stat__val">{standing?.lastTen ?? '—'}</span>
+														<span class="div-stat__lbl">U10</span>
+													</div>
+													<div class="div-stat">
+														<span
+															class="div-stat__val"
+															class:win={streak.startsWith('W')}
+															class:loss={streak.startsWith('L')}
+														>
+															{streak}
+														</span>
+														<span class="div-stat__lbl">RAC</span>
+													</div>
+													<div class="div-stat">
+														<span class="div-stat__val">{standing?.homeRecord ?? '—'}</span>
+														<span class="div-stat__lbl">LOC</span>
+													</div>
+												</div>
+											</div>
+										</a>
+									</li>
+								{/each}
+							</ul>
+						</section>
+					{/each}
+				</div>
+			</section>
+		{/if}
 	{/if}
 </section>
 
@@ -850,6 +964,183 @@
 
 	.legend-dot--playin {
 		background-color: #ea580c;
+	}
+
+	.divisions-section {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		margin-top: var(--space-2);
+	}
+
+	.divisions-section__header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.divisions-section__title {
+		margin: 0;
+		font-size: 1rem;
+		font-weight: 800;
+		color: var(--color-highlight);
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+	}
+
+	.divisions-grid {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: var(--space-4);
+	}
+
+	.division-card {
+		background-color: var(--color-surface);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.division-card__header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2);
+		padding: var(--space-3) var(--space-4);
+		border-bottom: 1px solid var(--color-border);
+		background-color: rgba(6, 14, 29, 0.45);
+	}
+
+	.division-card__title {
+		margin: 0;
+		font-size: 0.92rem;
+		font-weight: 800;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		color: var(--color-highlight);
+	}
+
+	.division-card__conf {
+		font-size: 0.7rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--color-muted);
+	}
+
+	.division-card__list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.division-card__list li + li {
+		border-top: 1px solid var(--color-border);
+	}
+
+	.div-team-card {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		padding: 0.7rem var(--space-3);
+		color: var(--color-text);
+		text-decoration: none;
+		transition: background-color 0.12s ease;
+	}
+
+	.div-team-card:hover {
+		background-color: var(--color-surface-hover);
+	}
+
+	.div-team-card__rank {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.5rem;
+		height: 1.5rem;
+		flex-shrink: 0;
+		border-radius: 9999px;
+		font-size: 0.75rem;
+		font-weight: 800;
+		background-color: rgba(10, 25, 49, 0.9);
+		border: 1px solid var(--color-border);
+		color: var(--color-muted);
+	}
+
+	.div-team-card__rank.leader {
+		border-color: var(--color-highlight);
+		color: var(--color-highlight);
+	}
+
+	.div-team-card__body {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+	}
+
+	.div-team-card__name {
+		font-weight: 700;
+		font-size: 0.9rem;
+		color: var(--color-pure-white);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.div-team-card__stats {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 0.25rem;
+	}
+
+	.div-stat {
+		display: flex;
+		flex-direction: column;
+		gap: 0.05rem;
+	}
+
+	.div-stat__val {
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: var(--color-text);
+	}
+
+	.div-stat__val--strong {
+		font-weight: 800;
+		color: var(--color-pure-white);
+	}
+
+	.div-stat__val.win {
+		font-weight: 800;
+		color: #22c55e;
+	}
+
+	.div-stat__val.loss {
+		font-weight: 800;
+		color: #ef4444;
+	}
+
+	.div-stat__lbl {
+		font-size: 0.62rem;
+		font-weight: 700;
+		letter-spacing: 0.03em;
+		color: var(--color-muted);
+	}
+
+	@media (min-width: 640px) {
+		.divisions-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.divisions-grid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
 	}
 
 	@media (min-width: 768px) {

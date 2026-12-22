@@ -1,12 +1,16 @@
 import { error } from '@sveltejs/kit';
 import { ApiError } from '$lib/api/client';
 import { fetchStandings } from '$lib/services/standing-service';
+import { fetchTeams } from '$lib/services/team-service';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ fetch }) => {
 	try {
-		const standings = await fetchStandings({ fetchFn: fetch });
-		return { standings };
+		const [standings, teams] = await Promise.all([
+			fetchStandings({ fetchFn: fetch }),
+			fetchTeams({}, { fetchFn: fetch }),
+		]);
+		return { standings, teams };
 	} catch (err) {
 		if (err instanceof ApiError) {
 			error(err.status, err.message);
