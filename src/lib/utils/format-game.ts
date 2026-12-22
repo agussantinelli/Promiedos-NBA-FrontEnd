@@ -86,3 +86,55 @@ export function shiftDateString(dateStr: string, deltaDays: number): string {
 	);
 	return shifted.toISOString().slice(0, 10);
 }
+
+function slugifySegment(value: string): string {
+	return value
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-+|-+$/g, '');
+}
+
+export function buildGameSlug(game: {
+	id: number;
+	awayTeam: { city?: string; name: string };
+	homeTeam: { city?: string; name: string };
+	scheduledAt: string;
+}): string {
+	const away = slugifySegment(
+		game.awayTeam.city ? `${game.awayTeam.city} ${game.awayTeam.name}` : game.awayTeam.name,
+	);
+	const home = slugifySegment(
+		game.homeTeam.city ? `${game.homeTeam.city} ${game.homeTeam.name}` : game.homeTeam.name,
+	);
+	const datePart = game.scheduledAt.slice(0, 10);
+	const parts = [String(game.id), away, 'vs', home, /^\d{4}-\d{2}-\d{2}$/.test(datePart) ? datePart : '']
+		.filter(Boolean);
+	return parts.join('-');
+}
+
+export function parseNumericSlugId(param: string): number | null {
+	const match = /^([1-9]\d*)(?:-[a-z0-9-]+)?$/i.exec(param.trim());
+	if (!match) {
+		return null;
+	}
+	const parsed = Number(match[1]);
+	return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+export const parseGameIdFromParam = parseNumericSlugId;
+
+export function buildTeamSlug(team: { id: number; city?: string; name: string }): string {
+	const label = slugifySegment(team.city ? `${team.city} ${team.name}` : team.name);
+	return label ? `${team.id}-${label}` : String(team.id);
+}
+
+export function buildPlayerSlug(player: {
+	id: number;
+	firstName: string;
+	lastName: string;
+}): string {
+	const label = slugifySegment(`${player.firstName} ${player.lastName}`);
+	return label ? `${player.id}-${label}` : String(player.id);
+}
