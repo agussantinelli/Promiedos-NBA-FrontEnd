@@ -1,20 +1,58 @@
 <script lang="ts">
-	import { Calendar, MapPin, Tv } from '@lucide/svelte';
+	import { Calendar, MapPin, RefreshCw, Tv } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import BackLink from '$lib/components/common/BackLink.svelte';
 	import Badge from '$lib/components/common/Badge.svelte';
 	import TeamLogo from '$lib/components/common/TeamLogo.svelte';
 	import BoxscoreTable from '$lib/components/widgets/BoxscoreTable.svelte';
+	import { fetchGameById } from '$lib/services/game-service';
+	import type { GameDto } from '$lib/types/game';
 	import { buildGameSlug, buildTeamSlug, formatGameStatus } from '$lib/utils/format-game';
+	import { createVisibilityPoller, detectScoreChanges } from '$lib/utils/live-polling';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 
+	let liveGame = $state<GameDto | null>(null);
+	let liveAnnouncement = $state('');
+	let pollError = $state<string | null>(null);
+
+	$effect(() => {
+		liveGame = data.game;
+		pollError = null;
+	});
+
+	const currentGame = $derived(liveGame ?? data.game);
+
 	const broadcasters = $derived(
-		Array.isArray(data.game.broadcasters) ? data.game.broadcasters : [],
+		Array.isArray(currentGame.broadcasters) ? currentGame.broadcasters : [],
 	);
 
-	const statusInfo = $derived(formatGameStatus(data.game));
+	const statusInfo = $derived(formatGameStatus(currentGame));
+
+	async function refreshLiveGame() {
+		try {
+			const nextGame = await fetchGameById(currentGame.id);
+			const changes = detectScoreChanges([currentGame], [nextGame]);
+			if (changes.length > 0) {
+				liveAnnouncement = changes.join(' ');
+			}
+			liveGame = nextGame;
+			pollError = null;
+		} catch {
+			pollError = 'No se pudo actualizar el partido en vivo.';
+		}
+	}
+
+	$effect(() => {
+		const poller = createVisibilityPoller({
+			intervalMs: 15_000,
+			isEnabled: () => currentGame.status === 'live',
+			onPoll: refreshLiveGame,
+		});
+		poller.start();
+		return () => poller.stop();
+	});
 
 	function formatShortDate(iso: string): string {
 		return new Date(iso).toLocaleDateString('es-AR', {
@@ -63,20 +101,20 @@
 
 	const previewTeams = $derived([
 		{
-			team: data.game.awayTeam,
+			team: currentGame.awayTeam,
 			roleLabel: 'Visitante',
 			games: data.awayRecentGames,
 		},
 		{
-			team: data.game.homeTeam,
+			team: currentGame.homeTeam,
 			roleLabel: 'Local',
 			games: data.homeRecentGames,
 		},
 	]);
 	const quarterLabels = $derived.by(() => {
 		const count = Math.max(
-			data.game.quarterScores?.away.length ?? 0,
-			data.game.quarterScores?.home.length ?? 0,
+			currentGame.quarterScores?.away.length ?? 0,
+			currentGame.quarterScores?.home.length ?? 0,
 			4,
 		);
 		return Array.from({ length: count }, (_, index) =>
@@ -87,14 +125,25 @@
 
 <svelte:head>
 	<title>
-		{data.game.awayTeam.abbreviation} vs {data.game.homeTeam.abbreviation} · Promiedos NBA
+		{currentGame.awayTeam.abbreviation} vs {currentGame.homeTeam.abbreviation} · Promiedos NBA
 	</title>
 </svelte:head>
 
 <article class="game-detail" aria-labelledby="game-title">
+	<div class="sr-only" aria-live="polite" aria-atomic="true">{liveAnnouncement}</div>
 	<BackLink fallbackHref={resolve('/')} />
 
-	<section class="scoreboard" aria-live={data.game.status === 'live' ? 'polite' : 'off'}>
+	{#if pollError}
+		<div class="poll-alert" role="alert" aria-live="assertive">
+			<span>{pollError}</span>
+			<button type="button" class="poll-alert__btn" onclick={refreshLiveGame}>
+				<RefreshCw size={14} strokeWidth={2} aria-hidden="true" />
+				<span>Reintentar</span>
+			</button>
+		</div>
+	{/if}
+
+	<section class="scoreboard" aria-live={currentGame.status === 'live' ? 'polite' : 'off'}>
 		<div class="scoreboard__status">
 			<Badge variant={statusInfo.variant}>{statusInfo.text}</Badge>
 			{#if statusInfo.detail}
@@ -103,60 +152,60 @@
 		</div>
 
 		<h1 id="game-title" class="sr-only">
-			{data.game.awayTeam.city} {data.game.awayTeam.name} vs {data.game.homeTeam.city}
-			{data.game.homeTeam.name}
+			{currentGame.awayTeam.city} {currentGame.awayTeam.name} vs {currentGame.homeTeam.city}
+			{currentGame.homeTeam.name}
 		</h1>
 
 		<div class="scoreboard__matchup">
-			<a class="scoreboard__team" href={resolve('/teams/[id]', { id: buildTeamSlug(data.game.awayTeam) })}>
+			<a class="scoreboard__team" href={resolve('/teams/[id]', { id: buildTeamSlug(currentGame.awayTeam) })}>
 				<TeamLogo
-					src={data.game.awayTeam.logoUrl}
-					name={`${data.game.awayTeam.city} ${data.game.awayTeam.name}`}
+					src={currentGame.awayTeam.logoUrl}
+					name={`${currentGame.awayTeam.city} ${currentGame.awayTeam.name}`}
 					size="lg"
 					decorative={false}
 				/>
-				<span class="scoreboard__name">{data.game.awayTeam.city} {data.game.awayTeam.name}</span>
-				{#if data.game.awayRecord}
-					<span class="scoreboard__record tabular-nums">{data.game.awayRecord}</span>
+				<span class="scoreboard__name">{currentGame.awayTeam.city} {currentGame.awayTeam.name}</span>
+				{#if currentGame.awayRecord}
+					<span class="scoreboard__record tabular-nums">{currentGame.awayRecord}</span>
 				{/if}
 			</a>
 
-			{#if data.game.status === 'scheduled'}
+			{#if currentGame.status === 'scheduled'}
 				<div class="scoreboard__vs">
 					<span class="scoreboard__vs-badge">VS</span>
 					<span class="scoreboard__vs-time tabular-nums">
-						{formatScheduledDateTime(data.game.scheduledAt)} hs
+						{formatScheduledDateTime(currentGame.scheduledAt)} hs
 					</span>
 				</div>
 			{:else}
 				<div class="scoreboard__scores tabular-nums">
-					<span>{data.game.awayScore ?? '—'}</span>
+					<span>{currentGame.awayScore ?? '—'}</span>
 					<span class="scoreboard__sep">-</span>
-					<span>{data.game.homeScore ?? '—'}</span>
+					<span>{currentGame.homeScore ?? '—'}</span>
 				</div>
 			{/if}
 
-			<a class="scoreboard__team" href={resolve('/teams/[id]', { id: buildTeamSlug(data.game.homeTeam) })}>
+			<a class="scoreboard__team" href={resolve('/teams/[id]', { id: buildTeamSlug(currentGame.homeTeam) })}>
 				<TeamLogo
-					src={data.game.homeTeam.logoUrl}
-					name={`${data.game.homeTeam.city} ${data.game.homeTeam.name}`}
+					src={currentGame.homeTeam.logoUrl}
+					name={`${currentGame.homeTeam.city} ${currentGame.homeTeam.name}`}
 					size="lg"
 					decorative={false}
 				/>
-				<span class="scoreboard__name">{data.game.homeTeam.city} {data.game.homeTeam.name}</span>
-				{#if data.game.homeRecord}
-					<span class="scoreboard__record tabular-nums">{data.game.homeRecord}</span>
+				<span class="scoreboard__name">{currentGame.homeTeam.city} {currentGame.homeTeam.name}</span>
+				{#if currentGame.homeRecord}
+					<span class="scoreboard__record tabular-nums">{currentGame.homeRecord}</span>
 				{/if}
 			</a>
 		</div>
 	</section>
 
-	{#if data.game.status === 'scheduled' || data.game.quarterScores || broadcasters.length > 0}
+	{#if currentGame.status === 'scheduled' || currentGame.quarterScores || broadcasters.length > 0}
 		<div
 			class="game-meta-row"
-			class:game-meta-row--single={data.game.status !== 'scheduled' && !data.game.quarterScores}
+			class:game-meta-row--single={currentGame.status !== 'scheduled' && !currentGame.quarterScores}
 		>
-			{#if data.game.status === 'scheduled'}
+			{#if currentGame.status === 'scheduled'}
 				<section class="scheduled-info" aria-labelledby="scheduled-info-title">
 					<div class="scheduled-info__header">
 						<h2 id="scheduled-info-title" class="quarters__title">Partido programado</h2>
@@ -170,18 +219,18 @@
 						<div class="scheduled-info__item">
 							<Calendar size={15} strokeWidth={2} aria-hidden="true" />
 							<span class="tabular-nums">
-								{formatScheduledDateTime(data.game.scheduledAt)} hs (ARG)
+								{formatScheduledDateTime(currentGame.scheduledAt)} hs (ARG)
 							</span>
 						</div>
 						{#if data.homeTeamDetail?.arena}
 							<div class="scheduled-info__item">
 								<MapPin size={15} strokeWidth={2} aria-hidden="true" />
-								<span>{data.homeTeamDetail.arena} · {data.game.homeTeam.city}</span>
+								<span>{data.homeTeamDetail.arena} · {currentGame.homeTeam.city}</span>
 							</div>
 						{/if}
 					</div>
 				</section>
-			{:else if data.game.quarterScores}
+			{:else if currentGame.quarterScores}
 				<section class="quarters" aria-labelledby="quarters-title">
 					<h2 id="quarters-title" class="quarters__title">Parciales por cuarto</h2>
 					<div class="quarters__table-wrap">
@@ -197,18 +246,18 @@
 							</thead>
 							<tbody>
 								<tr>
-									<th scope="row" class="quarters__team-col">{data.game.awayTeam.abbreviation}</th>
+									<th scope="row" class="quarters__team-col">{currentGame.awayTeam.abbreviation}</th>
 									{#each quarterLabels as label, index (label)}
-										<td>{data.game.quarterScores.away[index] ?? '—'}</td>
+										<td>{currentGame.quarterScores.away[index] ?? '—'}</td>
 									{/each}
-									<td class="quarters__total">{data.game.awayScore ?? '—'}</td>
+									<td class="quarters__total">{currentGame.awayScore ?? '—'}</td>
 								</tr>
 								<tr>
-									<th scope="row" class="quarters__team-col">{data.game.homeTeam.abbreviation}</th>
+									<th scope="row" class="quarters__team-col">{currentGame.homeTeam.abbreviation}</th>
 									{#each quarterLabels as label, index (label)}
-										<td>{data.game.quarterScores.home[index] ?? '—'}</td>
+										<td>{currentGame.quarterScores.home[index] ?? '—'}</td>
 									{/each}
-									<td class="quarters__total">{data.game.homeScore ?? '—'}</td>
+									<td class="quarters__total">{currentGame.homeScore ?? '—'}</td>
 								</tr>
 							</tbody>
 						</table>
@@ -234,21 +283,21 @@
 		</div>
 	{/if}
 
-	{#if data.game.boxscore && (data.game.boxscore.away.players.length > 0 || data.game.boxscore.home.players.length > 0)}
+	{#if currentGame.boxscore && (currentGame.boxscore.away.players.length > 0 || currentGame.boxscore.home.players.length > 0)}
 		<section class="boxscores" aria-labelledby="boxscores-title">
 			<h2 id="boxscores-title" class="boxscores__heading">Estadísticas de jugadores</h2>
-			<BoxscoreTable teamBoxscore={data.game.boxscore.away} />
-			<BoxscoreTable teamBoxscore={data.game.boxscore.home} />
+			<BoxscoreTable teamBoxscore={currentGame.boxscore.away} />
+			<BoxscoreTable teamBoxscore={currentGame.boxscore.home} />
 		</section>
 	{/if}
 
-	{#if data.game.status === 'scheduled' && comparisonRows.length > 0}
+	{#if currentGame.status === 'scheduled' && comparisonRows.length > 0}
 		<section class="comparison" aria-labelledby="comparison-title">
 			<div class="comparison__header">
-				<span class="comparison__team">{data.game.awayTeam.city} {data.game.awayTeam.name}</span>
+				<span class="comparison__team">{currentGame.awayTeam.city} {currentGame.awayTeam.name}</span>
 				<h2 id="comparison-title" class="comparison__title">Comparativa de la temporada</h2>
 				<span class="comparison__team comparison__team--right">
-					{data.game.homeTeam.city} {data.game.homeTeam.name}
+					{currentGame.homeTeam.city} {currentGame.homeTeam.name}
 				</span>
 			</div>
 			<div class="comparison__rows">
@@ -275,7 +324,7 @@
 		</section>
 	{/if}
 
-	{#if data.game.status === 'scheduled'}
+	{#if currentGame.status === 'scheduled'}
 		<section class="preview" aria-labelledby="preview-title">
 			<h2 id="preview-title" class="preview__heading">Previa · Últimos 5 partidos</h2>
 			<div class="preview__grid">
@@ -433,6 +482,35 @@
 
 	.scoreboard__sep {
 		color: var(--color-muted);
+	}
+
+	.poll-alert {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2);
+		padding: var(--space-2) var(--space-3);
+		border-radius: var(--radius-sm);
+		border: 1px solid rgba(248, 113, 113, 0.35);
+		background-color: rgba(216, 30, 38, 0.12);
+		color: #fca5a5;
+		font-size: 0.82rem;
+	}
+
+	.poll-alert__btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		min-height: 32px;
+		padding: 0 0.75rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid rgba(248, 113, 113, 0.45);
+		background-color: transparent;
+		color: var(--color-pure-white);
+		font-size: 0.78rem;
+		font-weight: 700;
+		cursor: pointer;
 	}
 
 	.scoreboard__vs {
