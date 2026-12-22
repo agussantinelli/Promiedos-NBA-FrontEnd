@@ -8,16 +8,25 @@ import { load as loadTeamDetail } from '../../src/routes/teams/[id]/+page';
 
 describe('routes load() integration', () => {
 	it('loads today games when ?date is omitted', async () => {
-		const fetchMock = vi.fn(async () =>
-			new Response(JSON.stringify({ date: '2026-01-14', games: [] }), { status: 200 }),
-		);
+		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+			if (String(input).includes('/api/news')) {
+				return new Response(JSON.stringify([]), { status: 200 });
+			}
+			return new Response(JSON.stringify({ date: '2026-01-14', games: [] }), { status: 200 });
+		});
 
 		const result = await loadHome({
 			fetch: fetchMock as unknown as typeof fetch,
 			url: new URL('http://localhost:5173/'),
 		} as never);
 
-		expect(result).toEqual({ date: '2026-01-14', games: [], isToday: true });
+		expect(result).toEqual({
+			date: '2026-01-14',
+			games: [],
+			isToday: true,
+			news: [],
+			newsError: null,
+		});
 	});
 
 	it('loads games by date when ?date is provided', async () => {
@@ -28,7 +37,13 @@ describe('routes load() integration', () => {
 			url: new URL('http://localhost:5173/?date=2026-01-15'),
 		} as never);
 
-		expect(result).toEqual({ date: '2026-01-15', games: [], isToday: false });
+		expect(result).toEqual({
+			date: '2026-01-15',
+			games: [],
+			isToday: false,
+			news: [],
+			newsError: null,
+		});
 	});
 
 	it('loads teams list with standings', async () => {
