@@ -17,13 +17,6 @@
 </div>
 
 <div align="center">
-  <img src="https://img.shields.io/badge/Web%20Live-Local%20Core%20(Fase%204%20%E2%9C%85)-2ea44f?style=for-the-badge&logo=statuspage&logoColor=white" alt="Live Status"/>
-  <img src="https://img.shields.io/badge/Tests-19%20Unit%20%7C%205%20Int%20%7C%200%20E2E-2ea44f?style=for-the-badge&logo=vitest&logoColor=white" alt="Testing Status"/>
-  <img src="https://img.shields.io/badge/CI%2FCD-GitHub%20Actions%20(CI%20Base)-2ea44f?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI/CD Status"/>
-  <img src="https://img.shields.io/badge/A11y-WCAG%202.1%20Target-2ea44f?style=for-the-badge" alt="WCAG 2.1"/>
-</div>
-
-<div align="center">
   <img src="https://img.shields.io/badge/SvelteKit-2.70.4-FF3E00?style=for-the-badge&logo=svelte&logoColor=white" alt="SvelteKit"/>
   <img src="https://img.shields.io/badge/Svelte-5.61.1%20(Runes)-FF3E00?style=for-the-badge&logo=svelte&logoColor=white" alt="Svelte 5"/>
   <img src="https://img.shields.io/badge/Vite-7.3.8-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite"/>
