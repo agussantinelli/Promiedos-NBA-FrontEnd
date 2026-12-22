@@ -6,25 +6,27 @@
 
 ## 1. Catálogo Vivo de Rutas SvelteKit
 
-### Rutas Implementadas (Fase 3)
+### Rutas Implementadas (Fases 3–6)
 | Ruta | Archivo / Loader | Endpoint BackEnd Consumido | Descripción |
 |---|---|---|---|
-| Layout Raíz | `src/routes/+layout.svelte` | — | `Navbar` (`Partidos`, `Posiciones`, `Equipos`), skip link, `<main>` y `Footer` compacto. |
-| Error Boundary | `src/routes/+error.svelte` | — | Manejo en español de `400`, `404`, `500` y API inaccesible. |
-| `/` | `+page.ts` / `+page.svelte` | `GET /api/games/today` · `/by-date` | Dashboard de partidos de la jornada con `DateNavigator` (calendario custom), `ScoreCard` (`{city} {name}` sin abreviaturas) y canales oficiales. |
-| `/standings` | `+page.ts` / `+page.svelte` | `GET /api/standings` | Tabla de posiciones (`Este`, `Oeste`, `Ambas` unida) con `{city} {name}`, `DJ`, `PG`, `PP`, `%`, `U10`, `RAC`, `PJ`, `LOC`, `VIS` e insignia `NBA CUP`. |
+| Layout Raíz | `src/routes/+layout.svelte` | — | `Navbar` (`Partidos`, `Posiciones`, `Franquicias`, `Jugadores`, `Líderes`, barra de 5 columnas con íconos en mobile), skip link, `<main>` y `Footer` compacto. |
+| Error Boundary | `src/routes/+error.svelte` | — | Manejo en español de `400`, `404`, `500` y API inaccesible con `errorId`. |
+| `/` | `+page.ts` / `+page.svelte` | `GET /api/games/today` · `/by-date` | Dashboard de partidos de la jornada con `DateNavigator` (calendario custom) y `ScoreCard` (`{city} {name}` sin abreviaturas y canales oficiales). |
+| `/standings` | `+page.ts` / `+page.svelte` | `GET /api/standings` | Tabla de posiciones (`Este`, `Oeste`, `Ambas`) ordenable por cualquier columna (`%` desc por defecto), tarjetas apiladas en mobile e insignia `NBA CUP`. |
 | `/teams` | `+page.ts` / `+page.svelte` | `GET /api/teams`, `/api/standings` | Divisiones en grilla 3×2 (desktop) con tarjetas estilo mobile mostrando récords actuales (`PG-PP`, `%`, `U10`, `RAC`, `LOC`). |
-| `/teams/[id]` | `+page.ts` / `+page.svelte` | `GET /api/teams/:id`, `/recent-games`, `/roster` | Ficha de franquicia: **Últimos 5 partidos** (`Ver más`), **Roster** agrupado por posición (tabla en desktop / tarjetas en mobile) y datos del club/estadio. |
-| `/games/[id]` | `+page.ts` / `+page.svelte` | `GET /api/games/:id`, `/teams/:id/recent-games` | Marcador principal (`{city} {name}`), transmisores oficiales, parciales por cuarto y previa con **Últimos 5 partidos** de ambos equipos. |
+| `/teams/[id]` | `+page.ts` / `+page.svelte` | `GET /api/teams/:id`, `/recent-games`, `/roster`, `/stats` | Ficha de franquicia: **Últimos 5 partidos** (enlace **Ver más** a `/teams/[id]/games`), **Roster** agrupado (tarjetas mobile / tabla desktop), `Estadísticas principales` y datos del club/estadio. |
+| `/teams/[id]/games` | `+page.ts` / `+page.svelte` | `GET /api/teams/:id/games` | Calendario y resultados completos de la temporada de la franquicia. |
+| `/games/[id]` | `+page.ts` / `+page.svelte` | `GET /api/games/:id`, `/teams/:id/recent-games` | URL descriptiva (`/games/{id}-{away}-vs-{home}-{YYYY-MM-DD}`), marcador, transmisores, parciales, `BoxscoreTable` (con grupo **No jugaron**) y previa con últimos 5 partidos. |
+| `/players` | `+page.ts` / `+page.svelte` | `GET /api/players`, `/api/teams` | Directorio paginado de jugadores con buscador por nombre y filtro por franquicia. |
+| `/players/[id]` | `+page.ts` / `+page.svelte` | `GET /api/players/:id`, `/api/players/:id/stats` | Perfil de jugador con promedios de temporada (`PPG`, `RPG`, `APG`, `Stocks`, `TC%`, `3P%`, `TL%`) y últimos partidos. |
+| `/stats` | `+page.ts` / `+page.svelte` | `GET /api/stats/leaders` | Ranking de líderes NBA con `table-layout: fixed` (pestañas `PPG`, `APG`, `RPG`, `Stocks`, `SPG`, `BPG`) y tarjetas mobile. |
 
-### Rutas Planificadas (Fases 4–10)
+### Rutas Planificadas (Fases 7–13)
 | Ruta | Loader | Endpoint BackEnd Consumido | Fase |
 |---|---|---|---|
-| `/players` y `/players/[id]` | `+page.ts` | `GET /api/players` · `/:id` · `/:id/stats` | Fase 4 |
-| `/stats` | `+page.ts` | `GET /api/stats/leaders` | Fase 4 |
-| `/history` | `+page.ts` | `GET /api/history/*` | Fase 5 |
-| `/teams/map` (o mapa en `/teams`) | `+page.ts` | `GET /api/teams` | Fase 5 |
-| `/news` | `+page.ts` | `GET /api/news` | Fase 7 |
+| `/history` y `/palmares` | `+page.ts` | `GET /api/history/*` | Fase 7 / 10 |
+| `/teams/map` (o mapa en `/teams`) | `+page.ts` | `GET /api/teams` | Fase 7 |
+| `/news` | `+page.ts` | `GET /api/news` | Fase 8 |
 
 ---
 
