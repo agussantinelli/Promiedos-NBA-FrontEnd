@@ -47,35 +47,48 @@ src/
 └── app.html                   # Template HTML base con preload-data="hover"
 ```
 
-### Estructura Objetivo (Fases 1–4)
+### Estructura Real Implementada
 ```text
 src/
 ├── app.css                    # Tokens CSS, reset y breakpoints mobile-first
 ├── app.d.ts
 ├── app.html
-├── hooks.client.ts            # handleError cliente / Sentry (Fase 4)
 ├── hooks.client.ts            # handleError CSR en navegador (dev legible / prod JSON)
 ├── hooks.server.ts            # handle (headers SSR) + handleError SSR (ver 06_HOOKS.md)
 ├── lib/
-│   ├── api/                   # client.ts (PUBLIC_API_URL, ApiError) (+ tests/)
-│   ├── assets/                # Favicon y variantes de logo
+│   ├── api/                   # client.ts (createApiClient Eden Treaty, unwrapEdenResponse, ApiError) + contract.ts
+│   ├── assets/                # Logos oficiales y favicon
 │   ├── components/
 │   │   ├── common/            # Badge, EmptyState, ErrorBanner, TeamLogo
 │   │   ├── layout/            # Navbar, Footer
-│   │   └── widgets/           # ScoreCard, DateNavigator, BoxscoreTable, LeadersTable
-│   ├── services/              # game-service.ts, standing-service.ts, team-service.ts... (+ tests/)
-│   ├── types/                 # DTOs del contrato REST (game.ts, standing.ts, team.ts, player.ts...)
-│   └── utils/                 # format-game.ts, fechas, Stocks (+ tests/)
+│   │   └── widgets/           # ScoreCard, DateNavigator (calendario custom)
+│   ├── services/              # game-service.ts, standing-service.ts, team-service.ts (+ tests/)
+│   ├── types/                 # DTOs del contrato REST (game.ts, standing.ts, team.ts, player.ts)
+│   └── utils/                 # format-game.ts (+ tests/)
 └── routes/
-    ├── +layout.svelte
-    ├── +error.svelte
-    ├── +page.ts / +page.svelte          # Dashboard de partidos del día
-    ├── standings/                       # Tabla de posiciones por conferencia / NBA
-    ├── games/[id]/                      # Detalle y boxscore del partido
-    ├── teams/ y teams/[id]/             # Listado y ficha histórica de franquicia
-    ├── players/ y players/[id]/         # Listado y perfil de jugador
-    ├── stats/                           # Líderes por métrica (PPG, APG, RPG, Stocks)
-    └── history/                         # MVPs, campeones, Hall of Fame, All-Star
+    ├── +layout.svelte         # Shell principal con Navbar, skip link y Footer
+    ├── +error.svelte          # Pantalla de error controlada con errorId
+    ├── +page.ts / +page.svelte          # Partidos de la jornada + DateNavigator
+    ├── standings/                       # Posiciones Este/Oeste/Ambas + NBA Cup
+    ├── games/[id]/                      # Marcador, dónde ver, parciales y previa (últimos 5)
+    └── teams/ y teams/[id]/             # Divisiones con récords + ficha, últimos 5 y Roster
+```
+
+### Ejemplo Real — Loader Universal con Eden Treaty (`src/routes/games/[id]/+page.ts`)
+```typescript
+export const load: PageLoad = async ({ fetch, params }) => {
+  const id = Number(params.id);
+  const game = await fetchGameById(id, { fetchFn: fetch });
+  const [awayRecentGames, homeRecentGames] =
+    game.status === 'scheduled'
+      ? await Promise.all([
+          fetchTeamRecentGames(game.awayTeam.id, 5, { fetchFn: fetch }).catch(() => []),
+          fetchTeamRecentGames(game.homeTeam.id, 5, { fetchFn: fetch }).catch(() => []),
+        ])
+      : [[], []];
+
+  return { game, awayRecentGames, homeRecentGames };
+};
 ```
 
 ---
