@@ -19,7 +19,7 @@ Directrices obligatorias para mantener la documentación del FrontEnd alineada c
    - **CUÁNDO:** Al crear, mover o eliminar archivos/carpetas clave en `src/`, `.agent/` o `docs/`.
    - **QUÉ HACER:** Actualizar el árbol real en `README.md` (`<pre><code>`) y en `.agent/AGENTS.md`.
 
-2. **Rutas y Sistema UI (`docs/code/04_UI_SYSTEM_AND_ROUTES.md` y `README.md`):**
+2. **Sistema UI y Rutas (`docs/code/04_UI_SYSTEM.md`, `docs/code/08_ROUTES_CATALOG.md` y `README.md`):**
    - **CUÁNDO:** Al crear o modificar páginas en `src/routes/` o tokens globales en `src/app.css`.
    - **QUÉ HACER:** Actualizar la tabla de rutas y su estado (implementada vs planificada) en ambos documentos.
 

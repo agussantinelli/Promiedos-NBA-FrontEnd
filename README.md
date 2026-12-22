@@ -195,7 +195,7 @@
   </tbody>
 </table>
 
-<p>👉 Ver diseño UI, breakpoints y catálogo vivo en <a href="./docs/code/04_UI_SYSTEM_AND_ROUTES.md"><strong><code>docs/code/04_UI_SYSTEM_AND_ROUTES.md</code></strong></a>.</p>
+<p>👉 Ver diseño UI y breakpoints en <a href="./docs/code/04_UI_SYSTEM.md"><strong><code>docs/code/04_UI_SYSTEM.md</code></strong></a> y catálogo vivo de rutas en <a href="./docs/code/08_ROUTES_CATALOG.md"><strong><code>docs/code/08_ROUTES_CATALOG.md</code></strong></a>.</p>
 
 <hr/>
 
@@ -398,9 +398,11 @@ pnpm build
     <a href="./docs/code/01_ARCHITECTURE.md"><code>01_ARCHITECTURE.md</code></a> ·
     <a href="./docs/code/02_MODULES_AND_DOMAIN.md"><code>02_MODULES_AND_DOMAIN.md</code></a> ·
     <a href="./docs/code/03_SECURITY.md"><code>03_SECURITY.md</code></a> ·
-    <a href="./docs/code/04_UI_SYSTEM_AND_ROUTES.md"><code>04_UI_SYSTEM_AND_ROUTES.md</code></a> ·
+    <a href="./docs/code/04_UI_SYSTEM.md"><code>04_UI_SYSTEM.md</code></a> ·
     <a href="./docs/code/05_DESIGN_DECISIONS.md"><code>05_DESIGN_DECISIONS.md</code></a> ·
-    <a href="./docs/code/06_HOOKS.md"><code>06_HOOKS.md</code></a>
+    <a href="./docs/code/06_HOOKS.md"><code>06_HOOKS.md</code></a> ·
+    <a href="./docs/code/07_LIVE_POLLING.md"><code>07_LIVE_POLLING.md</code></a> ·
+    <a href="./docs/code/08_ROUTES_CATALOG.md"><code>08_ROUTES_CATALOG.md</code></a>
   </li>
   <li>
     <strong>Tecnologías e Integraciones (<a href="./docs/tech/"><code>docs/tech/</code></a>):</strong>
