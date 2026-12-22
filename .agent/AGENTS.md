@@ -17,7 +17,8 @@
 | **Fase 1–3** | Layout accesible, Eden Treaty, `/`, `/standings`, `/teams`, `/teams/[id]` y `/games/[id]` | ✅ Completada |
 | **Fase 4–5** | Migración a Eden Treaty (`@elysiajs/eden`), datos en vivo sin hardcodeo, caché y hooks SSR/CSR | ✅ Completada |
 | **Fase 6** | `BoxscoreTable` (con `No jugaron`), `/players`, `/players/[id]`, `/stats` (líderes + `Stocks`) y `/teams/[id]/games` | ✅ Completada |
-| **Fase 7+** | Archivo histórico, Palmarés, mapa interactivo, noticias en vivo (`/news`), E2E Playwright y multi-liga | ⬜ Pendiente |
+| **Fase 7** | Tiempo real UI (`live-polling.ts`, `aria-live`), portal `/news`, skeletons y `Navbar` de 4 pestañas (`Partidos`, `Posiciones`, `Líderes`, `Noticias`) | ✅ Completada |
+| **Fase 8–17** | Archivo histórico, Palmarés, MVP Tracker, mapa interactivo, equipos históricos, crónicas, mundial/JJOO, E2E Playwright, hardening y producción | ⬜ Pendiente |
 
 ---
 
@@ -60,11 +61,17 @@ Promiedos-NBA-FrontEnd/
 │   │   ├── utils/                # Formateadores NBA (+ tests/)
 │   │   └── index.ts              # Entrypoint de $lib
 │   ├── routes/
-│   │   ├── +layout.svelte        # Layout raíz (Navbar, main, Footer)
+│   │   ├── +layout.svelte        # Layout raíz (Navbar 4 pestañas, main, Footer)
 │   │   ├── +error.svelte         # Error boundary en español (404/500)
-│   │   ├── +page.svelte          # Dashboard de partidos del día
-│   │   ├── games/[id]/           # Detalle de partido y parciales
-│   │   └── teams/                # Listado por división y ficha de franquicia
+│   │   ├── +page.svelte          # Dashboard de partidos del día + noticias + live polling
+│   │   ├── games/[id]/           # Detalle de partido, boxscore y live polling
+│   │   ├── news/                 # Portal de noticias NBA
+│   │   ├── players/[id]/         # Ficha estadística de jugador
+│   │   ├── standings/            # Posiciones por conferencia + tablas de división
+│   │   ├── stats/                # Líderes estadísticos (8 métricas)
+│   │   └── teams/[id]/           # Ficha de franquicia, roster y calendario completo
+│   ├── hooks.client.ts           # Manejo global de errores en cliente
+│   ├── hooks.server.ts           # Trazabilidad de errores SSR y logging estructurado
 │   ├── app.d.ts                  # Definiciones globales de SvelteKit
 │   └── app.html                  # Template HTML base
 ├── static/                       # Archivos estáticos públicos
