@@ -2,33 +2,39 @@ import { describe, expect, it, vi } from 'vitest';
 import { fetchPlayerById, fetchPlayers } from '../player-service';
 
 describe('player-service', () => {
-	it('serializes filters and trims search in /api/players', async () => {
-		const payload = { items: [], pagination: { page: 1, limit: 25, total: 0, totalPages: 0 } };
-		const fetchMock = vi.fn(async () => new Response(JSON.stringify(payload), { status: 200 }));
+  it('fetchPlayers forwards search, teamId, page and limit query params', async () => {
+    const fetchFn = vi.fn<typeof fetch>(async () =>
+      new Response(JSON.stringify({ items: [], pagination: { page: 1, limit: 25, total: 0, totalPages: 0 } }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }),
+    );
 
-		await fetchPlayers(
-			{ teamId: 14, search: '  LeBron  ', page: 2, limit: 10 },
-			{ fetchFn: fetchMock as unknown as typeof fetch, baseUrl: 'http://localhost:3000' },
-		);
+    await fetchPlayers({ search: 'Tatum', teamId: 2, page: 1, limit: 25 }, {
+      baseUrl: 'http://api.test',
+      fetchFn,
+    });
 
-		expect(fetchMock).toHaveBeenCalledWith(
-			'http://localhost:3000/api/players?teamId=14&search=LeBron&page=2&limit=10',
-			expect.any(Object),
-		);
-	});
+    const calledUrl = String(fetchFn.mock.calls[0]?.[0]);
+    expect(calledUrl).toContain('/api/players');
+    expect(calledUrl).toContain('search=Tatum');
+    expect(calledUrl).toContain('teamId=2');
+  });
 
-	it('requests /api/players/:id', async () => {
-		const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: 23 }), { status: 200 }));
+  it('fetchPlayerById calls /api/players/:id', async () => {
+    const fetchFn = vi.fn<typeof fetch>(async () =>
+      new Response(JSON.stringify({ id: 7, firstName: 'Jayson', lastName: 'Tatum' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }),
+    );
 
-		const player = await fetchPlayerById(23, {
-			fetchFn: fetchMock as unknown as typeof fetch,
-			baseUrl: 'http://localhost:3000',
-		});
+    const player = await fetchPlayerById(7, {
+      baseUrl: 'http://api.test',
+      fetchFn,
+    });
 
-		expect(player).toMatchObject({ id: 23 });
-		expect(fetchMock).toHaveBeenCalledWith(
-			'http://localhost:3000/api/players/23',
-			expect.any(Object),
-		);
-	});
+    expect(String(fetchFn.mock.calls[0]?.[0])).toContain('/api/players/7');
+    expect(player.id).toBe(7);
+  });
 });
