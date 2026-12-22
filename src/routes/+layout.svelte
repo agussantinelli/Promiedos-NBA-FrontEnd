@@ -1,6 +1,8 @@
 <script lang="ts">
   import '../app.css';
+  import { navigating } from '$app/state';
   import logo from '$lib/assets/logo-isotipo-p.png';
+  import SkeletonCard from '$lib/components/common/SkeletonCard.svelte';
   import Footer from '$lib/components/layout/Footer.svelte';
   import Navbar from '$lib/components/layout/Navbar.svelte';
 
@@ -15,7 +17,19 @@
   <a class="skip-link" href="#contenido-principal">Ir al contenido principal</a>
   <Navbar />
   <main id="contenido-principal" class="main-content">
-    {@render children()}
+    {#if navigating.to}
+      <div class="nav-skeleton-grid" aria-live="polite" aria-label="Cargando pantalla">
+        <SkeletonCard rows={2} label="Cargando encabezado" />
+        <div class="nav-skeleton-grid__cols">
+          <SkeletonCard rows={4} label="Cargando contenido" />
+          <SkeletonCard rows={4} label="Cargando contenido" />
+          <SkeletonCard rows={4} label="Cargando contenido" />
+          <SkeletonCard rows={4} label="Cargando contenido" />
+        </div>
+      </div>
+    {:else}
+      {@render children()}
+    {/if}
   </main>
   <Footer />
 </div>
@@ -33,6 +47,24 @@
     margin: 0 auto;
     padding: var(--space-3);
     flex: 1;
+  }
+
+  .nav-skeleton-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .nav-skeleton-grid__cols {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 640px) {
+    .nav-skeleton-grid__cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .skip-link {
