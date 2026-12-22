@@ -9,7 +9,7 @@
 
 | Dimensión | Estado Actual Real |
 |---|---|
-| **Fase Activa** | **Fase 6 ✅ Completada** → Próxima: **Fase 7 — Archivo Histórico, Idiosincrasia de Franquicias y Mapa Interactivo** |
+| **Fase Activa** | **Fase 7 ✅ Completada** → Próxima: **Fase 8 — Archivo Histórico, Idiosincrasia de Franquicias y Mapa Interactivo** |
 | **Repo BackEnd** | `Promiedos-NBA-BackEnd` — **Bun `1.5.0`**, **Elysia `^1.4.33`**, `@elysiajs/cors ^1.4.3`, **Kysely `^0.29.10`**, `kysely-postgres-js ^5.1.0`, `postgres ^3.4.11`, TypeScript `^5.9.3`, Prettier `^3.10.3`. |
 | **Repo FrontEnd** | `Promiedos-NBA-FrontEnd` — **SvelteKit `^2.70.4`**, **Svelte `^5.61.1`** (Runes mode forzado), **Vite `^7.3.8`**, **Eden Treaty (`@elysiajs/eden ^1.4.9`)**, `@lucide/svelte ^1.94.0`, `vitest ^5.1.2`, `svelte-check ^4.8.1`, TypeScript `^5.9.3`, `pnpm`. |
 | **Estado BackEnd** | API Core en `src/app.ts` (`createApp()`), capas `routes -> services -> repositories -> db` (lazy `getDb()`), rutas `/api/teams` (`/:id/recent-games`, `/:id/games`, `/:id/roster`, `/:id/stats` con `ORtg`/`DRtg`/`Net Rtg`/`Pace`/`OPPG`), `/api/games` (con `boxscore`, `broadcasters` y `homeRecord`/`awayRecord`), `/api/players` (ordenado por puntos + `/:id/stats` con `gameLog`), `/api/standings`, `/api/stats/leaders` (8 métricas incl. `fgPct`/`fg3Pct`), `/api/news`, `EspnNbaDataProvider` (`src/providers/`), Kysely `001`–`008` + `seed.ts`. |
@@ -17,7 +17,7 @@
 | **Testing Actual** | **BackEnd:** `106` tests en `26` archivos (`bun test`: `106 pass, 0 fail`). **FrontEnd:** `31` tests en `8` archivos (`vitest run`: `31 pass, 0 fail`). |
 | **Puertos Locales** | BackEnd: `http://localhost:3000` (`GET /health`) · FrontEnd: `http://localhost:5173` · PostgreSQL: `localhost:5432` |
 | **Reglas Críticas** | 1) `no-browser` activa. 2) `no-emojis` activa (`@lucide/svelte`). 3) `env-config` activa (cero fallbacks hardcodeados en código). 4) `README.md` en HTML puro. 5) Cobertura 1:1 `.spec.ts` en `tests/`. |
-| **Próximo Paso Inmediato** | Iniciar **Fase 7**: archivo histórico (`awards`, `championships`, `team_hall_of_fame`, `daily_facts`), mapa interactivo de franquicias y pestañas `Estadio` / `Historia` en `/teams/[id]`. |
+| **Próximo Paso Inmediato** | Iniciar **Fase 8**: archivo histórico (`009` con `awards`, `championships`, `team_hall_of_fame`, `daily_facts`), mapa interactivo de franquicias y pestañas `Estadio` / `Historia` en `/teams/[id]`. |
 
 ---
 
@@ -51,8 +51,8 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 | **Fase 4** | Investigación de APIs y Migración a Eden Treaty | Comparar proveedores en tiempo real (*balldontlie*, *API-NBA*, *cdn.nba.com*, *Sportradar*, *ESPN*/RSS) y migrar el cliente HTTP a **Eden Treaty** (`@elysiajs/eden`). | ✅ Completada |
 | **Fase 5** | Datos Reales en Vivo, Standings y Seeding | Cero datos hardcodeados: standings y partidos en tiempo real, seeding completo en PostgreSQL, `NbaDataProvider` y `CacheStore` TTL. | ✅ Completada |
 | **Fase 6** | Boxscores, Jugadores, Stats y Broadcasters | Migraciones `006`–`008` (`boxscores`, `team_season_stats`, `broadcasters`), `stats-math.ts` (`Stocks`), `ORtg`/`DRtg`/`Net Rtg`/`Pace`, `/players`, `/stats` (`TC%`/`3P%`) y `BoxscoreTable`. | ✅ Completada |
-| **Fase 7** | Archivo Histórico, HoF y Mapa Interactivo | Migración `009` (`awards`, NBA/ABA, HoF, `daily_facts`), `/history`, fichas personales/trayectoria, *Dato del día* y mapa de clubes. | ⬜ Pendiente |
-| **Fase 8** | Tiempo Real UI, Noticias y Resiliencia | Polling con `document.visibilityState`, `aria-live`, portal `/news`, skeletons, estados vacíos y reintentos locales. | ⬜ Pendiente |
+| **Fase 7** | Tiempo Real UI, Noticias y Resiliencia | Polling con `document.visibilityState`, `aria-live`, portal `/news`, skeletons, estados vacíos y reintentos locales. | ✅ Completada |
+| **Fase 8** | Archivo Histórico, HoF y Mapa Interactivo | Migración `009` (`awards`, NBA/ABA, HoF, `daily_facts`), `/history`, fichas personales/trayectoria, *Dato del día* y mapa de clubes. | ⬜ Pendiente |
 | **Fase 9** | Suite E2E Funcional (Playwright) | Playwright CLI (`375px` y `1280px`) validando todos los flujos del sistema NBA end-to-end. | ⬜ Pendiente |
 | **Fase 10** | Seeding Histórico Masivo NBA/ABA | Relocalizaciones completas, escudos históricos por era, quinteto + 6to hombre de cada campeón NBA/ABA, FMVP, resultado exacto de series, dorsales retirados y rivalidades. | ⬜ Pendiente |
 | **Fase 11** | Equipos Históricos Icónicos y Top 3 Leyendas | Pestaña **Equipos Históricos** (GSW '08/'16/'18, Heat de LeBron, Spurs '99, Celtics '08, Bulls de Jordan, Celtics '60, Bad Boys) y **Mejor Jugador + Top 3** en `/teams/[id]`. | ⬜ Pendiente |
@@ -261,13 +261,13 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 ### Fase 8 — Tiempo Real en FrontEnd, Portal de Noticias y Resiliencia UI
 
 #### 8.1 Refresco en Vivo Accesible y Noticias (`Promiedos-NBA-FrontEnd`)
-- [ ] Implementar polling controlado en `/` y `/games/[id]` solo cuando haya partidos `live`, pausando cuando `document.visibilityState === 'hidden'` y reanudando al volver a foco.
-- [ ] Implementar portal de **Noticias en tiempo real** (`/news` + feed de última hora en UI) conectado a `GET /api/news` con refresco automático y filtros por equipo.
-- [ ] Anunciar cambios de marcador vía `aria-live="polite"` y fallos críticos vía `aria-live="assertive"` sin robar foco al usuario.
+- [x] Implementar polling controlado en `/` y `/games/[id]` solo cuando haya partidos `live`, pausando cuando `document.visibilityState === 'hidden'` y reanudando al volver a foco.
+- [x] Implementar portal de **Noticias en tiempo real** (`/news` + feed de última hora en UI) conectado a `GET /api/news` con refresco automático y filtros por equipo.
+- [x] Anunciar cambios de marcador vía `aria-live="polite"` y fallos críticos vía `aria-live="assertive"` sin robar foco al usuario.
 
 #### 8.2 Estados Degradados y UX Resiliente (`Promiedos-NBA-FrontEnd`)
-- [ ] Implementar skeletons de carga, mensajes claros en español cuando no hay partidos y botón de reintento local por widget.
-- [ ] Cubrir con tests unitarios el comportamiento de visibilidad, estados vacíos y anuncios accesibles.
+- [x] Implementar skeletons de carga, mensajes claros en español cuando no hay partidos y botón de reintento local por widget.
+- [x] Cubrir con tests unitarios el comportamiento de visibilidad, estados vacíos y anuncios accesibles.
 
 > **Criterio de verificación (Cierre Fase 8):**
 > Marcadores en vivo y noticias se actualizan automáticamente en UI sin consumir red en pestañas ocultas, anunciando cambios de forma accesible y tolerando caídas parciales de API.
