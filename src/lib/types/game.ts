@@ -1,3 +1,5 @@
+import type { GameBoxscoreDto } from './stats';
+
 export type GameStatus = 'scheduled' | 'live' | 'final';
 
 export interface QuarterScores {
@@ -29,9 +31,12 @@ export interface GameDto {
   awayScore: number | null;
   quarterScores: QuarterScores | null;
   broadcasters?: BroadcasterDto[];
+  boxscore?: GameBoxscoreDto | null;
   scheduledAt: string;
   homeTeam: GameTeamDto;
   awayTeam: GameTeamDto;
+  homeRecord?: string | null;
+  awayRecord?: string | null;
 }
 
 export interface TodayGamesDto {

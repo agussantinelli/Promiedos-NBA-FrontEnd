@@ -10,6 +10,7 @@ export interface PlayerTeamDto {
   name: string;
   abbreviation: string;
   city: string;
+  logoUrl?: string | null;
 }
 
 export interface PlayerDto {
@@ -18,6 +19,8 @@ export interface PlayerDto {
   lastName: string;
   position: string | null;
   jerseyNumber: number | null;
+  birthDate?: string | null;
+  height?: string | null;
   photoUrl: string | null;
   team: PlayerTeamDto | null;
 }
