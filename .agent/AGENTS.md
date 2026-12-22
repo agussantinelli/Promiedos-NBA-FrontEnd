@@ -14,11 +14,10 @@
 | Fase | Resumen FrontEnd | Estado |
 |---|---|---|
 | **Fase 0** | Scaffold SvelteKit 2 + Svelte 5, documentación técnica (`docs/`) y gobierno `.agent/` | ✅ Completada |
-| **Fase 1** | Layout accesible, `src/lib/services/`, Dashboard de partidos, `/teams`, `/games/[id]` y Vitest | ⬜ Pendiente |
-| **Fase 2** | Boxscores responsivos, `/players`, `/stats` (líderes + Stocks) y `/history` | ⬜ Pendiente |
-| **Fase 3** | Refresco en vivo accesible (`aria-live`, pausa en pestaña oculta) y estados degradados | ⬜ Pendiente |
-| **Fase 4** | CSP/headers en `hooks.server.ts`, observabilidad (Sentry), E2E Playwright y deploy productivo | ⬜ Pendiente |
-| **Fase 5** | Selector y vistas multi-liga (JJOO, EuroLeague, ACB, LNB, G League) | ⬜ Pendiente |
+| **Fase 1–3** | Layout accesible, Eden Treaty, `/`, `/standings`, `/teams`, `/teams/[id]` y `/games/[id]` | ✅ Completada |
+| **Fase 4–5** | Migración a Eden Treaty (`@elysiajs/eden`), datos en vivo sin hardcodeo, caché y hooks SSR/CSR | ✅ Completada |
+| **Fase 6** | `BoxscoreTable` (con `No jugaron`), `/players`, `/players/[id]`, `/stats` (líderes + `Stocks`) y `/teams/[id]/games` | ✅ Completada |
+| **Fase 7+** | Archivo histórico, Palmarés, mapa interactivo, noticias en vivo (`/news`), E2E Playwright y multi-liga | ⬜ Pendiente |
 
 ---
 
