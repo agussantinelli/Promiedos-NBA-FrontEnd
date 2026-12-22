@@ -3,7 +3,7 @@
   import BackLink from '$lib/components/common/BackLink.svelte';
   import Badge from '$lib/components/common/Badge.svelte';
   import TeamLogo from '$lib/components/common/TeamLogo.svelte';
-  import { buildGameSlug, buildTeamSlug } from '$lib/utils/format-game';
+  import { buildGameSlug, buildPlayerSlug, buildTeamSlug } from '$lib/utils/format-game';
   import type { TeamRosterPlayerDto } from '$lib/types/team';
   import type { PageData } from './$types';
 
@@ -213,7 +213,10 @@
             {#each rosterGroups as group (group.label)}
               <div class="roster-mobile__group">{group.label}</div>
               {#each group.players as player (player.id)}
-                <div class="roster-mobile__row">
+                <a
+                  class="roster-mobile__row roster-mobile__row--link"
+                  href={resolve('/players/[id]', { id: buildPlayerSlug(player) })}
+                >
                   <span class="jersey-tag tabular-nums">
                     {player.jerseyNumber ?? '—'}
                   </span>
@@ -257,7 +260,7 @@
                       </div>
                     </div>
                   </div>
-                </div>
+                </a>
               {/each}
             {/each}
 
@@ -313,7 +316,10 @@
                   {#each group.players as player (player.id)}
                     <tr>
                       <td>
-                        <div class="player-cell">
+                        <a
+                          class="player-cell player-cell--link"
+                          href={resolve('/players/[id]', { id: buildPlayerSlug(player) })}
+                        >
                           <span class="jersey-tag tabular-nums">
                             {player.jerseyNumber ?? '—'}
                           </span>
@@ -338,7 +344,7 @@
                               {player.position ?? 'Jugador'}
                             </span>
                           </div>
-                        </div>
+                        </a>
                       </td>
                       <td class="num tabular-nums">
                         {computeAge(player.birthDate)}
@@ -628,6 +634,29 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
+  }
+
+  .player-cell--link {
+    color: inherit;
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+    transition: color 0.15s ease;
+  }
+
+  .player-cell--link:hover strong,
+  .player-cell--link:focus-visible strong {
+    color: var(--color-highlight);
+    text-decoration: underline;
+  }
+
+  .roster-mobile__row--link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .roster-mobile__row--link:hover strong,
+  .roster-mobile__row--link:focus-visible strong {
+    color: var(--color-highlight);
   }
 
   .player-cell div {
