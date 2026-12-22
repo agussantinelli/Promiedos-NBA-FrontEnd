@@ -21,7 +21,14 @@
   <img src="https://img.shields.io/badge/Svelte-5.61.1%20(Runes)-FF3E00?style=for-the-badge&logo=svelte&logoColor=white" alt="Svelte 5"/>
   <img src="https://img.shields.io/badge/Vite-7.3.8-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite"/>
   <img src="https://img.shields.io/badge/Eden%20Treaty-1.4.9-6366F1?style=for-the-badge" alt="Eden Treaty"/>
+  <img src="https://img.shields.io/badge/Elysia%20Contract-1.4.33-6366F1?style=for-the-badge" alt="Elysia Contract"/>
   <img src="https://img.shields.io/badge/TypeScript-5.9.3-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript"/>
+  <img src="https://img.shields.io/badge/Lucide%20Svelte-1.94.0-F56565?style=for-the-badge&logo=lucide&logoColor=white" alt="Lucide Svelte"/>
+  <img src="https://img.shields.io/badge/CSS3-Design%20Tokens-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3"/>
+  <img src="https://img.shields.io/badge/Vitest-5.1.2-6E9F18?style=for-the-badge&logo=vitest&logoColor=white" alt="Vitest"/>
+  <img src="https://img.shields.io/badge/svelte--check-4.8.1-FF3E00?style=for-the-badge&logo=svelte&logoColor=white" alt="svelte-check"/>
+  <img src="https://img.shields.io/badge/ESLint-10.17.0-4B32C3?style=for-the-badge&logo=eslint&logoColor=white" alt="ESLint"/>
+  <img src="https://img.shields.io/badge/Prettier-3.10.3-F7B93E?style=for-the-badge&logo=prettier&logoColor=black" alt="Prettier"/>
   <img src="https://img.shields.io/badge/pnpm-Package%20Manager-F69220?style=for-the-badge&logo=pnpm&logoColor=white" alt="pnpm"/>
 </div>
 
