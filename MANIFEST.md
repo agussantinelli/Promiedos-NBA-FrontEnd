@@ -116,13 +116,13 @@ flowchart LR
 |---|---|---|---|
 | **Salud del Sistema** | — | `GET /health` ✅ · `GET /health/ready` ⬜ | Fase 0 / 8 |
 | **Partidos, Vivo y Dato del Día** | `/` (Dashboard + *Dato del día*), `/games/[id]` | `GET /api/games/today`, `/by-date`, `/live`, `/:id`, `/api/history/fact-of-the-day` | Fase 2 / 3 / 5 / 6 |
-| **Franquicias y Posiciones** | `/standings`, `/teams`, `/teams/[id]` (HoF, títulos NBA/ABA, quintetos) | `GET /api/standings`, `/api/teams`, `/:id`, `/:id/stats`, `/:id/hall-of-fame` | Fase 2 / 3 / 4 / 5 |
-| **Jugadores y Stats** | `/players`, `/players/[id]`, `/stats` | `GET /api/players`, `/:id`, `/:id/stats`, `/api/stats/leaders` | Fase 2 / 4 |
-| **Historia y Premios** | `/history` (NBA + ABA, quintetos campeones, HoF) | `GET /api/history/mvps`, `/champions?league=nba\|aba`, `/hall-of-fame`, `/all-star` | Fase 5 |
+| **Franquicias y Posiciones** | `/standings` (conferencias + divisiones), `/teams/[id]`, `/teams/[id]/games` | `GET /api/standings`, `/api/teams`, `/:id`, `/:id/stats`, `/:id/hall-of-fame` | Fase 2 / 3 / 5 / 7 |
+| **Jugadores, Líderes y Noticias** | `/stats`, `/news`, `/players/[id]` | `GET /api/stats/leaders`, `/api/news`, `/api/players/:id`, `/:id/stats` | Fase 2 / 6 / 7 |
+| **Historia y Premios** | `/history`, `/palmares`, `/history/stories` (NBA + ABA, quintetos, HoF) | `GET /api/history/mvps`, `/champions?league=nba\|aba`, `/hall-of-fame`, `/stories` | Fase 8–12 |
 
 ---
 
-## 7. Evolución por Etapas (Fases 0–15)
+## 7. Evolución por Etapas (Fases 0–17)
 
 | Fase | Nombre | Objetivo Principal | Estado |
 |---|---|---|---|
@@ -132,16 +132,18 @@ flowchart LR
 | **Fase 3** | FrontEnd Layout, Diseño Base y Vistas Core | Navbar/Footer WCAG 2.1, `+error.svelte`, `src/lib/api/client.ts`, Vitest 1:1, Dashboard `/`, `/standings`, `/teams`, `/teams/[id]`, `/games/[id]`. | ✅ Completada |
 | **Fase 4** | Investigación de APIs y Migración a Eden Treaty | Comparar proveedores en tiempo real (*balldontlie*, *API-NBA*, *cdn.nba.com*, *Sportradar*, *ESPN*/RSS) y migrar el cliente HTTP a **Eden Treaty** (`@elysiajs/eden`). | ✅ Completada |
 | **Fase 5** | Datos Reales en Vivo, Standings y Seeding | Cero datos hardcodeados: standings y partidos en tiempo real, seeding completo en PostgreSQL, `NbaDataProvider` y `CacheStore` TTL. | ✅ Completada |
-| **Fase 6** | Boxscores, Jugadores, Stats y Broadcasters | Migración `003` boxscores/`team_season_stats`/`broadcasters`, `stats-math.ts` (`Stocks`), `/players`, `/stats` y `BoxscoreTable`. | ⬜ Pendiente |
-| **Fase 7** | Archivo Histórico, HoF y Mapa Interactivo | Migración `004` (`awards`, NBA/ABA, HoF, `daily_facts`), `/history`, fichas culturales, *Dato del día* y mapa de clubes. | ⬜ Pendiente |
-| **Fase 8** | Tiempo Real UI, Noticias y Resiliencia | Polling con `document.visibilityState`, `aria-live`, portal `/news`, skeletons, estados vacíos y reintentos locales. | ⬜ Pendiente |
-| **Fase 9** | Suite E2E Funcional (Playwright) | Playwright CLI (`375px` y `1280px`) validando todos los flujos del sistema NBA end-to-end. | ⬜ Pendiente |
-| **Fase 10** | Seeding Histórico Masivo NBA/ABA | Relocalizaciones, escudos por era, quintetos campeones + FMVP + series, dorsales retirados y rivalidades. | ⬜ Pendiente |
-| **Fase 11** | Equipos Históricos Icónicos y Top 3 Leyendas | Pestaña **Equipos Históricos** (GSW '08/'16/'18, Heat de LeBron, Spurs '99, Celtics '08, Bulls de Jordan, Celtics '60, Bad Boys) y **Mejor Jugador + Top 3** en `/teams/[id]`. | ⬜ Pendiente |
-| **Fase 12** | Crónicas, Mejores Historias y Datos Curiosos NBA/ABA | Relatos curados en español (fusión NBA–ABA 1976, Atenas 2004, traspaso Shai×PG/Kawhi, Aspiration/Kawhi, veto CP3, Kobe, Magic y reglas/hazañas) en `/history/stories` y *Dato del día*. | ⬜ Pendiente |
-| **Fase 13** | Secciones Exclusivas: Mundial de Básquet y JJOO | Torneos FIBA de selecciones (`/world-cup` y `/olympics`): fase de grupos, llaves, medallero histórico, MVPs y reglas FIBA `10` min. | ⬜ Pendiente |
-| **Fase 14** | Hardening, Observabilidad y Producción | CORS estricto, headers OWASP, rate limit, CSP, logs JSON, `/health/ready`, Sentry, PostgreSQL TLS y deploy HTTPS. | ⬜ Pendiente |
-| **Fase 15** | Expansión Multi-Liga y Eliminatorias Sudamericanas | Eliminatorias Sudamericanas / ventanas FIBA, rutas por liga, EuroLeague, EuroBasket, ACB, LNB y G League. | ⬜ Pendiente |
+| **Fase 6** | Boxscores, Jugadores, Stats y Broadcasters | Migraciones `006`–`008` (`boxscores`, `team_season_stats`, `broadcasters`), `stats-math.ts` (`Stocks`), `ORtg`/`DRtg`/`Net Rtg`/`Pace`, `/players`, `/stats` (`TC%`/`3P%`) y `BoxscoreTable`. | ✅ Completada |
+| **Fase 7** | Tiempo Real UI, Noticias y Resiliencia | Polling con `document.visibilityState`, `aria-live`, portal `/news`, skeletons, estados vacíos, reintentos y `Navbar` de 4 pestañas. | ✅ Completada |
+| **Fase 8** | Archivo Histórico, Palmarés y Hall of Fame | Migración `009` (`awards`, `championships`, `championship_lineups`, `team_hall_of_fame`, `daily_facts`), `/history`, `/palmares`, *Dato del día* y pestaña `Historia`. | ⬜ Pendiente |
+| **Fase 9** | Trayectoria de Jugadores, MVP Tracker y Mapa | Migración `010` (bio completa + coords), `/players/:id/awards` y `trajectory`, **MVP Tracker**, mapa interactivo y pestaña `Estadio` + auditoría WCAG 2.1. | ⬜ Pendiente |
+| **Fase 10** | Equipos Históricos Icónicos y Top 3 Leyendas | Migración `011` (`iconic_squads`, `franchise_legends`), pestaña **Equipos Históricos** y **Mejor Jugador + Top 3** en `/teams/[id]`. | ⬜ Pendiente |
+| **Fase 11** | Crónicas, Mejores Historias y Datos Curiosos NBA/ABA | Migración `012` (`historical_stories`), relatos curados en español (fusión NBA–ABA 1976, Atenas 2004, Shai×PG/Kawhi, veto CP3, Kobe, Magic) en `/history/stories`. | ⬜ Pendiente |
+| **Fase 12** | Seeding Histórico Masivo NBA/ABA | Migración `013`, relocalizaciones, escudos por era, quintetos campeones + FMVP + series, dorsales retirados y rivalidades. | ⬜ Pendiente |
+| **Fase 13** | Secciones Exclusivas: Mundial de Básquet y JJOO | Migración `014`, torneos FIBA de selecciones (`/world-cup` y `/olympics`): fase de grupos, llaves, medallero histórico, MVPs y reglas FIBA `10` min. | ⬜ Pendiente |
+| **Fase 14** | Suite E2E Funcional (Playwright) | Playwright CLI (`375px` y `1280px`) validando todos los flujos del sistema end-to-end. | ⬜ Pendiente |
+| **Fase 15** | Hardening de Seguridad y Observabilidad | CORS estricto, headers OWASP, rate limit (`429`), CSP, `pnpm audit`, logs JSON, `/health/ready` y Sentry en ambos repos. | ⬜ Pendiente |
+| **Fase 16** | Infraestructura Cloud y Lanzamiento a Producción | PostgreSQL gestionado con TLS, deploy BackEnd (`oven/bun`) + migraciones, adapter productivo FrontEnd y deploy HTTPS. | ⬜ Pendiente |
+| **Fase 17** | Expansión Multi-Liga y Eliminatorias Sudamericanas | Eliminatorias Sudamericanas / ventanas FIBA, rutas por liga, EuroLeague, EuroBasket, ACB, LNB y G League. | ⬜ Pendiente |
 
 👉 Seguimiento detallado y checklists ejecutables en **[`ROADMAP.md`](./ROADMAP.md)**.
 
