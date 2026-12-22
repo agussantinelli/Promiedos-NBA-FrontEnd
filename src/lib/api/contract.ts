@@ -1,5 +1,6 @@
 import type { Elysia } from 'elysia';
 import type { GameDto, TodayGamesDto } from '$lib/types/game';
+import type { ListNewsFilters, NewsItemDto } from '$lib/types/news';
 import type { PaginatedPlayersDto, PlayerDto } from '$lib/types/player';
 import type { StandingsDto } from '$lib/types/standing';
 import type {
@@ -187,6 +188,15 @@ export type PromiedosApi = Elysia<
 						headers: unknown;
 						response: { 200: StatsLeaderDto[] };
 					};
+				};
+			};
+			news: {
+				get: {
+					body: unknown;
+					params: Record<never, string>;
+					query: ListNewsFilters;
+					headers: unknown;
+					response: { 200: NewsItemDto[] };
 				};
 			};
 		};
