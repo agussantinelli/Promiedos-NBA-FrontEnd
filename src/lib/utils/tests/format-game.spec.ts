@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+	buildGameSlug,
 	formatGameStatus,
 	formatLocalTime,
 	formatNbaDateHeading,
 	formatPeriodLabel,
+	parseGameIdFromParam,
 	shiftDateString,
 } from '../format-game';
 
@@ -75,5 +77,19 @@ describe('format-game', () => {
 		expect(shiftDateString('2026-02-01', -1)).toBe('2026-01-31');
 		expect(shiftDateString('2026-12-31', 1)).toBe('2027-01-01');
 		expect(formatNbaDateHeading('2026-01-15')).toContain('enero');
+	});
+
+	it('builds descriptive game slugs and parses numeric id from slug or plain id', () => {
+		const slug = buildGameSlug({
+			id: 13,
+			awayTeam: { city: 'Philadelphia', name: '76ers' },
+			homeTeam: { city: 'Charlotte', name: 'Hornets' },
+			scheduledAt: '2026-12-21T23:00:00.000Z',
+		});
+		expect(slug).toBe('13-philadelphia-76ers-vs-charlotte-hornets-2026-12-21');
+		expect(parseGameIdFromParam(slug)).toBe(13);
+		expect(parseGameIdFromParam('13')).toBe(13);
+		expect(parseGameIdFromParam('0-bad')).toBeNull();
+		expect(parseGameIdFromParam('abc')).toBeNull();
 	});
 });
