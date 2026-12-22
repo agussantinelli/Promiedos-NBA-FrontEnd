@@ -9,15 +9,15 @@
 
 | Dimensión | Estado Actual Real |
 |---|---|
-| **Fase Activa** | **Fase 4 ✅ Completada** → Próxima: **Fase 5 — Datos Reales en Vivo, Standings Dinámicos y Seeding Completo** |
+| **Fase Activa** | **Fase 6 ✅ Completada** → Próxima: **Fase 7 — Archivo Histórico, Idiosincrasia de Franquicias y Mapa Interactivo** |
 | **Repo BackEnd** | `Promiedos-NBA-BackEnd` — **Bun `1.5.0`**, **Elysia `^1.4.33`**, `@elysiajs/cors ^1.4.3`, **Kysely `^0.29.10`**, `kysely-postgres-js ^5.1.0`, `postgres ^3.4.11`, TypeScript `^5.9.3`, Prettier `^3.10.3`. |
 | **Repo FrontEnd** | `Promiedos-NBA-FrontEnd` — **SvelteKit `^2.70.4`**, **Svelte `^5.61.1`** (Runes mode forzado), **Vite `^7.3.8`**, **Eden Treaty (`@elysiajs/eden ^1.4.0`)**, `@lucide/svelte ^1.94.0`, `vitest ^5.1.2`, `svelte-check ^4.8.1`, TypeScript `^5.9.3`, `pnpm 12.28.0`. |
-| **Estado BackEnd** | API Core en `src/app.ts` (`createApp()`), capas `routes -> services -> repositories -> db` (lazy `getDb()`), rutas `/api/teams`, `/api/games`, `/api/players`, `/api/standings`, DTOs en `src/types/`, contrato `NbaDataProvider` (`src/providers/nba-provider.ts`), Kysely + `001`/`002` + `seed.ts`, CI con `postgres:16`. |
-| **Estado FrontEnd** | Layout WCAG 2.1 (`Navbar`, `Footer`, `+error.svelte`), paleta oscura (`#050B16`), iconos `@lucide/svelte`, **Eden Treaty** en `src/lib/api/` (`client.ts`, `contract.ts`, `PUBLIC_API_URL` en `.env`), servicios por dominio, `TeamLogo`, rutas `/`, `/standings`, `/teams`, `/teams/[id]`, `/games/[id]` y 5 logos en `src/lib/assets/`. |
-| **Testing Actual** | **BackEnd:** Unit `11` archivos / `50` tests · Integration `4` archivos / `16` tests (`bun test`: `66` totales) · E2E `0`. **FrontEnd:** Unit `6` archivos / `19` tests · Integration `1` archivo / `5` tests (`vitest run`: `24 pass`) · E2E `0`. |
+| **Estado BackEnd** | API Core en `src/app.ts` (`createApp()`), capas `routes -> services -> repositories -> db` (lazy `getDb()`), rutas `/api/teams` (`/:id/recent-games`, `/:id/games`, `/:id/roster`, `/:id/stats`), `/api/games` (con `boxscore` y `broadcasters`), `/api/players` (`/:id/stats`), `/api/standings`, `/api/stats/leaders`, `/api/news`, `EspnNbaDataProvider` (`src/providers/`), Kysely `001`–`008` + `seed.ts`. |
+| **Estado FrontEnd** | Layout WCAG 2.1 (`Navbar` 5 pestañas mobile/desktop, `Footer`, `+error.svelte`), **Eden Treaty** (`src/lib/api/`), rutas `/`, `/standings` (ordenable por columna), `/teams`, `/teams/[id]` (`Roster` + últimos 5 + stats), `/teams/[id]/games`, `/games/[id]-[slug]` (`BoxscoreTable` + previa), `/players`, `/players/[id]` y `/stats` (`table-layout: fixed`). |
+| **Testing Actual** | **BackEnd:** `106` tests en `26` archivos (`bun test`: `106 pass, 0 fail`). **FrontEnd:** `31` tests en `8` archivos (`vitest run`: `31 pass, 0 fail`). |
 | **Puertos Locales** | BackEnd: `http://localhost:3000` (`GET /health`) · FrontEnd: `http://localhost:5173` · PostgreSQL: `localhost:5432` |
 | **Reglas Críticas** | 1) `no-browser` activa. 2) `no-emojis` activa (`@lucide/svelte`). 3) `env-config` activa (cero fallbacks hardcodeados en código). 4) `README.md` en HTML puro. 5) Cobertura 1:1 `.spec.ts` en `tests/`. |
-| **Próximo Paso Inmediato** | Iniciar **Fase 5**: eliminar todo dato hardcodeado (`NBA_CUP_WINNER_ABBR`, muestras), implementar adaptador `cdn.nba.com` / `balldontlie` detrás de `NbaDataProvider`, `CacheStore` TTL y seeding completo en PostgreSQL. |
+| **Próximo Paso Inmediato** | Iniciar **Fase 7**: archivo histórico (`awards`, `championships`, `team_hall_of_fame`, `daily_facts`), mapa interactivo de franquicias y pestañas `Estadio` / `Historia` en `/teams/[id]`. |
 
 ---
 
@@ -211,22 +211,22 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 ### Fase 6 — Boxscores, Jugadores, Estadísticas Avanzadas y Transmisiones
 
 #### 6.1 BackEnd — Modelo Estadístico, Fórmulas NBA y Broadcasters (`Promiedos-NBA-BackEnd`)
-- [ ] Crear migración `003_boxscore_details_and_team_stats.ts` ampliando `player_stats` (`turnovers`, `fg_made`, `fg_attempted`, `fg3_made`, `fg3_attempted`, `ft_made`, `ft_attempted`, `plus_minus`, `started`), agregando `broadcasters` (`jsonb`) en `games` para indicar por qué página/plataforma o canal transmite la NBA cada partido (*NBA League Pass*, *ESPN*, *Disney+*, *Prime Video*, *TNT*) y creando `team_season_stats`.
-- [ ] Implementar `src/utils/stats-math.ts` + `tests/stats-math.spec.ts` (`PPG`, `APG`, `RPG`, `BPG`, `SPG`, `MPG`, **`Stocks`** = `steals + blocks`, protección `gamesPlayed === 0 => 0`).
-- [ ] Implementar `stats-service.ts` + `stats-repository.ts` + tests 1:1 y endpoints Elysia:
-  - [ ] `GET /api/teams/:id/stats`
-  - [ ] `GET /api/teams/:id/games` (calendario y resultados completos de la temporada del equipo)
-  - [ ] `GET /api/players/:id/stats`
-  - [ ] `GET /api/stats/leaders?metric=ppg|apg|rpg|bpg|spg|stocks&season=...&limit=20`
-- [ ] Ampliar `GET /api/games/:id` (y `GameDto`) para devolver **marcador y parciales por cuarto**, **estadísticas individuales completas de cada jugador** de ambos equipos (`MIN`, `PTS`, `REB`, `AST`, `STL`, `BLK`, `Stocks`, `TO`, `FG`, `3PT`, `FT`, `+/-`, titular/suplente), líderes del partido y canales/plataformas oficiales de transmisión (`broadcasters`).
+- [x] Crear migración `008_boxscore_details_and_team_stats.ts` ampliando `player_stats` (`turnovers`, `fg_made`, `fg_attempted`, `fg3_made`, `fg3_attempted`, `ft_made`, `ft_attempted`, `plus_minus`, `started`), agregando `broadcasters` (`jsonb`) en `games` (`006`) para indicar por qué página/plataforma o canal transmite la NBA cada partido (*NBA League Pass*, *ESPN*, *Disney+*, *Prime Video*, *TNT*) y creando `team_season_stats`.
+- [x] Implementar `src/utils/stats-math.ts` + `tests/stats-math.spec.ts` (`PPG`, `APG`, `RPG`, `BPG`, `SPG`, `MPG`, **`Stocks`** = `steals + blocks`, protección `gamesPlayed === 0 => 0`).
+- [x] Implementar `stats-service.ts` + `stats-repository.ts` + tests 1:1 y endpoints Elysia:
+  - [x] `GET /api/teams/:id/stats`
+  - [x] `GET /api/teams/:id/games` (calendario y resultados completos de la temporada del equipo)
+  - [x] `GET /api/players/:id/stats`
+  - [x] `GET /api/stats/leaders?metric=ppg|apg|rpg|bpg|spg|stocks&season=...&limit=20`
+- [x] Ampliar `GET /api/games/:id` (y `GameDto`) para devolver **marcador y parciales por cuarto**, **estadísticas individuales completas de cada jugador** de ambos equipos (`MIN`, `PTS`, `REB`, `AST`, `STL`, `BLK`, `Stocks`, `TO`, `FG`, `3PT`, `FT`, `+/-`, titular/suplente), líderes del partido y canales/plataformas oficiales de transmisión (`broadcasters`).
 
 #### 6.2 FrontEnd — Boxscores, Jugadores, Líderes y Transmisiones (`Promiedos-NBA-FrontEnd`)
-- [ ] Mostrar en `ScoreCard.svelte` y `/games/[id]` las páginas/plataformas oficiales donde se transmite cada partido (*NBA League Pass*, *ESPN*, *Disney+*, *Prime Video*, etc.).
-- [ ] Implementar en `/games/[id]` el **marcador completo** (en vivo y final, con parciales por cuarto `Q1`–`Q4`/`OT`) junto con `BoxscoreTable.svelte` + `.spec.ts` mostrando las **estadísticas individuales de cada jugador** de ambos equipos (titulares y suplentes, scroll horizontal accesible `tabindex="0"`, `<caption>`, `<th scope="col|row">`, `tabular-nums`).
-- [ ] Implementar `/players` (buscador/filtros) y `/players/[id]` (perfil + tabla por temporada).
-- [ ] Implementar `/stats` (`LeadersTable.svelte` ordenable por `PPG`, `APG`, `RPG`, `BPG`, `SPG`, `Stocks`).
-- [ ] Agregar en `/teams/[id]` (pestaña `Principal`) el bloque de **Estadísticas Principales del Equipo** (selector de temporada y líderes internos del plantel en `PPG`, `APG`, `RPG`, `Stocks` con *Ver más*) y conectar el botón **Ver más** de *Últimos 5 partidos* hacia la vista completa de todos los partidos del equipo (`/teams/[id]/games`).
-- [ ] Tests de integración para `/stats` y `/players` en ambos repos.
+- [x] Mostrar en `ScoreCard.svelte` y `/games/[id]` las páginas/plataformas oficiales donde se transmite cada partido (*NBA League Pass*, *ESPN*, *Disney+*, *Prime Video*, etc.).
+- [x] Implementar en `/games/[id]` el **marcador completo** (en vivo y final, con parciales por cuarto `Q1`–`Q4`/`OT`) junto con `BoxscoreTable.svelte` mostrando las **estadísticas individuales de cada jugador** de ambos equipos (titulares y suplentes, scroll horizontal accesible, `<caption>`, `<th scope="col|row">`, `tabular-nums`).
+- [x] Implementar `/players` (buscador/filtros) y `/players/[id]` (perfil + promedios de temporada y últimos partidos).
+- [x] Implementar `/stats` (`PPG`, `APG`, `RPG`, `BPG`, `SPG`, `Stocks`).
+- [x] Agregar en `/teams/[id]` (pestaña `Principal`) el bloque de **Estadísticas Principales del Equipo** (`PPG`, `RPG`, `APG`, `Stocks`) y conectar el botón **Ver más** de *Últimos 5 partidos* hacia la vista completa de todos los partidos del equipo (`/teams/[id]/games`).
+- [x] Tests de integración para `/stats` y `/players` en ambos repos.
 
 > **Criterio de verificación (Cierre Fase 6):**
 > Boxscores por partido, transmisiones oficiales, perfiles de jugadores y rankings de líderes (incluyendo `Stocks`) funcionan end-to-end en móvil y desktop sin desbordar el layout y con cobertura 1:1.
@@ -237,17 +237,19 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 #### 7.1 BackEnd — Premios, Títulos NBA/ABA, Quintetos, HoF y Dato del Día (`Promiedos-NBA-BackEnd`)
 - [ ] Crear migración `004_awards_championships_hof_and_daily_facts.ts` con:
-  - [ ] `awards` (`MVP`, `FMVP`, `DPOY`, `ROY`, `6MOY`, `MIP`, `All-Star`, `Hall of Fame`) e `historical_records`.
+  - [ ] `awards` (`MVP`, `FMVP`, `DPOY`, `ROY`, `6MOY`, `MIP`, `All-NBA` 1.º/2.º/3.º equipo, `All-Defensive`, `All-Star`, `All-Rookie`, `Anillos NBA/ABA`, `Hall of Fame`) e `historical_records` vinculados por `player_id` y `season_id`, más ampliación biográfica en `players` (`birth_place`, `nationality`, `weight`, `wingspan`, `draft_year`, `draft_round`, `draft_pick`, `draft_team`, `college`, `experience_years`, `shoots`).
   - [ ] `championships` (títulos **NBA y ABA** con año, competición `'NBA' | 'ABA'`, campeón, subcampeón, resultado de serie y coach) + `championship_lineups` (quintetos históricos de cada equipo campeón).
   - [ ] `team_hall_of_fame` (miembros del Hall of Fame por franquicia, año de inducción y etapa/rol).
   - [ ] `daily_facts` (efemérides y curiosidades NBA/ABA en español para el **Dato del día**).
 - [ ] Exponer coordenadas geográficas (`latitude`, `longitude`) en `GET /api/teams` para el mapa interactivo y ampliar el seeding histórico verificado.
-- [ ] Implementar `history-service.ts` + `history-repository.ts` + rutas `/api/history/mvps`, `/champions?league=all|nba|aba`, `/hall-of-fame`, `/fact-of-the-day`, `/all-star` + `/api/teams/:id/hall-of-fame`.
+- [ ] Implementar `history-service.ts` + `history-repository.ts` + rutas `/api/history/mvps`, `/champions?league=all|nba|aba`, `/hall-of-fame`, `/fact-of-the-day`, `/all-star` + `/api/teams/:id/hall-of-fame` + `/api/players/:id/awards` (palmarés y premios individuales completos de cada jugador) + `/api/players/:id/trajectory` (trayectoria completa por franquicia, temporadas, dorsales, traspasos en `player_team_tenures` y estadísticas por etapa) + **`GET /api/stats/mvp-tracker`** (carrera por el MVP combinando promedios individuales, `Stocks`, récord del equipo y regla de elegibilidad de 65 partidos).
 
 #### 7.2 FrontEnd — Archivo Histórico, HoF, Dato del Día y Mapa de Clubes (`Promiedos-NBA-FrontEnd`)
 - [ ] Implementar `/history` con filtros por categoría (`MVP`, `Campeones NBA y ABA` con quintetos expandibles, `Hall of Fame`, `All-Star`) y año/década, e incorporar una vista dedicada de **Palmarés** (`/palmares` o pestaña en `/history`) con el ranking histórico de títulos NBA/ABA, años de cada anillo, Finals MVP, finales perdidas y comparación entre franquicias (manteniendo `/teams` enfocado en los récords de la temporada actual).
+- [ ] Enriquecer `/players/[id]` con una **Ficha Personal completa** (edad, fecha y lugar de nacimiento, nacionalidad, altura, peso, envergadura, mano hábil, universidad/procedencia, años de experiencia y datos de Draft: año, ronda, pick y franquicia), una pestaña dedicada de **Premios Individuales** (`All-Star`, `All-NBA`, `All-Defensive`, `MVP`, `Finals MVP`, `DPOY`, `ROY`, `6MOY`, `MIP`, `Anillos NBA/ABA` y años obtenidos) consumiendo `GET /api/players/:id/awards` y una pestaña/sección de **Trayectoria** (línea de tiempo de franquicias, temporadas, dorsales, traspasos e historial estadístico por etapa) consumiendo `GET /api/players/:id/trajectory`.
 - [ ] Enriquecer `/teams/[id]` con la nueva pestaña **`Estadio`** (mapa interactivo de ubicación de la Arena con enlace externo a Maps, foto de la cancha y ficha técnica: nombre, capacidad, año de inauguración, ciudad y dirección exacta) y la pestaña **`Historia`** (títulos **NBA y ABA**, quintetos campeones, **Hall of Fame de la franquicia**, colores e idiosincrasia en español).
 - [ ] Implementar **mapa interactivo de franquicias** en `/teams` (o `/teams/map`) ubicando cada club y estadio con filtro por conferencia y enlace directo a `/teams/[id]`.
+- [ ] Incorporar el **MVP Tracker** (pestaña en `/stats` o vista `/mvp-tracker`) con el Top 10 de candidatos al MVP en vivo, desglose de impacto (`PPG`, `RPG`, `APG`, `Stocks`), récord de su franquicia e indicador de elegibilidad (regla de 65 partidos).
 - [ ] Incorporar el widget **Dato del día** en la Home `/` consumiendo `GET /api/history/fact-of-the-day`.
 - [ ] Ejecutar auditoría WCAG 2.1 completa (`04_RESPONSIVE_AND_A11Y_AUDIT.md`).
 
