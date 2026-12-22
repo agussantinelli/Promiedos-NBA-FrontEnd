@@ -20,7 +20,7 @@
 | `/stats` | `+page.ts` / `+page.svelte` | `GET /api/stats/leaders` | Ranking de líderes NBA con fotos de jugadores, `table-layout: fixed`, 8 filtros en un renglón (`PPG`, `APG`, `RPG`, `Stocks`, `SPG`, `BPG`, `TC%`, `3P%`) y tarjetas mobile 4+4 alineadas. |
 | `/news` | `+page.ts` / `+page.svelte` | `GET /api/news`, `/api/teams` | Portal de noticias NBA en tiempo real con filtro por franquicia y refresco manual/automático. |
 
-> *Nota:* `/teams` y `/players` conservan sus rutas activas para acceso directo o enlaces internos, pero no ocupan pestaña en `Navbar.svelte` tras la unificación de divisiones en `/standings`.
+> *Nota:* Las rutas índice `/teams` y `/players` fueron desactivadas tras la unificación de divisiones en `/standings`; permanecen activas `/teams/[id]`, `/teams/[id]/games` y `/players/[id]`.
 
 ### Rutas Planificadas (Fases 8–17)
 | Ruta | Loader | Endpoint BackEnd Consumido | Fase |
