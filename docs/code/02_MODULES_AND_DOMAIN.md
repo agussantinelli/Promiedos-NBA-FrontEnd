@@ -4,18 +4,16 @@
 
 ---
 
-## 1. Desglose Funcional por Módulo (MVP Fases 1–3)
+## 1. Desglose Funcional por Módulo (Fases 3–8+)
 
 | Módulo | Rutas SvelteKit | Responsabilidad Funcional | Fase |
 |---|---|---|---|
-| **Dashboard / Scoreboard** | `/` | Partidos del día, selector de fecha, filtro rápido `EN VIVO`, widget **Dato del día** y acceso directo a detalle. | Fase 3 / 5 / 7 |
-| **Detalle de Partido** | `/games/[id]` | Marcador por cuarto y prórrogas, estado en vivo, líderes del partido y boxscore completo por equipo. | Fase 3 / 4 |
-| **Franquicias (Equipos)** | `/teams`, `/teams/[id]` | Directorio por conferencia/división, ficha histórica (títulos **NBA y ABA**, quintetos campeones, **Hall of Fame de la franquicia**, estadio, cultura) y stats de temporada. | Fase 3 / 4 / 5 |
-| **Jugadores** | `/players`, `/players/[id]` | Buscador/filtro de jugadores, perfil biográfico y promedios históricos/temporada. | Fase 4 |
-| **Líderes y Estadísticas** | `/stats` | Rankings ordenables por métrica (`PPG`, `APG`, `RPG`, `BPG`, `SPG`, `Stocks`, `MPG`). | Fase 4 |
-| **Historia y Logros** | `/history` | Archivo en español de MVPs, Campeones **NBA y ABA** (con quintetos), All-Star y Hall of Fame. | Fase 5 |
-
-> **Estado real actual (Fase 0):** Solo existe el scaffold inicial (`src/routes/+layout.svelte` y `src/routes/+page.svelte`). Los módulos anteriores se construirán incrementalmente desde la Fase 1.
+| **Dashboard / Scoreboard** | `/` | Partidos del día, selector de fecha, resumen de noticias, live polling y acceso directo a detalle. | Fase 3 / 5 / 7 |
+| **Posiciones y Divisiones** | `/standings`, `/teams/[id]`, `/teams/[id]/games` | Tablas de conferencia (`Este`/`Oeste`) con divisiones integradas abajo de cada conferencia, ficha del equipo, roster y calendario. | Fase 3 / 5 / 6 / 7 |
+| **Detalle de Partido** | `/games/[id]` | Marcador por cuarto y prórrogas, estado en vivo con polling, canales (*Dónde ver*), previa programada y boxscore completo. | Fase 3 / 6 / 7 |
+| **Líderes y Estadísticas** | `/stats`, `/players/[id]` | Rankings ordenables por métrica (`PPG`, `APG`, `RPG`, `Stocks`, `SPG`, `BPG`, `TC%`, `3P%`) y ficha estadística de jugador. | Fase 6 |
+| **Noticias NBA** | `/news` | Portal de noticias en español con filtro por franquicia y actualización manual/automática. | Fase 7 |
+| **Historia, Palmarés y Crónicas** | `/history`, `/palmares`, `/history/stories` | Archivo NBA/ABA, quintetos campeones, Hall of Fame, equipos históricos y crónicas curadas. | Fase 8–12 |
 
 ---
 
@@ -40,5 +38,5 @@
    - `$state()` para filtros locales (conferencia, pestaña activa local/visitante en boxscore, criterio de orden).
    - `$derived()` para colecciones filtradas u ordenadas en cliente sin recomputaciones imperativas.
    - `$effect()` exclusivamente para efectos secundarios reales (ej.: intervalo de refresco en vivo en Fase 3 con cleanup automático).
-3. **Estrategia de Refresco en Vivo (Fase 3):**
-   - Polling controlado únicamente en vistas con partidos en estado `live`, pausado automáticamente cuando `document.visibilityState === 'hidden'`.
+3. **Estrategia de Refresco en Vivo (Fase 7):**
+   - Polling controlado únicamente en vistas con partidos en estado `live`, pausado automáticamente cuando `document.visibilityState === 'hidden'`. Detalle completo y ejemplos en [`07_LIVE_POLLING.md`](./07_LIVE_POLLING.md).
