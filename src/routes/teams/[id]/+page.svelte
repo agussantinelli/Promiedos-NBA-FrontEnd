@@ -42,6 +42,13 @@
     return String(age);
   }
 
+  function getInitials(fullName: string): string {
+    const parts = fullName.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return '?';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return `${parts[0][0] ?? ''}${parts[parts.length - 1][0] ?? ''}`.toUpperCase();
+  }
+
   function positionGroupLabel(
     position: string | null,
   ): 'Bases' | 'Aleros' | 'Pívots' {
@@ -191,6 +198,9 @@
               <div class="roster-mobile__group">Entrenador</div>
               <div class="roster-mobile__row">
                 <span class="jersey-tag">HC</span>
+                <span class="roster-avatar roster-avatar--fallback" aria-hidden="true">
+                  {getInitials(data.roster.headCoach)}
+                </span>
                 <div class="roster-mobile__body">
                   <div class="roster-mobile__top">
                     <strong>{data.roster.headCoach}</strong>
@@ -207,6 +217,18 @@
                   <span class="jersey-tag tabular-nums">
                     {player.jerseyNumber ?? '—'}
                   </span>
+                  {#if player.photoUrl}
+                    <img
+                      class="roster-avatar"
+                      src={player.photoUrl}
+                      alt={`${player.firstName} ${player.lastName}`}
+                      loading="lazy"
+                    />
+                  {:else}
+                    <span class="roster-avatar roster-avatar--fallback" aria-hidden="true">
+                      {getInitials(`${player.firstName} ${player.lastName}`)}
+                    </span>
+                  {/if}
                   <div class="roster-mobile__body">
                     <div class="roster-mobile__top">
                       <strong>{player.firstName} {player.lastName}</strong>
@@ -269,6 +291,9 @@
                     <td>
                       <div class="player-cell">
                         <span class="jersey-tag">HC</span>
+                        <span class="roster-avatar roster-avatar--fallback" aria-hidden="true">
+                          {getInitials(data.roster.headCoach)}
+                        </span>
                         <div>
                           <strong>{data.roster.headCoach}</strong>
                           <span class="player-role">Entrenador Principal</span>
@@ -292,6 +317,18 @@
                           <span class="jersey-tag tabular-nums">
                             {player.jerseyNumber ?? '—'}
                           </span>
+                          {#if player.photoUrl}
+                            <img
+                              class="roster-avatar"
+                              src={player.photoUrl}
+                              alt={`${player.firstName} ${player.lastName}`}
+                              loading="lazy"
+                            />
+                          {:else}
+                            <span class="roster-avatar roster-avatar--fallback" aria-hidden="true">
+                              {getInitials(`${player.firstName} ${player.lastName}`)}
+                            </span>
+                          {/if}
                           <div>
                             <strong>
                               {player.firstName}
@@ -614,6 +651,26 @@
     background-color: rgba(255, 255, 255, 0.08);
     font-size: 0.75rem;
     font-weight: 700;
+  }
+
+  .roster-avatar {
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 9999px;
+    object-fit: cover;
+    object-position: top center;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+  }
+
+  .roster-avatar--fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--color-muted);
   }
 
   .club-meta {
