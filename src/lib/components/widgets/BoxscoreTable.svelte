@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import TeamLogo from '$lib/components/common/TeamLogo.svelte';
+	import { buildPlayerSlug, buildTeamSlug } from '$lib/utils/format-game';
 	import type { TeamGameBoxscoreDto } from '$lib/types/stats';
 
 	interface Props {
@@ -23,7 +24,7 @@
 	<header class="boxscore__header">
 		<a
 			class="boxscore__team"
-			href={resolve('/teams/[id]', { id: String(teamBoxscore.team.id) })}
+			href={resolve('/teams/[id]', { id: buildTeamSlug(teamBoxscore.team) })}
 		>
 			<TeamLogo
 				src={teamBoxscore.team.logoUrl}
@@ -42,7 +43,7 @@
 			{#each starters as player (player.playerId)}
 				<div class="mobile-player">
 					<div class="mobile-player__top">
-						<a class="player-link" href={resolve('/players/[id]', { id: String(player.playerId) })}>
+						<a class="player-link" href={resolve('/players/[id]', { id: buildPlayerSlug({ id: player.playerId, firstName: player.firstName, lastName: player.lastName }) })}>
 							<span class="player-name">{player.firstName} {player.lastName}</span>
 							{#if player.position}
 								<span class="player-pos">{player.position}</span>
@@ -72,7 +73,7 @@
 			{#each bench as player (player.playerId)}
 				<div class="mobile-player">
 					<div class="mobile-player__top">
-						<a class="player-link" href={resolve('/players/[id]', { id: String(player.playerId) })}>
+						<a class="player-link" href={resolve('/players/[id]', { id: buildPlayerSlug({ id: player.playerId, firstName: player.firstName, lastName: player.lastName }) })}>
 							<span class="player-name">{player.firstName} {player.lastName}</span>
 							{#if player.position}
 								<span class="player-pos">{player.position}</span>
@@ -102,7 +103,7 @@
 			{#each dnp as player (player.playerId)}
 				<div class="mobile-player mobile-player--dnp">
 					<div class="mobile-player__top">
-						<a class="player-link" href={resolve('/players/[id]', { id: String(player.playerId) })}>
+						<a class="player-link" href={resolve('/players/[id]', { id: buildPlayerSlug({ id: player.playerId, firstName: player.firstName, lastName: player.lastName }) })}>
 							<span class="player-name">{player.firstName} {player.lastName}</span>
 							{#if player.position}
 								<span class="player-pos">{player.position}</span>
@@ -149,7 +150,7 @@
 					{#each starters as player (player.playerId)}
 						<tr>
 							<th scope="row" class="col-player">
-								<a class="player-link" href={resolve('/players/[id]', { id: String(player.playerId) })}>
+								<a class="player-link" href={resolve('/players/[id]', { id: buildPlayerSlug({ id: player.playerId, firstName: player.firstName, lastName: player.lastName }) })}>
 									<span class="player-name">{player.firstName} {player.lastName}</span>
 									{#if player.position}
 										<span class="player-pos">{player.position}</span>
@@ -181,7 +182,7 @@
 					{#each bench as player (player.playerId)}
 						<tr>
 							<th scope="row" class="col-player">
-								<a class="player-link" href={resolve('/players/[id]', { id: String(player.playerId) })}>
+								<a class="player-link" href={resolve('/players/[id]', { id: buildPlayerSlug({ id: player.playerId, firstName: player.firstName, lastName: player.lastName }) })}>
 									<span class="player-name">{player.firstName} {player.lastName}</span>
 									{#if player.position}
 										<span class="player-pos">{player.position}</span>
@@ -213,7 +214,7 @@
 					{#each dnp as player (player.playerId)}
 						<tr class="dnp-row">
 							<th scope="row" class="col-player">
-								<a class="player-link" href={resolve('/players/[id]', { id: String(player.playerId) })}>
+								<a class="player-link" href={resolve('/players/[id]', { id: buildPlayerSlug({ id: player.playerId, firstName: player.firstName, lastName: player.lastName }) })}>
 									<span class="player-name">{player.firstName} {player.lastName}</span>
 									{#if player.position}
 										<span class="player-pos">{player.position}</span>
