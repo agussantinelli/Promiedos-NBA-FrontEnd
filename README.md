@@ -73,47 +73,42 @@
       <td>✅ Completada</td>
     </tr>
     <tr>
-      <td><strong>Fase 1</strong></td>
-      <td>Layout accesible, <code>src/lib/services/</code>, Dashboard <code>/</code>, <code>/teams</code>, <code>/games/[id]</code> y Vitest</td>
+      <td><strong>Fase 1–3</strong></td>
+      <td>Layout accesible, Dashboard <code>/</code>, <code>/standings</code>, <code>/teams/[id]</code>, <code>/games/[id]</code> y Vitest</td>
+      <td>✅ Completada</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 4–6</strong></td>
+      <td>Eden Treaty, datos reales en vivo, <code>BoxscoreTable</code>, <code>/players/[id]</code>, <code>/stats</code> y <code>/teams/[id]/games</code></td>
+      <td>✅ Completada</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 7</strong></td>
+      <td>Live polling (<code>visibilityState</code>, <code>aria-live</code>), portal <code>/news</code>, skeletons y <code>Navbar</code> de 4 pestañas</td>
+      <td>✅ Completada</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 8–9</strong></td>
+      <td>Archivo histórico (NBA/ABA, Palmarés, HoF, Dato del día), Trayectoria, MVP Tracker y Mapa</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
-      <td><strong>Fase 2</strong></td>
-      <td>Boxscores responsivos, <code>/players</code>, <code>/stats</code> (líderes + Stocks) y <code>/history</code></td>
-      <td>⬜ Pendiente</td>
-    </tr>
-    <tr>
-      <td><strong>Fase 3</strong></td>
-      <td>Refresco en vivo accesible (<code>aria-live</code>, pausa en pestaña oculta) y estados degradados</td>
-      <td>⬜ Pendiente</td>
-    </tr>
-    <tr>
-      <td><strong>Fase 10</strong></td>
-      <td>Seeding histórico masivo NBA/ABA (relocalizaciones, escudos, quintetos campeones, FMVP y series)</td>
-      <td>⬜ Pendiente</td>
-    </tr>
-    <tr>
-      <td><strong>Fase 11</strong></td>
-      <td>Equipos Históricos icónicos (GSW '08/'16/'18, Heat LeBron, Spurs '99, Celtics '08/'60, Bulls, Bad Boys) y Top 3 leyendas por club</td>
-      <td>⬜ Pendiente</td>
-    </tr>
-    <tr>
-      <td><strong>Fase 12</strong></td>
-      <td>Crónicas, mejores historias y datos curiosos NBA/ABA (fusión NBA–ABA, Atenas 2004, Shai×PG/Kawhi, veto CP3, Kobe, Magic)</td>
+      <td><strong>Fase 10–12</strong></td>
+      <td>Equipos Históricos icónicos, Crónicas NBA/ABA y Seeding Histórico Masivo</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
       <td><strong>Fase 13</strong></td>
-      <td>Secciones exclusivas de <strong>Mundial de Básquet FIBA</strong> y <strong>JJOO</strong> (<code>/world-cup</code>, <code>/olympics</code>, grupos, llaves y medallero)</td>
+      <td>Secciones exclusivas de <strong>Mundial de Básquet FIBA</strong> y <strong>JJOO</strong> (<code>/world-cup</code>, <code>/olympics</code>)</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
-      <td><strong>Fase 14</strong></td>
-      <td>Hardening, CSP/headers en <code>hooks.server.ts</code>, Sentry y deploy productivo</td>
+      <td><strong>Fase 14–16</strong></td>
+      <td>Suite E2E Playwright, Hardening OWASP/CSP/Sentry y Deploy Cloud en Producción</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
-      <td><strong>Fase 15</strong></td>
+      <td><strong>Fase 17</strong></td>
       <td>Expansión multi-liga y <strong>Eliminatorias Sudamericanas</strong> / ventanas FIBA (EuroLeague, ACB, LNB, G League)</td>
       <td>⬜ Pendiente</td>
     </tr>
@@ -487,39 +482,69 @@ pnpm build
     </tr>
     <tr>
       <td><strong>Fase 7</strong></td>
-      <td>Archivo histórico (NBA/ABA, HoF, Dato del día) y mapa interactivo de clubes</td>
-      <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-7--archivo-histórico-idiosincrasia-de-franquicias-y-mapa-interactivo">Ver Fase 7</a></td>
+      <td>Tiempo real en FrontEnd (<code>live-polling.ts</code>, <code>aria-live</code>), portal <code>/news</code>, skeletons y <code>Navbar</code> de 4 pestañas</td>
+      <td>✅ Completada</td>
+      <td><a href="./ROADMAP.md#fase-7--tiempo-real-en-frontend-portal-de-noticias-y-resiliencia-ui">Ver Fase 7</a></td>
     </tr>
     <tr>
       <td><strong>Fase 8</strong></td>
-      <td>Tiempo real en FrontEnd (<code>aria-live</code>), portal <code>/news</code> y resiliencia UI</td>
+      <td>Archivo histórico (NBA/ABA, Palmarés, HoF, Dato del día) e historia del club</td>
       <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-8--tiempo-real-en-frontend-portal-de-noticias-y-resiliencia-ui">Ver Fase 8</a></td>
+      <td><a href="./ROADMAP.md#fase-8--archivo-histórico-palmarés-y-hall-of-fame">Ver Fase 8</a></td>
     </tr>
     <tr>
       <td><strong>Fase 9</strong></td>
-      <td>Suite E2E funcional con Playwright en móvil y desktop</td>
+      <td>Trayectoria de jugadores, <strong>MVP Tracker</strong>, mapa de estadios y auditoría WCAG 2.1</td>
       <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-9--suite-e2e-funcional-playwright">Ver Fase 9</a></td>
+      <td><a href="./ROADMAP.md#fase-9--trayectoria-de-jugadores-mvp-tracker-y-mapa-de-estadios">Ver Fase 9</a></td>
     </tr>
     <tr>
       <td><strong>Fase 10</strong></td>
-      <td>Seeding histórico masivo (relocalizaciones, escudos, quintetos, FMVP, series, dorsales retirados)</td>
+      <td>Equipos históricos icónicos y Top 3 leyendas por club</td>
       <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-10--seeding-histórico-masivo-y-recapitulación-integral-nbaaba">Ver Fase 10</a></td>
+      <td><a href="./ROADMAP.md#fase-10--equipos-históricos-icónicos-y-top-3-leyendas-por-club">Ver Fase 10</a></td>
     </tr>
     <tr>
       <td><strong>Fase 11</strong></td>
-      <td>Hardening OWASP, CSP, rate limit, observabilidad y producción</td>
+      <td>Crónicas, mejores historias y datos curiosos NBA/ABA (<code>/history/stories</code>)</td>
       <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-11--hardening-observabilidad-y-lanzamiento-a-producción">Ver Fase 11</a></td>
+      <td><a href="./ROADMAP.md#fase-11--crónicas-mejores-historias-y-datos-curiosos-nbaaba">Ver Fase 11</a></td>
     </tr>
     <tr>
       <td><strong>Fase 12</strong></td>
-      <td>Expansión multi-liga (JJOO, EuroLeague, ACB, LNB, G League)</td>
+      <td>Seeding histórico masivo (relocalizaciones, escudos, quintetos, FMVP, series, dorsales retirados)</td>
       <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-12--expansión-multi-liga">Ver Fase 12</a></td>
+      <td><a href="./ROADMAP.md#fase-12--seeding-histórico-masivo-y-recapitulación-integral-nbaaba">Ver Fase 12</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 13</strong></td>
+      <td>Secciones exclusivas: Mundial de Básquet FIBA y JJOO (<code>/world-cup</code>, <code>/olympics</code>)</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="./ROADMAP.md#fase-13--secciones-exclusivas-mundial-de-básquet-fiba-y-juegos-olímpicos-jjoo">Ver Fase 13</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 14</strong></td>
+      <td>Suite E2E funcional con Playwright en móvil y desktop</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="./ROADMAP.md#fase-14--suite-e2e-funcional-playwright-y-auditoría-de-regresión">Ver Fase 14</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 15</strong></td>
+      <td>Hardening de seguridad (CSP, OWASP, rate limit) y observabilidad (Sentry, logs JSON)</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="./ROADMAP.md#fase-15--hardening-de-seguridad-y-observabilidad">Ver Fase 15</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 16</strong></td>
+      <td>Infraestructura Cloud (PostgreSQL TLS, deploy BackEnd/FrontEnd HTTPS) y lanzamiento</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="./ROADMAP.md#fase-16--infraestructura-cloud-y-lanzamiento-a-producción">Ver Fase 16</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 17</strong></td>
+      <td>Expansión multi-liga y Eliminatorias Sudamericanas / ventanas FIBA</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="./ROADMAP.md#fase-17--expansión-multi-liga-y-eliminatorias-sudamericanas">Ver Fase 17</a></td>
     </tr>
   </tbody>
 </table>
