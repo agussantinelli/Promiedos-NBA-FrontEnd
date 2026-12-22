@@ -2,15 +2,13 @@
   import { resolve } from '$app/paths';
   import Badge from '$lib/components/common/Badge.svelte';
   import TeamLogo from '$lib/components/common/TeamLogo.svelte';
+  import { buildGameSlug } from '$lib/utils/format-game';
   import type { TeamRosterPlayerDto } from '$lib/types/team';
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
-  let showAllGames = $state(false);
 
-  const visibleGames = $derived(
-    showAllGames ? data.recentGames : data.recentGames.slice(0, 5),
-  );
+  const visibleGames = $derived(data.recentGames.slice(0, 5));
 
   function formatShortDate(iso: string): string {
     const date = new Date(iso);
@@ -73,7 +71,7 @@
 </svelte:head>
 
 <article class="team-detail" aria-labelledby="team-title">
-  <a class="back-link" href={resolve('/teams')}>← Volver a equipos</a>
+  <a class="back-link" href={resolve('/teams')}>← Volver a franquicias</a>
 
   <header class="team-hero">
     <div class="team-hero__identity">
@@ -151,13 +149,21 @@
                       </a>
                     </td>
                     <td class="num tabular-nums">
-                      <span
+                      <a
                         class="result-pill"
                         class:win={game.result === 'W'}
                         class:loss={game.result === 'L'}
+                        href={resolve('/games/[id]', {
+                          id: buildGameSlug({
+                            id: game.gameId,
+                            awayTeam: game.isHome ? game.opponent : data.team,
+                            homeTeam: game.isHome ? data.team : game.opponent,
+                            scheduledAt: game.scheduledAt,
+                          }),
+                        })}
                       >
                         {game.teamScore}-{game.opponentScore}
-                      </span>
+                      </a>
                     </td>
                   </tr>
                 {/each}
@@ -165,15 +171,12 @@
             </table>
           </div>
 
-          {#if data.recentGames.length > 5}
-            <button
-              type="button"
-              class="panel__more"
-              onclick={() => (showAllGames = !showAllGames)}
-            >
-              {showAllGames ? 'Ver menos' : 'Ver más'}
-            </button>
-          {/if}
+          <a
+            class="panel__more"
+            href={resolve('/teams/[id]/games', { id: String(data.team.id) })}
+          >
+            Ver más
+          </a>
         {/if}
       </section>
 
@@ -348,6 +351,33 @@
           </div>
         </dl>
       </section>
+
+      {#if data.teamStats && data.teamStats.gamesPlayed > 0}
+        <section class="panel" aria-labelledby="team-stats-heading">
+          <div class="panel__header">
+            <h2 id="team-stats-heading" class="panel__title">Estadísticas principales</h2>
+          </div>
+          <div class="team-stats-grid tabular-nums">
+            <div class="team-stat"><span>{data.teamStats.ortg.toFixed(1)}</span><small>ORtg</small></div>
+            <div class="team-stat"><span>{data.teamStats.drtg.toFixed(1)}</span><small>DRtg</small></div>
+            <div class="team-stat">
+              <span class:stat-pos={data.teamStats.netRtg > 0} class:stat-neg={data.teamStats.netRtg < 0}>
+                {data.teamStats.netRtg > 0 ? `+${data.teamStats.netRtg.toFixed(1)}` : data.teamStats.netRtg.toFixed(1)}
+              </span>
+              <small>Net Rtg</small>
+            </div>
+            <div class="team-stat"><span>{data.teamStats.pace.toFixed(1)}</span><small>Pace</small></div>
+            <div class="team-stat"><span>{data.teamStats.ppg.toFixed(1)}</span><small>PPG</small></div>
+            <div class="team-stat"><span>{data.teamStats.oppg.toFixed(1)}</span><small>OPPG</small></div>
+            <div class="team-stat"><span>{data.teamStats.fgPct.toFixed(1)}%</span><small>TC%</small></div>
+            <div class="team-stat"><span>{data.teamStats.fg3Pct.toFixed(1)}%</span><small>3P%</small></div>
+            <div class="team-stat"><span>{data.teamStats.rpg.toFixed(1)}</span><small>RPG</small></div>
+            <div class="team-stat"><span>{data.teamStats.apg.toFixed(1)}</span><small>APG</small></div>
+            <div class="team-stat"><span>{data.teamStats.stocks.toFixed(1)}</span><small>Stocks</small></div>
+            <div class="team-stat"><span>{data.teamStats.ftPct.toFixed(1)}%</span><small>TL%</small></div>
+          </div>
+        </section>
+      {/if}
     </aside>
   </div>
 </article>
@@ -451,6 +481,9 @@
   }
 
   .panel__more {
+    display: block;
+    text-align: center;
+    text-decoration: none;
     width: 100%;
     padding: var(--space-2) var(--space-4);
     background: transparent;
@@ -460,6 +493,34 @@
     font-weight: 600;
     font-size: 0.85rem;
     cursor: pointer;
+  }
+
+  .team-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    background-color: var(--color-border);
+  }
+
+  .team-stat {
+    background-color: var(--color-surface);
+    padding: var(--space-3) var(--space-2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1rem;
+  }
+
+  .team-stat span {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--color-pure-white);
+  }
+
+  .team-stat small {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--color-muted);
   }
 
   .table-wrap {
@@ -670,6 +731,14 @@
     font-weight: 700;
     letter-spacing: 0.03em;
     color: var(--color-muted);
+  }
+
+  .stat-pos {
+    color: var(--color-win, #4ade80);
+  }
+
+  .stat-neg {
+    color: var(--color-loss, #f87171);
   }
 
   @media (min-width: 640px) {

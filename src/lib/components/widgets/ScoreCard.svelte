@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import TeamLogo from '$lib/components/common/TeamLogo.svelte';
 	import type { GameDto } from '$lib/types/game';
-	import { formatGameStatus } from '$lib/utils/format-game';
+	import { buildGameSlug, formatGameStatus } from '$lib/utils/format-game';
 
 	interface Props {
 		game: GameDto;
@@ -43,7 +43,7 @@
 <a
 	class="score-card"
 	class:score-card--live={game.status === 'live'}
-	href={resolve('/games/[id]', { id: String(game.id) })}
+	href={resolve('/games/[id]', { id: buildGameSlug(game) })}
 	aria-label={`${game.awayTeam.city} ${game.awayTeam.name} vs ${game.homeTeam.city} ${game.homeTeam.name} - ${statusInfo.text}`}
 >
 	<div class="score-card__bar">

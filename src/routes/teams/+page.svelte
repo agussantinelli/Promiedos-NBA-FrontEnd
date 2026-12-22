@@ -11,9 +11,6 @@
 
 	let selectedConference = $state<'all' | Conference>('all');
 
-	const eastCount = $derived(data.teams.filter((t) => t.conference === 'East').length);
-	const westCount = $derived(data.teams.filter((t) => t.conference === 'West').length);
-
 	const standingByTeamId = $derived.by(() => {
 		const map = new SvelteMap<number, TeamStandingDto>();
 		for (const row of [...data.standings.east, ...data.standings.west]) {
@@ -64,7 +61,7 @@
 </script>
 
 <svelte:head>
-	<title>Equipos · Promiedos NBA</title>
+	<title>Franquicias · Promiedos NBA</title>
 </svelte:head>
 
 <section class="teams-page" aria-labelledby="teams-title">
@@ -84,8 +81,7 @@
 				aria-pressed={selectedConference === 'all'}
 				onclick={() => (selectedConference = 'all')}
 			>
-				<span>Todas</span>
-				<span class="segmented__count tabular-nums">{data.teams.length}</span>
+				Todas
 			</button>
 			<button
 				type="button"
@@ -94,8 +90,7 @@
 				aria-pressed={selectedConference === 'East'}
 				onclick={() => (selectedConference = 'East')}
 			>
-				<span>Este</span>
-				<span class="segmented__count tabular-nums">{eastCount}</span>
+				Este
 			</button>
 			<button
 				type="button"
@@ -104,8 +99,7 @@
 				aria-pressed={selectedConference === 'West'}
 				onclick={() => (selectedConference = 'West')}
 			>
-				<span>Oeste</span>
-				<span class="segmented__count tabular-nums">{westCount}</span>
+				Oeste
 			</button>
 		</div>
 	</div>
@@ -249,20 +243,6 @@
 	.segmented__btn--active {
 		background-color: var(--color-surface-hover);
 		border-color: #254478;
-		color: var(--color-pure-white);
-	}
-
-	.segmented__count {
-		font-size: 0.72rem;
-		font-weight: 700;
-		padding: 0.1rem 0.35rem;
-		border-radius: 9999px;
-		background-color: rgba(5, 11, 22, 0.65);
-		color: var(--color-muted);
-	}
-
-	.segmented__btn--active .segmented__count {
-		background-color: var(--color-nba-red);
 		color: var(--color-pure-white);
 	}
 

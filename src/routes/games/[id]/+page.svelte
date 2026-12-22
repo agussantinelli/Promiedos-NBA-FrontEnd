@@ -77,6 +77,9 @@
 					decorative={false}
 				/>
 				<span class="scoreboard__name">{data.game.awayTeam.city} {data.game.awayTeam.name}</span>
+				{#if data.game.awayRecord}
+					<span class="scoreboard__record tabular-nums">{data.game.awayRecord}</span>
+				{/if}
 			</a>
 
 			<div class="scoreboard__scores tabular-nums">
@@ -93,6 +96,9 @@
 					decorative={false}
 				/>
 				<span class="scoreboard__name">{data.game.homeTeam.city} {data.game.homeTeam.name}</span>
+				{#if data.game.homeRecord}
+					<span class="scoreboard__record tabular-nums">{data.game.homeRecord}</span>
+				{/if}
 			</a>
 		</div>
 	</section>

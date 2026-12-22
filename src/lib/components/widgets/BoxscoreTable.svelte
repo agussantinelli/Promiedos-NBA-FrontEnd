@@ -417,7 +417,7 @@
 
 	.stat-stocks {
 		font-weight: 700;
-		color: var(--color-highlight);
+		color: var(--color-text);
 	}
 
 	.pm-pos {

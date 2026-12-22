@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Trophy } from '@lucide/svelte';
+	import { ArrowDown, ArrowUp, Trophy } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import EmptyState from '$lib/components/common/EmptyState.svelte';
 	import TeamLogo from '$lib/components/common/TeamLogo.svelte';
@@ -9,6 +9,104 @@
 	let { data }: { data: PageData } = $props();
 
 	let view = $state<'East' | 'West' | 'both'>('East');
+
+	type SortKey =
+		| 'rank'
+		| 'team'
+		| 'gamesBehind'
+		| 'wins'
+		| 'losses'
+		| 'winPct'
+		| 'lastTen'
+		| 'streak'
+		| 'played'
+		| 'homeRecord'
+		| 'awayRecord';
+
+	const DEFAULT_DIR: Record<SortKey, 'asc' | 'desc'> = {
+		rank: 'asc',
+		team: 'asc',
+		gamesBehind: 'asc',
+		wins: 'desc',
+		losses: 'asc',
+		winPct: 'desc',
+		lastTen: 'desc',
+		streak: 'desc',
+		played: 'desc',
+		homeRecord: 'desc',
+		awayRecord: 'desc',
+	};
+
+	let sortKey = $state<SortKey>('winPct');
+	let sortDir = $state<'asc' | 'desc'>('desc');
+
+	function toggleSort(key: SortKey) {
+		if (sortKey === key) {
+			sortDir = sortDir === 'desc' ? 'asc' : 'desc';
+		} else {
+			sortKey = key;
+			sortDir = DEFAULT_DIR[key];
+		}
+	}
+
+	function parseRecordScore(record: string): number {
+		const [w, l] = record.split('-').map(Number);
+		const wins = Number.isFinite(w) ? w : 0;
+		const losses = Number.isFinite(l) ? l : 0;
+		const total = wins + losses;
+		if (total === 0) return -1;
+		return wins / total + wins * 0.0001;
+	}
+
+	function parseStreakScore(streak: string | undefined): number {
+		if (!streak || streak === '—') return 0;
+		const num = Number(streak.slice(1));
+		if (!Number.isFinite(num)) return 0;
+		return streak.toUpperCase().startsWith('W') ? num : -num;
+	}
+
+	function compareRows(a: TeamStandingDto, b: TeamStandingDto): number {
+		let cmp = 0;
+		switch (sortKey) {
+			case 'rank':
+				cmp = a.rank - b.rank;
+				break;
+			case 'team':
+				cmp = `${a.city} ${a.name}`.localeCompare(`${b.city} ${b.name}`);
+				break;
+			case 'gamesBehind':
+				cmp = a.gamesBehind - b.gamesBehind;
+				break;
+			case 'wins':
+				cmp = a.wins - b.wins;
+				break;
+			case 'losses':
+				cmp = a.losses - b.losses;
+				break;
+			case 'winPct':
+				cmp = a.winPct - b.winPct;
+				break;
+			case 'lastTen':
+				cmp = parseRecordScore(a.lastTen) - parseRecordScore(b.lastTen);
+				break;
+			case 'streak':
+				cmp = parseStreakScore(a.streak) - parseStreakScore(b.streak);
+				break;
+			case 'played':
+				cmp = a.played - b.played;
+				break;
+			case 'homeRecord':
+				cmp = parseRecordScore(a.homeRecord) - parseRecordScore(b.homeRecord);
+				break;
+			case 'awayRecord':
+				cmp = parseRecordScore(a.awayRecord) - parseRecordScore(b.awayRecord);
+				break;
+		}
+		if (cmp === 0) {
+			return a.rank - b.rank;
+		}
+		return sortDir === 'asc' ? cmp : -cmp;
+	}
 
 	const combinedStandings = $derived.by(() => {
 		const merged = [...data.standings.east, ...data.standings.west].sort((a, b) => {
@@ -36,13 +134,17 @@
 		isCombined: boolean;
 		rows: TeamStandingDto[];
 	} => {
-		if (view === 'East') {
-			return { title: 'Conferencia Este', isCombined: false, rows: data.standings.east };
-		}
-		if (view === 'West') {
-			return { title: 'Conferencia Oeste', isCombined: false, rows: data.standings.west };
-		}
-		return { title: 'Tabla general NBA', isCombined: true, rows: combinedStandings };
+		const base =
+			view === 'East'
+				? { title: 'Conferencia Este', isCombined: false, rows: data.standings.east }
+				: view === 'West'
+					? { title: 'Conferencia Oeste', isCombined: false, rows: data.standings.west }
+					: { title: 'Tabla general NBA', isCombined: true, rows: combinedStandings };
+
+		return {
+			...base,
+			rows: [...base.rows].sort(compareRows),
+		};
 	});
 
 	function formatWinPct(value: number): string {
@@ -196,20 +298,73 @@
 				<table class="standings-table tabular-nums">
 					<thead>
 						<tr>
-							<th scope="col" class="col-rank">#</th>
-							<th scope="col" class="col-team">Equipo</th>
+							<th
+								scope="col"
+								class="col-rank"
+								aria-sort={sortKey === 'rank' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
+							>
+								<button
+									type="button"
+									class="sort-btn"
+									class:sort-btn--active={sortKey === 'rank'}
+									onclick={() => toggleSort('rank')}
+								>
+									<span>#</span>
+									{#if sortKey === 'rank'}
+										{#if sortDir === 'desc'}<ArrowDown size={11} aria-hidden="true" />{:else}<ArrowUp size={11} aria-hidden="true" />{/if}
+									{/if}
+								</button>
+							</th>
+							<th
+								scope="col"
+								class="col-team"
+								aria-sort={sortKey === 'team' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
+							>
+								<button
+									type="button"
+									class="sort-btn sort-btn--left"
+									class:sort-btn--active={sortKey === 'team'}
+									onclick={() => toggleSort('team')}
+								>
+									<span>Equipo</span>
+									{#if sortKey === 'team'}
+										{#if sortDir === 'desc'}<ArrowDown size={11} aria-hidden="true" />{:else}<ArrowUp size={11} aria-hidden="true" />{/if}
+									{/if}
+								</button>
+							</th>
 							{#if tableData.isCombined}
 								<th scope="col" class="col-conf" title="Conferencia">CONF</th>
 							{/if}
-							<th scope="col" class="col-stat col-dj-head" title="Diferencia de juegos respecto al líder">DJ</th>
-							<th scope="col" class="col-stat">PG</th>
-							<th scope="col" class="col-stat">PP</th>
-							<th scope="col" class="col-stat">%</th>
-							<th scope="col" class="col-record" title="Últimos 10 partidos (L10)">U10</th>
-							<th scope="col" class="col-stat" title="Racha actual">RAC</th>
-							<th scope="col" class="col-stat" title="Partidos jugados">PJ</th>
-							<th scope="col" class="col-record" title="Récord como local">LOC</th>
-							<th scope="col" class="col-record" title="Récord como visitante">VIS</th>
+							{#each [
+								{ key: 'gamesBehind', label: 'DJ', cls: 'col-stat col-dj-head', title: 'Diferencia de juegos respecto al líder' },
+								{ key: 'wins', label: 'PG', cls: 'col-stat', title: 'Partidos ganados' },
+								{ key: 'losses', label: 'PP', cls: 'col-stat', title: 'Partidos perdidos' },
+								{ key: 'winPct', label: '%', cls: 'col-stat', title: 'Porcentaje de victorias' },
+								{ key: 'lastTen', label: 'U10', cls: 'col-record', title: 'Últimos 10 partidos (L10)' },
+								{ key: 'streak', label: 'RAC', cls: 'col-stat', title: 'Racha actual' },
+								{ key: 'played', label: 'PJ', cls: 'col-stat', title: 'Partidos jugados' },
+								{ key: 'homeRecord', label: 'LOC', cls: 'col-record', title: 'Récord como local' },
+								{ key: 'awayRecord', label: 'VIS', cls: 'col-record', title: 'Récord como visitante' },
+							] as col (col.key)}
+								<th
+									scope="col"
+									class={col.cls}
+									title={col.title}
+									aria-sort={sortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
+								>
+									<button
+										type="button"
+										class="sort-btn"
+										class:sort-btn--active={sortKey === col.key}
+										onclick={() => toggleSort(col.key as SortKey)}
+									>
+										<span>{col.label}</span>
+										{#if sortKey === col.key}
+											{#if sortDir === 'desc'}<ArrowDown size={11} aria-hidden="true" />{:else}<ArrowUp size={11} aria-hidden="true" />{/if}
+										{/if}
+									</button>
+								</th>
+							{/each}
 						</tr>
 					</thead>
 					<tbody>
@@ -518,6 +673,31 @@
 		color: var(--color-muted);
 		text-transform: uppercase;
 		background-color: #071022;
+	}
+
+	.sort-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.2rem;
+		width: 100%;
+		padding: 0.15rem 0;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		text-transform: inherit;
+		cursor: pointer;
+		transition: color 0.12s ease;
+	}
+
+	.sort-btn--left {
+		justify-content: flex-start;
+	}
+
+	.sort-btn:hover,
+	.sort-btn--active {
+		color: var(--color-highlight);
 	}
 
 	.standings-table tbody tr:last-child td {

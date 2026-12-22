@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { ApiError } from '$lib/api/client';
+import { fetchTeamStatsSummary } from '$lib/services/stats-service';
 import {
 	fetchTeamById,
 	fetchTeamRecentGames,
@@ -14,12 +15,13 @@ export const load: PageLoad = async ({ fetch, params }) => {
 	}
 
 	try {
-		const [team, recentGames, roster] = await Promise.all([
+		const [team, recentGames, roster, teamStats] = await Promise.all([
 			fetchTeamById(id, { fetchFn: fetch }),
-			fetchTeamRecentGames(id, 10, { fetchFn: fetch }),
+			fetchTeamRecentGames(id, 5, { fetchFn: fetch }),
 			fetchTeamRoster(id, { fetchFn: fetch }),
+			fetchTeamStatsSummary(id, { fetchFn: fetch }).catch(() => null),
 		]);
-		return { team, recentGames, roster };
+		return { team, recentGames, roster, teamStats };
 	} catch (err) {
 		if (err instanceof ApiError) {
 			error(err.status, err.message);
