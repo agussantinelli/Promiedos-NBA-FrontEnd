@@ -26,3 +26,7 @@ Directrices para que el frontend se vea impecable en cualquier dispositivo.
 8. **UX/UI Adaptativa y Columnas Fijas en Tablas (`< 640px` y Desktop)**:
    - Toda tabla de datos (posiciones, divisiones, roster, boxscore de partido, líderes estadísticos) **DEBE variar su UX/UI en mobile** (`< 640px`) transformándose en tarjetas apiladas o grillas compactas legibles sin scroll horizontal forzado ni columnas apretadas, manteniendo la tabla completa únicamente desde `>= 640px`.
    - En desktop, todas las filas deben tener altura uniforme y `vertical-align: middle`, y **toda tabla multi-pestaña o multi-filtro** (como `Posiciones` o `Líderes`) **DEBE usar `table-layout: fixed` con anchos fijos** en cada columna para que ninguna columna salte ni cambie de tamaño al alternar entre opciones.
+9. **Orden Mobile de Cards y Filtros Compactos:**
+   - Cuando el orden visual en mobile difiera del orden en columnas desktop (por ejemplo `/teams/[id]`), usar `display: contents` en los contenedores de columna en `< 900px` junto con `order` explícito por card, restaurando `display: flex` en desktop.
+   - Las barras de pestañas con ≤ 8 filtros breves (como `Líderes`) deben caber en **un único renglón** en mobile (`flex-wrap: nowrap`, tipografía compacta) sin desbordar el viewport.
+   - En tarjetas mobile de estadísticas con ≥ 8 métricas, dividir en grillas simétricas de **4 columnas** (`repeat(4, minmax(0, 1fr))`) alineadas con el texto principal de la tarjeta, y fijar el ancho del bloque de franquicia para alinear escudos a la misma altura.
