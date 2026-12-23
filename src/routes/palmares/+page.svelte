@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     Award,
+    BookOpen,
     Calendar,
     ChevronDown,
     ChevronRight,
@@ -1366,6 +1367,13 @@
       {/if}
     </section>
   {/if}
+
+  <div class="palmares-shortcuts">
+    <a class="stories-shortcut" href={resolve('/history/stories')}>
+      <BookOpen size={15} strokeWidth={2} aria-hidden="true" />
+      <span>Explorar crónicas e historias NBA &amp; ABA</span>
+    </a>
+  </div>
 </section>
 
 <style>
@@ -1373,6 +1381,39 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+  }
+
+  .palmares-shortcuts {
+    display: flex;
+    width: 100%;
+    padding-top: var(--space-2);
+  }
+
+  .stories-shortcut {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-md);
+    background-color: rgba(37, 99, 235, 0.16);
+    border: 1px solid rgba(96, 165, 250, 0.4);
+    color: #bfdbfe;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  @media (min-width: 640px) {
+    .stories-shortcut {
+      width: auto;
+    }
+  }
+
+  .stories-shortcut:hover {
+    background-color: rgba(37, 99, 235, 0.28);
   }
 
   .history-controls {
