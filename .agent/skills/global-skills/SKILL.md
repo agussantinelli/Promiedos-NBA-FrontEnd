@@ -32,6 +32,7 @@ description: Catálogo central de skills de diseño y arquitectura frontend para
 21. **[env-config](../env-config/SKILL.md):** Prohibición de hardcodear variables/URLs de entorno en código y uso obligatorio de `.env`.
 22. **[eden-treaty](../eden-treaty/SKILL.md):** Uso obligatorio de `createApiClient` + `unwrapEdenResponse` (Eden Treaty) en cada llamada HTTP.
 23. **[canonical-urls](../canonical-urls/SKILL.md):** URLs canónicas con slugs descriptivos, redirección `302` y componente `BackLink` con historial real.
+24. **[live-polling](../live-polling/SKILL.md):** Polling adaptativo con `document.visibilityState`, `aria-live`, skeletons y reintentos locales.
 
 ## 🛠️ Uso
 

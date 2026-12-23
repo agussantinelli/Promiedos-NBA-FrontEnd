@@ -21,7 +21,10 @@ Directrices obligatorias para construir la UI de Promiedos-NBA con **Svelte 5** 
 1. **Context-Aware `fetch` Obligatorio:** En `+page.ts` / `+page.server.ts`, inyectar siempre el `fetch` recibido por `load({ fetch, params })` hacia `src/lib/services/`. Nunca usar `globalThis.fetch` dentro de `load` ni hacer `fetch` en `onMount`.
 2. **Errores Fatales (`error()`):** Para recursos principales faltantes (`404`) o fallos críticos (`5xx`), invocar `error(status, message)` de `@sveltejs/kit` para activar `+error.svelte`.
 3. **Streaming para Datos Secundarios:** Si una sección secundaria no es crítica para el primer pintado, retornar la promesa sin `await` en `load` y renderizarla con `{#await}` en `.svelte`.
-4. **Layouts y Error Boundary:** Layouts compartidos en `+layout.svelte` usando `{@render children()}`; errores en `+error.svelte`.
+4. **Navegación Segura (`resolve`) y Reactividad URL (`SvelteURLSearchParams`):**
+   - Todo `<a href={...}>` y `goto(...)` interno **DEBE** envolver la ruta con `resolve()` de `$app/paths` (`svelte/no-navigation-without-resolve`).
+   - En componentes `.svelte`, usar `SvelteURLSearchParams` de `svelte/reactivity` en lugar de `new URLSearchParams()` mutable (`svelte/prefer-svelte-reactivity`).
+5. **Layouts y Error Boundary:** Layouts compartidos en `+layout.svelte` usando `{@render children()}`; errores en `+error.svelte`.
 
 ## 🎨 Estilos
 
