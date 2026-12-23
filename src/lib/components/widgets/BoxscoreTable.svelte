@@ -1,8 +1,12 @@
 <script lang="ts">
+  import { SvelteSet } from 'svelte/reactivity';
   import { resolve } from '$app/paths';
   import TeamLogo from '$lib/components/common/TeamLogo.svelte';
   import { buildPlayerSlug, buildTeamSlug } from '$lib/utils/format-game';
-  import type { TeamGameBoxscoreDto } from '$lib/types/stats';
+  import type {
+    PlayerGameBoxscoreDto,
+    TeamGameBoxscoreDto,
+  } from '$lib/types/stats';
 
   interface Props {
     teamBoxscore: TeamGameBoxscoreDto;
@@ -58,7 +62,33 @@
     if (value > 0) return `+${value}`;
     return String(value);
   }
+
+  let failedPhotos = new SvelteSet<string>();
+
+  function handlePhotoError(url: string | null): void {
+    if (url) failedPhotos.add(url);
+  }
+
+  function getInitials(firstName: string, lastName: string): string {
+    return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
+  }
 </script>
+
+{#snippet playerAvatar(player: PlayerGameBoxscoreDto)}
+  {#if player.photoUrl && !failedPhotos.has(player.photoUrl)}
+    <img
+      class="player-avatar"
+      src={player.photoUrl}
+      alt={`${player.firstName} ${player.lastName}`}
+      loading="lazy"
+      onerror={() => handlePhotoError(player.photoUrl)}
+    />
+  {:else}
+    <span class="player-avatar player-avatar--fallback" aria-hidden="true">
+      {getInitials(player.firstName, player.lastName)}
+    </span>
+  {/if}
+{/snippet}
 
 <section class="boxscore" aria-labelledby={`box-${teamBoxscore.team.id}`}>
   <header class="boxscore__header">
@@ -95,6 +125,7 @@
               })}
             >
               <span class="player-name">
+                {@render playerAvatar(player)}
                 {player.firstName}
                 {player.lastName}
               </span>
@@ -167,6 +198,7 @@
               })}
             >
               <span class="player-name">
+                {@render playerAvatar(player)}
                 {player.firstName}
                 {player.lastName}
               </span>
@@ -299,6 +331,7 @@
                   })}
                 >
                   <span class="player-name">
+                    {@render playerAvatar(player)}
                     {player.firstName}
                     {player.lastName}
                   </span>
@@ -346,6 +379,7 @@
                   })}
                 >
                   <span class="player-name">
+                    {@render playerAvatar(player)}
                     {player.firstName}
                     {player.lastName}
                   </span>
@@ -603,6 +637,40 @@
 
   .player-link:hover {
     color: var(--color-highlight);
+  }
+
+  .player-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .player-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center top;
+    flex-shrink: 0;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--color-border);
+  }
+
+  .player-avatar--fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    font-weight: 800;
+    color: var(--color-muted);
+  }
+
+  .totals-row th,
+  .totals-row td {
+    border-top: 2px solid var(--color-border);
+    background-color: rgba(15, 23, 42, 0.85);
+    font-weight: 800;
+    color: var(--color-pure-white);
   }
 
   .player-pos {
