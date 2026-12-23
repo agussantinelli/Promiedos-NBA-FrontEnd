@@ -732,27 +732,29 @@
                       </a>
                     {/if}
                     {#if item.lineup.length > 0}
-                      <button
-                        type="button"
-                        class="final-btn"
-                        aria-expanded={isExpanded}
-                        onclick={() => toggleLineup(item.id)}
-                      >
-                        <span>Quinteto</span>
-                        {#if isExpanded}
-                          <ChevronDown
-                            size={14}
-                            strokeWidth={2}
-                            aria-hidden="true"
-                          />
-                        {:else}
-                          <ChevronRight
-                            size={14}
-                            strokeWidth={2}
-                            aria-hidden="true"
-                          />
-                        {/if}
-                      </button>
+                      <div class="champ-card__lineup-action">
+                        <button
+                          type="button"
+                          class="final-btn"
+                          aria-expanded={isExpanded}
+                          onclick={() => toggleLineup(item.id)}
+                        >
+                          <span>Quinteto</span>
+                          {#if isExpanded}
+                            <ChevronDown
+                              size={14}
+                              strokeWidth={2}
+                              aria-hidden="true"
+                            />
+                          {:else}
+                            <ChevronRight
+                              size={14}
+                              strokeWidth={2}
+                              aria-hidden="true"
+                            />
+                          {/if}
+                        </button>
+                      </div>
                     {/if}
                   </div>
                 </div>
@@ -821,7 +823,11 @@
                         {/if}
                         {#if item.finalsMvpStats}
                           <p class="champ-extra-line tabular-nums">
-                            <strong>Stats FMVP:</strong>
+                            <strong>
+                              Stats FMVP{item.finalsMvp
+                                ? ` (${item.finalsMvp.firstName} ${item.finalsMvp.lastName})`
+                                : ''}:
+                            </strong>
                             {item.finalsMvpStats}
                           </p>
                         {/if}
@@ -1614,14 +1620,24 @@
     justify-content: center;
     gap: 0.35rem;
     min-height: 30px;
-    padding: 0.2rem 0.7rem;
+    max-width: 100%;
+    padding: 0.22rem 0.75rem;
     border-radius: 999px;
-    background-color: rgba(251, 191, 36, 0.14);
-    border: 1px solid rgba(251, 191, 36, 0.38);
-    color: #fde68a;
+    background: linear-gradient(
+      180deg,
+      rgba(251, 191, 36, 0.22),
+      rgba(217, 119, 6, 0.14)
+    );
+    border: 1px solid rgba(251, 191, 36, 0.48);
+    box-shadow: inset 0 1px 0 rgba(254, 243, 199, 0.14);
+    color: #fef3c7;
     font-size: 0.75rem;
-    font-weight: 600;
+    font-weight: 700;
     text-decoration: none;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      transform 0.15s ease;
   }
 
   .fmvp-pill span {
@@ -1631,7 +1647,13 @@
   }
 
   .fmvp-pill:hover {
-    background-color: rgba(251, 191, 36, 0.24);
+    background: linear-gradient(
+      180deg,
+      rgba(251, 191, 36, 0.32),
+      rgba(217, 119, 6, 0.22)
+    );
+    border-color: rgba(251, 191, 36, 0.72);
+    transform: translateY(-1px);
   }
 
   .final-btn {
@@ -1652,6 +1674,39 @@
 
   .final-btn:hover {
     background-color: rgba(37, 99, 235, 0.32);
+  }
+
+  .champ-card__lineup-action {
+    display: inline-flex;
+  }
+
+  @media (max-width: 639px) {
+    .fmvp-pill {
+      flex: 1 1 0;
+      min-height: 36px;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.8rem;
+    }
+
+    .series-badge {
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.7rem;
+      font-size: 0.8rem;
+    }
+
+    .champ-card__lineup-action {
+      flex-basis: 100%;
+    }
+
+    .final-btn {
+      width: 100%;
+      justify-content: center;
+      min-height: 38px;
+      padding: 0.4rem 0.85rem;
+      font-size: 0.8rem;
+    }
   }
 
   .lineup-drawer {
