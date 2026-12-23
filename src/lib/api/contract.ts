@@ -272,6 +272,15 @@ export type PromiedosApi = Elysia<
             response: { 200: AwardEntryDto[] };
           };
         };
+        'all-nba': {
+          get: {
+            body: unknown;
+            params: Record<never, string>;
+            query: unknown;
+            headers: unknown;
+            response: { 200: AwardEntryDto[] };
+          };
+        };
         'fact-of-the-day': {
           get: {
             body: unknown;

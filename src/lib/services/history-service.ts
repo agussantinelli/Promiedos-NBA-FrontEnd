@@ -55,6 +55,14 @@ export async function fetchHistoryAllStar(
   return unwrapEdenResponse(result);
 }
 
+export async function fetchHistoryAllNba(
+  options: ApiRequestOptions = {},
+): Promise<AwardEntryDto[]> {
+  const api = createApiClient(options);
+  const result = await api.api.history['all-nba'].get();
+  return unwrapEdenResponse(result);
+}
+
 export async function fetchFactOfTheDay(
   options: ApiRequestOptions = {},
 ): Promise<DailyFactDto> {
