@@ -1681,6 +1681,10 @@
   }
 
   @media (max-width: 639px) {
+    .champ-card__right {
+      width: 100%;
+    }
+
     .fmvp-pill {
       flex: 1 1 0;
       min-height: 36px;
