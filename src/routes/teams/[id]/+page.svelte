@@ -8,6 +8,7 @@
     Shield,
     Trophy,
   } from '@lucide/svelte';
+  import { SvelteSet } from 'svelte/reactivity';
   import { resolve } from '$app/paths';
   import BackLink from '$lib/components/common/BackLink.svelte';
   import Badge from '$lib/components/common/Badge.svelte';
@@ -24,6 +25,11 @@
 
   let activeSection = $state<'overview' | 'history'>('overview');
   let expandedTitleIds = $state<Record<number, boolean>>({});
+  let failedPhotos = new SvelteSet<string>();
+
+  function handlePhotoError(url: string | null): void {
+    if (url) failedPhotos.add(url);
+  }
 
   function toggleTitleLineup(id: number): void {
     expandedTitleIds = {
@@ -33,6 +39,23 @@
   }
 
   const visibleGames = $derived(data.recentGames.slice(0, 5));
+
+  function toStringArray(
+    value: string[] | string | null | undefined,
+  ): string[] {
+    if (Array.isArray(value)) return value;
+    if (typeof value === 'string') {
+      try {
+        const parsed: unknown = JSON.parse(value);
+        return Array.isArray(parsed)
+          ? parsed.filter((item): item is string => typeof item === 'string')
+          : [];
+      } catch {
+        return [];
+      }
+    }
+    return [];
+  }
 
   function formatShortDate(iso: string): string {
     const date = new Date(iso);
@@ -279,12 +302,13 @@
                   <span class="jersey-tag tabular-nums">
                     {player.jerseyNumber ?? '—'}
                   </span>
-                  {#if player.photoUrl}
+                  {#if player.photoUrl && !failedPhotos.has(player.photoUrl)}
                     <img
                       class="roster-avatar"
                       src={player.photoUrl}
                       alt={`${player.firstName} ${player.lastName}`}
                       loading="lazy"
+                      onerror={() => handlePhotoError(player.photoUrl)}
                     />
                   {:else}
                     <span
@@ -390,12 +414,13 @@
                           <span class="jersey-tag tabular-nums">
                             {player.jerseyNumber ?? '—'}
                           </span>
-                          {#if player.photoUrl}
+                          {#if player.photoUrl && !failedPhotos.has(player.photoUrl)}
                             <img
                               class="roster-avatar"
                               src={player.photoUrl}
                               alt={`${player.firstName} ${player.lastName}`}
                               loading="lazy"
+                              onerror={() => handlePhotoError(player.photoUrl)}
                             />
                           {:else}
                             <span
@@ -540,6 +565,8 @@
     <div class="history-section">
       {#if data.teamHistory?.profile}
         {@const profile = data.teamHistory.profile}
+        {@const previousNames = toStringArray(profile.previousNames)}
+        {@const rivals = toStringArray(profile.rivals)}
         <section class="panel" aria-labelledby="identity-heading">
           <div class="panel__header">
             <h2 id="identity-heading" class="panel__title">
@@ -585,24 +612,24 @@
               {profile.idiosyncrasy}
             </p>
 
-            {#if profile.previousNames.length > 0}
+            {#if previousNames.length > 0}
               <div class="identity-tags">
                 <span class="identity-tags__label">
                   Denominaciones previas:
                 </span>
                 <div class="chips-row">
-                  {#each profile.previousNames as prevName (prevName)}
+                  {#each previousNames as prevName, idx (`${prevName}-${idx}`)}
                     <span class="history-chip">{prevName}</span>
                   {/each}
                 </div>
               </div>
             {/if}
 
-            {#if profile.rivals.length > 0}
+            {#if rivals.length > 0}
               <div class="identity-tags">
                 <span class="identity-tags__label">Rivales clásicos:</span>
                 <div class="chips-row">
-                  {#each profile.rivals as rival (rival)}
+                  {#each rivals as rival, idx (`${rival}-${idx}`)}
                     <span class="history-chip history-chip--rival">
                       {rival}
                     </span>
@@ -771,12 +798,13 @@
                 })}
               >
                 <div class="hof-card__head">
-                  {#if legend.photoUrl}
+                  {#if legend.photoUrl && !failedPhotos.has(legend.photoUrl)}
                     <img
                       class="hof-card__avatar"
                       src={legend.photoUrl}
                       alt={`${legend.firstName} ${legend.lastName}`}
                       loading="lazy"
+                      onerror={() => handlePhotoError(legend.photoUrl)}
                     />
                   {:else}
                     <span class="hof-card__initials" aria-hidden="true">
@@ -802,6 +830,165 @@
           </div>
         {/if}
       </section>
+
+      {#if (data.teamHistory?.retiredJerseys?.length ?? 0) > 0}
+        <section class="panel" aria-labelledby="retired-jerseys-heading">
+          <div class="panel__header">
+            <h2 id="retired-jerseys-heading" class="panel__title">
+              Dorsales Retirados ({data.teamHistory?.retiredJerseys?.length ??
+                0})
+            </h2>
+          </div>
+          <div class="jerseys-grid">
+            {#each data.teamHistory?.retiredJerseys ?? [] as jersey (jersey.id)}
+              {#if jersey.playerId}
+                <a
+                  class="jersey-card jersey-card--link"
+                  href={resolve('/players/[id]', {
+                    id: buildPlayerSlug({
+                      id: jersey.playerId,
+                      firstName: jersey.honoreeName,
+                      lastName: '',
+                    }),
+                  })}
+                >
+                  <span class="jersey-card__num tabular-nums">
+                    #{jersey.jerseyNumber}
+                  </span>
+                  <div class="jersey-card__info">
+                    <span class="jersey-card__name">{jersey.honoreeName}</span>
+                    <span class="jersey-card__meta tabular-nums">
+                      {jersey.retiredYear
+                        ? `Retirado ${jersey.retiredYear}`
+                        : jersey.role}
+                    </span>
+                  </div>
+                </a>
+              {:else}
+                <div class="jersey-card">
+                  <span class="jersey-card__num tabular-nums">
+                    #{jersey.jerseyNumber}
+                  </span>
+                  <div class="jersey-card__info">
+                    <span class="jersey-card__name">{jersey.honoreeName}</span>
+                    <span class="jersey-card__meta tabular-nums">
+                      {jersey.retiredYear
+                        ? `Retirado ${jersey.retiredYear}`
+                        : jersey.role}
+                    </span>
+                  </div>
+                </div>
+              {/if}
+            {/each}
+          </div>
+        </section>
+      {/if}
+
+      {#if (data.teamHistory?.relocations?.length ?? 0) > 0}
+        <section class="panel" aria-labelledby="relocations-heading">
+          <div class="panel__header">
+            <h2 id="relocations-heading" class="panel__title">
+              Línea de Tiempo y Relocalizaciones
+            </h2>
+          </div>
+          <div class="relocations-list">
+            {#each data.teamHistory?.relocations ?? [] as rel (rel.id)}
+              <div class="relocation-row">
+                <span class="relocation-row__years tabular-nums">
+                  {rel.startYear}–{rel.endYear ?? 'Presente'}
+                </span>
+                <div class="relocation-row__body">
+                  <p class="relocation-row__title">
+                    {rel.teamName} · <span class="muted">{rel.city}</span>
+                  </p>
+                  <p class="relocation-row__meta">
+                    {rel.leagueAtTime}{rel.arenaName
+                      ? ` · ${rel.arenaName}`
+                      : ''}
+                  </p>
+                  {#if rel.notes}
+                    <p class="relocation-row__notes">{rel.notes}</p>
+                  {/if}
+                </div>
+              </div>
+            {/each}
+          </div>
+        </section>
+      {/if}
+
+      {#if (data.teamHistory?.historicalLogos?.length ?? 0) > 0}
+        <section class="panel" aria-labelledby="logos-heading">
+          <div class="panel__header">
+            <h2 id="logos-heading" class="panel__title">Escudos Históricos</h2>
+          </div>
+          <div class="logos-grid">
+            {#each data.teamHistory?.historicalLogos ?? [] as eraLogo (eraLogo.id)}
+              <article class="logo-era-card">
+                <div class="logo-era-card__head">
+                  <img
+                    class="logo-era-card__img"
+                    src={eraLogo.logoUrl}
+                    alt={eraLogo.eraLabel}
+                    loading="lazy"
+                  />
+                  <div>
+                    <p class="logo-era-card__title">{eraLogo.eraLabel}</p>
+                    <p class="logo-era-card__years tabular-nums">
+                      {eraLogo.startYear}–{eraLogo.endYear ?? 'Presente'}
+                    </p>
+                  </div>
+                </div>
+                <p class="logo-era-card__desc">{eraLogo.description}</p>
+              </article>
+            {/each}
+          </div>
+        </section>
+      {/if}
+
+      {#if (data.teamHistory?.rivalries?.length ?? 0) > 0}
+        <section class="panel" aria-labelledby="rivalries-heading">
+          <div class="panel__header">
+            <h2 id="rivalries-heading" class="panel__title">
+              Rivalidades Clásicas
+            </h2>
+          </div>
+          <div class="rivalries-grid">
+            {#each data.teamHistory?.rivalries ?? [] as rivalry (rivalry.id)}
+              <article class="rivalry-card">
+                <div class="rivalry-card__top">
+                  <a
+                    class="rivalry-card__opponent"
+                    href={resolve('/teams/[id]', {
+                      id: buildTeamSlug(rivalry.opponent),
+                    })}
+                  >
+                    <TeamLogo
+                      src={rivalry.opponent.logoUrl}
+                      name={`${rivalry.opponent.city} ${rivalry.opponent.name}`}
+                      size="sm"
+                      decorative={true}
+                    />
+                    <span>
+                      vs. {rivalry.opponent.city}
+                      {rivalry.opponent.name}
+                    </span>
+                  </a>
+                  <span class="rivalry-card__series tabular-nums">
+                    {rivalry.playoffSeriesCount} series PO
+                  </span>
+                </div>
+                <h3 class="rivalry-card__title">{rivalry.title}</h3>
+                <p class="rivalry-card__era">{rivalry.eraPeak}</p>
+                <p class="rivalry-card__summary">{rivalry.summary}</p>
+                <p class="rivalry-card__moment">
+                  <strong>Momento icónico:</strong>
+                  {rivalry.signatureMoment}
+                </p>
+              </article>
+            {/each}
+          </div>
+        </section>
+      {/if}
     </div>
   {/if}
 </article>
@@ -1528,7 +1715,185 @@
     color: var(--color-loss, #f87171);
   }
 
+  .jerseys-grid,
+  .logos-grid,
+  .rivalries-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .jersey-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    background-color: rgba(6, 14, 29, 0.7);
+    border: 1px solid var(--color-border);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .jersey-card--link:hover {
+    border-color: rgba(251, 191, 36, 0.5);
+  }
+
+  .jersey-card__num {
+    min-width: 42px;
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #fbbf24;
+  }
+
+  .jersey-card__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .jersey-card__name {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--color-pure-white);
+  }
+
+  .jersey-card__meta {
+    font-size: 0.74rem;
+    color: var(--color-muted);
+  }
+
+  .relocations-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+  }
+
+  .relocation-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    background-color: rgba(6, 14, 29, 0.7);
+    border: 1px solid var(--color-border);
+  }
+
+  .relocation-row__years {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #fde68a;
+  }
+
+  .relocation-row__title {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--color-pure-white);
+  }
+
+  .relocation-row__meta,
+  .relocation-row__notes {
+    margin: 0.15rem 0 0;
+    font-size: 0.78rem;
+    color: var(--color-muted);
+  }
+
+  .logo-era-card,
+  .rivalry-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    background-color: rgba(6, 14, 29, 0.7);
+    border: 1px solid var(--color-border);
+  }
+
+  .logo-era-card__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .logo-era-card__img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .logo-era-card__title {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--color-pure-white);
+  }
+
+  .logo-era-card__years {
+    margin: 0.1rem 0 0;
+    font-size: 0.74rem;
+    color: #93c5fd;
+  }
+
+  .logo-era-card__desc,
+  .rivalry-card__summary,
+  .rivalry-card__moment {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--color-muted);
+  }
+
+  .rivalry-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .rivalry-card__opponent {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #93c5fd;
+    text-decoration: none;
+  }
+
+  .rivalry-card__opponent:hover {
+    text-decoration: underline;
+  }
+
+  .rivalry-card__series {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #fde68a;
+  }
+
+  .rivalry-card__title {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--color-pure-white);
+  }
+
+  .rivalry-card__era {
+    margin: 0;
+    font-size: 0.74rem;
+    color: var(--color-muted);
+  }
+
   @media (min-width: 640px) {
+    .jerseys-grid,
+    .logos-grid,
+    .rivalries-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .team-hero__identity {
       flex-direction: row;
       align-items: center;
