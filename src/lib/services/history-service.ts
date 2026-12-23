@@ -7,9 +7,11 @@ import type {
   AwardEntryDto,
   ChampionshipDto,
   DailyFactDto,
+  HistoricalStoryDto,
   HistoryLeagueFilter,
   PalmaresEntryDto,
   PlayerHistoryDto,
+  StoriesFilter,
   TeamHallOfFameDto,
   TeamHistoryDto,
 } from '$lib/types/history';
@@ -104,5 +106,23 @@ export async function fetchTeamHallOfFame(
 ): Promise<TeamHallOfFameDto[]> {
   const api = createApiClient(options);
   const result = await api.api.teams({ id: teamId })['hall-of-fame'].get();
+  return unwrapEdenResponse(result);
+}
+
+export async function fetchHistoryStories(
+  filters: StoriesFilter = {},
+  options: ApiRequestOptions = {},
+): Promise<HistoricalStoryDto[]> {
+  const api = createApiClient(options);
+  const result = await api.api.history.stories.get({ query: filters });
+  return unwrapEdenResponse(result);
+}
+
+export async function fetchHistoryStoryBySlug(
+  slug: string,
+  options: ApiRequestOptions = {},
+): Promise<HistoricalStoryDto> {
+  const api = createApiClient(options);
+  const result = await api.api.history.stories({ slug }).get();
   return unwrapEdenResponse(result);
 }

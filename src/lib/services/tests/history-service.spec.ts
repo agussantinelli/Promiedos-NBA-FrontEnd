@@ -8,6 +8,8 @@ import {
   fetchHistoryHallOfFame,
   fetchHistoryMvps,
   fetchHistoryPalmares,
+  fetchHistoryStories,
+  fetchHistoryStoryBySlug,
   fetchPlayerHistory,
   fetchTeamHallOfFame,
   fetchTeamHistory,
@@ -103,6 +105,38 @@ describe('history-service', () => {
     expect(fact.year).toBe(1962);
     expect(fetchFact.mock.calls[0]?.[0]).toBe(
       'http://api.test/api/history/fact-of-the-day',
+    );
+
+    const fetchStories = createJsonFetch([]);
+    await fetchHistoryStories(
+      { category: 'FUSION_ABA' },
+      { fetchFn: fetchStories, baseUrl: 'http://api.test' },
+    );
+    expect(fetchStories.mock.calls[0]?.[0]).toBe(
+      'http://api.test/api/history/stories?category=FUSION_ABA',
+    );
+
+    const fetchStory = createJsonFetch({
+      id: 1,
+      slug: 'fusion-nba-aba-1976-y-hermanos-silna',
+      title: 'La Fusión NBA-ABA',
+      category: 'FUSION_ABA',
+      era: '1970s',
+      league: 'BOTH',
+      year: 1976,
+      summary: 'Resumen',
+      bodyMarkdown: 'Texto',
+      relatedTeamIds: [],
+      relatedTeams: [],
+      featured: true,
+    });
+    const story = await fetchHistoryStoryBySlug(
+      'fusion-nba-aba-1976-y-hermanos-silna',
+      { fetchFn: fetchStory, baseUrl: 'http://api.test' },
+    );
+    expect(story.slug).toBe('fusion-nba-aba-1976-y-hermanos-silna');
+    expect(fetchStory.mock.calls[0]?.[0]).toBe(
+      'http://api.test/api/history/stories/fusion-nba-aba-1976-y-hermanos-silna',
     );
   });
 
