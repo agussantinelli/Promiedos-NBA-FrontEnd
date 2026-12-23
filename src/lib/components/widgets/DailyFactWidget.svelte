@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { ArrowRight, CalendarClock, Sparkles } from '@lucide/svelte';
-  import { resolve } from '$app/paths';
+  import { CalendarClock, Sparkles } from '@lucide/svelte';
   import type { DailyFactDto } from '$lib/types/history';
 
   let { fact }: { fact: DailyFactDto | null } = $props();
