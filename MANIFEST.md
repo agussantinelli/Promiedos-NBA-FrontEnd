@@ -118,7 +118,7 @@ flowchart LR
 | **Partidos, Vivo y Dato del Día** | `/` (Dashboard + *Dato del día*), `/games/[id]` | `GET /api/games/today`, `/by-date`, `/live`, `/:id`, `/api/history/fact-of-the-day` | Fase 2 / 3 / 5 / 6 |
 | **Franquicias y Posiciones** | `/standings` (conferencias + divisiones), `/teams/[id]`, `/teams/[id]/games` | `GET /api/standings`, `/api/teams`, `/:id`, `/:id/stats`, `/:id/hall-of-fame` | Fase 2 / 3 / 5 / 7 |
 | **Jugadores, Líderes y Noticias** | `/stats`, `/news`, `/players/[id]` | `GET /api/stats/leaders`, `/api/news`, `/api/players/:id`, `/:id/stats` | Fase 2 / 6 / 7 |
-| **Historia y Premios** | `/history`, `/palmares`, `/history/stories` (NBA + ABA, quintetos, HoF) | `GET /api/history/mvps`, `/champions?league=nba\|aba`, `/hall-of-fame`, `/stories` | Fase 8–12 |
+| **Historia y Premios** | `/history`, `/palmares`, `/history/stories` (NBA + ABA, quintetos, HoF) | `GET /api/history/mvps`, `/champions`, `/palmares`, `/hall-of-fame`, `/all-star`, `/fact-of-the-day`, `/api/teams/:id/history` | Fase 8.1 ✅ / 8.2–12 ⬜ |
 
 ---
 
@@ -134,7 +134,7 @@ flowchart LR
 | **Fase 5** | Datos Reales en Vivo, Standings y Seeding | Cero datos hardcodeados: standings y partidos en tiempo real, seeding completo en PostgreSQL, `NbaDataProvider` y `CacheStore` TTL. | ✅ Completada |
 | **Fase 6** | Boxscores, Jugadores, Stats y Broadcasters | Migraciones `006`–`008` (`boxscores`, `team_season_stats`, `broadcasters`), `stats-math.ts` (`Stocks`), `ORtg`/`DRtg`/`Net Rtg`/`Pace`, `/players`, `/stats` (`TC%`/`3P%`) y `BoxscoreTable`. | ✅ Completada |
 | **Fase 7** | Tiempo Real UI, Noticias y Resiliencia | Polling con `document.visibilityState`, `aria-live`, portal `/news`, skeletons, estados vacíos, reintentos y `Navbar` de 4 pestañas. | ✅ Completada |
-| **Fase 8** | Archivo Histórico, Palmarés y Hall of Fame | Migración `009` (`awards`, `championships`, `championship_lineups`, `team_hall_of_fame`, `daily_facts`), `/history`, `/palmares`, *Dato del día* y pestaña `Historia`. | ⬜ Pendiente |
+| **Fase 8** | Archivo Histórico, Palmarés y Hall of Fame | Migraciones `009`–`010`, `db:seed-history` (`src/db/history/`), `/api/history/*`, `/api/teams/:id/history`, `/history`, `/palmares`, *Dato del día* y pestaña `Historia`. | 🟡 8.1 BE ✅ / 8.2 FE ⬜ |
 | **Fase 9** | Trayectoria de Jugadores, MVP Tracker y Mapa | Migración `010` (bio completa + coords), `/players/:id/awards` y `trajectory`, **MVP Tracker**, mapa interactivo y pestaña `Estadio` + auditoría WCAG 2.1. | ⬜ Pendiente |
 | **Fase 10** | Equipos Históricos Icónicos y Top 3 Leyendas | Migración `011` (`iconic_squads`, `franchise_legends`), pestaña **Equipos Históricos** y **Mejor Jugador + Top 3** en `/teams/[id]`. | ⬜ Pendiente |
 | **Fase 11** | Crónicas, Mejores Historias y Datos Curiosos NBA/ABA | Migración `012` (`historical_stories`), relatos curados en español (fusión NBA–ABA 1976, Atenas 2004, Shai×PG/Kawhi, veto CP3, Kobe, Magic) en `/history/stories`. | ⬜ Pendiente |
