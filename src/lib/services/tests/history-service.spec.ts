@@ -1,12 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   fetchFactOfTheDay,
+  fetchHistoryAllDefensive,
   fetchHistoryAllNba,
   fetchHistoryAllStar,
   fetchHistoryChampions,
   fetchHistoryHallOfFame,
   fetchHistoryMvps,
   fetchHistoryPalmares,
+  fetchPlayerHistory,
   fetchTeamHallOfFame,
   fetchTeamHistory,
 } from '$lib/services/history-service';
@@ -55,6 +57,33 @@ describe('history-service', () => {
     expect(fetchAllNba.mock.calls[0]?.[0]).toBe(
       'http://api.test/api/history/all-nba',
     );
+
+    const fetchAllDef = createJsonFetch([]);
+    await fetchHistoryAllDefensive({
+      fetchFn: fetchAllDef,
+      baseUrl: 'http://api.test',
+    });
+    expect(fetchAllDef.mock.calls[0]?.[0]).toBe(
+      'http://api.test/api/history/all-defensive',
+    );
+
+    const fetchPlHist = createJsonFetch({
+      playerId: 10,
+      isActive: true,
+      era: 'NBA',
+      awards: [],
+      records: [],
+      retiredJerseys: [],
+      championshipAppearances: [],
+    });
+    const plHist = await fetchPlayerHistory(10, {
+      fetchFn: fetchPlHist,
+      baseUrl: 'http://api.test',
+    });
+    expect(fetchPlHist.mock.calls[0]?.[0]).toBe(
+      'http://api.test/api/players/10/history',
+    );
+    expect(plHist.playerId).toBe(10);
 
     const fetchFact = createJsonFetch({
       id: 1,

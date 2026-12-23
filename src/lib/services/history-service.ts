@@ -9,6 +9,7 @@ import type {
   DailyFactDto,
   HistoryLeagueFilter,
   PalmaresEntryDto,
+  PlayerHistoryDto,
   TeamHallOfFameDto,
   TeamHistoryDto,
 } from '$lib/types/history';
@@ -60,6 +61,23 @@ export async function fetchHistoryAllNba(
 ): Promise<AwardEntryDto[]> {
   const api = createApiClient(options);
   const result = await api.api.history['all-nba'].get();
+  return unwrapEdenResponse(result);
+}
+
+export async function fetchHistoryAllDefensive(
+  options: ApiRequestOptions = {},
+): Promise<AwardEntryDto[]> {
+  const api = createApiClient(options);
+  const result = await api.api.history['all-defensive'].get();
+  return unwrapEdenResponse(result);
+}
+
+export async function fetchPlayerHistory(
+  playerId: number,
+  options: ApiRequestOptions = {},
+): Promise<PlayerHistoryDto> {
+  const api = createApiClient(options);
+  const result = await api.api.players({ id: playerId }).history.get();
   return unwrapEdenResponse(result);
 }
 

@@ -6,6 +6,7 @@ import type {
   DailyFactDto,
   HistoryLeagueFilter,
   PalmaresEntryDto,
+  PlayerHistoryDto,
   TeamHallOfFameDto,
   TeamHistoryDto,
 } from '$lib/types/history';
@@ -195,6 +196,15 @@ export type PromiedosApi = Elysia<
               response: { 200: PlayerSeasonStatsDto };
             };
           };
+          history: {
+            get: {
+              body: unknown;
+              params: { id: number };
+              query: unknown;
+              headers: unknown;
+              response: { 200: PlayerHistoryDto };
+            };
+          };
         }
       >;
       standings: {
@@ -273,6 +283,15 @@ export type PromiedosApi = Elysia<
           };
         };
         'all-nba': {
+          get: {
+            body: unknown;
+            params: Record<never, string>;
+            query: unknown;
+            headers: unknown;
+            response: { 200: AwardEntryDto[] };
+          };
+        };
+        'all-defensive': {
           get: {
             body: unknown;
             params: Record<never, string>;
