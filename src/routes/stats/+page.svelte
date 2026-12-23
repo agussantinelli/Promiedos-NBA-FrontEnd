@@ -15,7 +15,7 @@
     { key: 'ppg', label: 'PPG' },
     { key: 'apg', label: 'APG' },
     { key: 'rpg', label: 'RPG' },
-    { key: 'stocks', label: 'Stocks' },
+    { key: 'stocks', label: 'STK' },
     { key: 'spg', label: 'SPG' },
     { key: 'bpg', label: 'BPG' },
     { key: 'fgPct', label: 'TC%' },

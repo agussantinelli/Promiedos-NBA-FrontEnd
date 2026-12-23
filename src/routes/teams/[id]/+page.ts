@@ -1,6 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
 import { ApiError } from '$lib/api/client';
+import { fetchTodayGames } from '$lib/services/game-service';
 import {
   fetchHistoryStories,
   fetchTeamHistory,
@@ -26,8 +27,9 @@ export const load: PageLoad = async ({ fetch, params }) => {
   let teamStats;
   let teamHistory;
   let stories;
+  let todayData;
   try {
-    [team, recentGames, roster, teamStats, teamHistory, stories] =
+    [team, recentGames, roster, teamStats, teamHistory, stories, todayData] =
       await Promise.all([
         fetchTeamById(id, { fetchFn: fetch }),
         fetchTeamRecentGames(id, 5, { fetchFn: fetch }),
@@ -35,6 +37,10 @@ export const load: PageLoad = async ({ fetch, params }) => {
         fetchTeamStatsSummary(id, { fetchFn: fetch }).catch(() => null),
         fetchTeamHistory(id, { fetchFn: fetch }).catch(() => null),
         fetchHistoryStories({ teamId: id }, { fetchFn: fetch }).catch(() => []),
+        fetchTodayGames({ fetchFn: fetch }).catch(() => ({
+          date: '',
+          games: [],
+        })),
       ]);
   } catch (err) {
     if (err instanceof ApiError) {
@@ -48,5 +54,19 @@ export const load: PageLoad = async ({ fetch, params }) => {
     redirect(302, resolve('/teams/[id]', { id: canonicalSlug }));
   }
 
-  return { team, recentGames, roster, teamStats, teamHistory, stories };
+  const liveGame =
+    todayData.games.find(
+      (g) =>
+        g.status === 'live' && (g.homeTeam.id === id || g.awayTeam.id === id),
+    ) ?? null;
+
+  return {
+    team,
+    recentGames,
+    roster,
+    teamStats,
+    teamHistory,
+    stories,
+    liveGame,
+  };
 };

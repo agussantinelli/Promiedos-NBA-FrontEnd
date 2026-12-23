@@ -129,6 +129,21 @@
   <BackLink fallbackHref={resolve('/standings')} />
 
   <header class="team-hero">
+    {#if data.liveGame}
+      {@const liveOpponent =
+        data.liveGame.homeTeam.id === data.team.id
+          ? data.liveGame.awayTeam
+          : data.liveGame.homeTeam}
+      <a
+        class="live-badge-link"
+        href={resolve('/games/[id]', {
+          id: buildGameSlug(data.liveGame),
+        })}
+      >
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>PLAYING vs {liveOpponent.abbreviation}</span>
+      </a>
+    {/if}
     <div class="team-hero__identity">
       <TeamLogo
         src={data.team.logoUrl}
@@ -195,7 +210,58 @@
               Sin partidos finalizados registrados para esta franquicia.
             </p>
           {:else}
-            <div class="table-wrap">
+            <div class="recent-mobile">
+              {#each visibleGames as game (game.gameId)}
+                <a
+                  class="recent-mobile__row"
+                  href={resolve('/games/[id]', {
+                    id: buildGameSlug({
+                      id: game.gameId,
+                      awayTeam: game.isHome ? game.opponent : data.team,
+                      homeTeam: game.isHome ? data.team : game.opponent,
+                      scheduledAt: game.scheduledAt,
+                    }),
+                  })}
+                >
+                  <div class="recent-mobile__top">
+                    <div class="recent-mobile__left">
+                      <span class="recent-mobile__date tabular-nums">
+                        {formatShortDate(game.scheduledAt)} · {game.isHome
+                          ? 'L'
+                          : 'V'}
+                      </span>
+                      <TeamLogo
+                        src={game.opponent.logoUrl}
+                        name={game.opponent.name}
+                        size="sm"
+                        decorative={true}
+                      />
+                      <strong class="recent-mobile__opp">
+                        {game.opponent.name}
+                      </strong>
+                    </div>
+                    <span
+                      class="result-pill tabular-nums"
+                      class:win={game.result === 'W'}
+                      class:loss={game.result === 'L'}
+                    >
+                      {game.teamScore}-{game.opponentScore}
+                    </span>
+                  </div>
+                  {#if game.topScorer}
+                    <p class="recent-mobile__scorer tabular-nums">
+                      Máx. anotador:
+                      <strong>
+                        {game.topScorer.firstName.charAt(0)}.
+                        {game.topScorer.lastName} ({game.topScorer.points})
+                      </strong>
+                    </p>
+                  {/if}
+                </a>
+              {/each}
+            </div>
+
+            <div class="table-wrap recent-table-wrap">
               <table class="data-table">
                 <caption class="sr-only">
                   Últimos resultados de {data.team.city}
@@ -206,6 +272,7 @@
                     <th scope="col">Día</th>
                     <th scope="col">L/V</th>
                     <th scope="col">vs Equipo</th>
+                    <th scope="col">Máx. Anotador</th>
                     <th scope="col" class="num">Res</th>
                   </tr>
                 </thead>
@@ -231,6 +298,17 @@
                           />
                           <span>{game.opponent.name}</span>
                         </a>
+                      </td>
+                      <td class="top-scorer-cell tabular-nums">
+                        {#if game.topScorer}
+                          {game.topScorer.firstName.charAt(0)}.
+                          {game.topScorer.lastName}
+                          <span class="top-scorer-pts">
+                            ({game.topScorer.points})
+                          </span>
+                        {:else}
+                          —
+                        {/if}
                       </td>
                       <td class="num tabular-nums">
                         <a
@@ -326,7 +404,7 @@
                         {player.position ?? 'Jugador'}
                       </span>
                     </div>
-                    <div class="roster-mobile__stats tabular-nums">
+                    <div class="roster-mobile__bio tabular-nums">
                       <div class="roster-stat">
                         <span class="roster-stat__val">
                           {computeAge(player.birthDate)}
@@ -344,6 +422,62 @@
                           {player.height ?? '—'}
                         </span>
                         <span class="roster-stat__lbl">ALTURA</span>
+                      </div>
+                    </div>
+                    <div class="roster-mobile__stats tabular-nums">
+                      <div class="roster-stat">
+                        <span class="roster-stat__val">
+                          {player.ppg != null ? player.ppg.toFixed(1) : '—'}
+                        </span>
+                        <span class="roster-stat__lbl">PPG</span>
+                      </div>
+                      <div class="roster-stat">
+                        <span class="roster-stat__val">
+                          {player.apg != null ? player.apg.toFixed(1) : '—'}
+                        </span>
+                        <span class="roster-stat__lbl">APG</span>
+                      </div>
+                      <div class="roster-stat">
+                        <span class="roster-stat__val">
+                          {player.rpg != null ? player.rpg.toFixed(1) : '—'}
+                        </span>
+                        <span class="roster-stat__lbl">RPG</span>
+                      </div>
+                      <div class="roster-stat">
+                        <span class="roster-stat__val">
+                          {player.stocks != null
+                            ? player.stocks.toFixed(1)
+                            : '—'}
+                        </span>
+                        <span class="roster-stat__lbl">STK</span>
+                      </div>
+                      <div class="roster-stat">
+                        <span class="roster-stat__val">
+                          {player.spg != null ? player.spg.toFixed(1) : '—'}
+                        </span>
+                        <span class="roster-stat__lbl">SPG</span>
+                      </div>
+                      <div class="roster-stat">
+                        <span class="roster-stat__val">
+                          {player.bpg != null ? player.bpg.toFixed(1) : '—'}
+                        </span>
+                        <span class="roster-stat__lbl">BPG</span>
+                      </div>
+                      <div class="roster-stat">
+                        <span class="roster-stat__val">
+                          {player.fgPct != null
+                            ? `${player.fgPct.toFixed(1)}%`
+                            : '—'}
+                        </span>
+                        <span class="roster-stat__lbl">TC%</span>
+                      </div>
+                      <div class="roster-stat">
+                        <span class="roster-stat__val">
+                          {player.fg3Pct != null
+                            ? `${player.fg3Pct.toFixed(1)}%`
+                            : '—'}
+                        </span>
+                        <span class="roster-stat__lbl">3P%</span>
                       </div>
                     </div>
                   </div>
@@ -370,12 +504,20 @@
                   <th scope="col" class="num">Edad</th>
                   <th scope="col" class="num">Nacimiento</th>
                   <th scope="col" class="num">Altura</th>
+                  <th scope="col" class="num">PPG</th>
+                  <th scope="col" class="num">APG</th>
+                  <th scope="col" class="num">RPG</th>
+                  <th scope="col" class="num" title="Robos + Tapones">STK</th>
+                  <th scope="col" class="num">SPG</th>
+                  <th scope="col" class="num">BPG</th>
+                  <th scope="col" class="num">TC%</th>
+                  <th scope="col" class="num">3P%</th>
                 </tr>
               </thead>
               <tbody>
                 {#if data.roster.headCoach}
                   <tr class="group-row">
-                    <th scope="colgroup" colspan="4">Entrenador</th>
+                    <th scope="colgroup" colspan="12">Entrenador</th>
                   </tr>
                   <tr>
                     <td>
@@ -393,15 +535,23 @@
                         </div>
                       </div>
                     </td>
-                    <td class="num">—</td>
-                    <td class="num">—</td>
-                    <td class="num">—</td>
+                    <td class="num"></td>
+                    <td class="num"></td>
+                    <td class="num"></td>
+                    <td class="num"></td>
+                    <td class="num"></td>
+                    <td class="num"></td>
+                    <td class="num"></td>
+                    <td class="num"></td>
+                    <td class="num"></td>
+                    <td class="num"></td>
+                    <td class="num"></td>
                   </tr>
                 {/if}
 
                 {#each rosterGroups as group (group.label)}
                   <tr class="group-row">
-                    <th scope="colgroup" colspan="4">{group.label}</th>
+                    <th scope="colgroup" colspan="12">{group.label}</th>
                   </tr>
                   {#each group.players as player (player.id)}
                     <tr>
@@ -451,13 +601,41 @@
                         {formatBirthDate(player.birthDate)}
                       </td>
                       <td class="num tabular-nums">{player.height ?? '—'}</td>
+                      <td class="num tabular-nums">
+                        {player.ppg != null ? player.ppg.toFixed(1) : '—'}
+                      </td>
+                      <td class="num tabular-nums">
+                        {player.apg != null ? player.apg.toFixed(1) : '—'}
+                      </td>
+                      <td class="num tabular-nums">
+                        {player.rpg != null ? player.rpg.toFixed(1) : '—'}
+                      </td>
+                      <td class="num tabular-nums">
+                        {player.stocks != null ? player.stocks.toFixed(1) : '—'}
+                      </td>
+                      <td class="num tabular-nums">
+                        {player.spg != null ? player.spg.toFixed(1) : '—'}
+                      </td>
+                      <td class="num tabular-nums">
+                        {player.bpg != null ? player.bpg.toFixed(1) : '—'}
+                      </td>
+                      <td class="num tabular-nums">
+                        {player.fgPct != null
+                          ? `${player.fgPct.toFixed(1)}%`
+                          : '—'}
+                      </td>
+                      <td class="num tabular-nums">
+                        {player.fg3Pct != null
+                          ? `${player.fg3Pct.toFixed(1)}%`
+                          : '—'}
+                      </td>
                     </tr>
                   {/each}
                 {/each}
 
                 {#if data.roster.players.length === 0 && !data.roster.headCoach}
                   <tr>
-                    <td colspan="4" class="panel__empty">
+                    <td colspan="12" class="panel__empty">
                       Sin jugadores cargados para esta franquicia.
                     </td>
                   </tr>
@@ -995,6 +1173,7 @@
         <section class="panel" aria-labelledby="team-stories-heading">
           <div class="panel__header">
             <h2 id="team-stories-heading" class="panel__title">
+              <BookOpen size={15} strokeWidth={2} aria-hidden="true" />
               <span>Crónicas e Historias de la Franquicia</span>
             </h2>
           </div>
@@ -1422,10 +1601,19 @@
   }
 
   .team-hero {
-    background-color: var(--color-surface);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    background: linear-gradient(
+      135deg,
+      rgba(16, 28, 52, 0.96),
+      rgba(9, 17, 33, 0.98)
+    );
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     padding: var(--space-6);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
   }
 
   .team-hero__identity {
@@ -1454,6 +1642,59 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+  }
+
+  .live-badge-link {
+    align-self: flex-end;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    background-color: rgba(220, 38, 38, 0.16);
+    border: 1px solid rgba(248, 113, 113, 0.48);
+    color: #fca5a5;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  .live-badge-link:hover {
+    background-color: rgba(220, 38, 38, 0.28);
+    border-color: rgba(248, 113, 113, 0.75);
+  }
+
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
+    animation: live-pulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes live-pulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.55;
+      transform: scale(0.85);
+    }
+  }
+
+  @media (min-width: 640px) {
+    .live-badge-link {
+      position: absolute;
+      top: var(--space-4);
+      right: var(--space-4);
+    }
   }
 
   .team-grid {
@@ -1783,10 +2024,105 @@
     color: var(--color-pure-white);
   }
 
-  .roster-mobile__stats {
+  .roster-mobile__bio {
     display: grid;
     grid-template-columns: 3rem minmax(0, 1fr) 4.5rem;
     gap: 0.4rem;
+  }
+
+  .roster-mobile__stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem 0.35rem;
+    padding: 0.5rem;
+    border-radius: var(--radius-sm);
+    background-color: rgba(6, 14, 29, 0.55);
+    border: 1px solid var(--color-border);
+    text-align: center;
+  }
+
+  .top-scorer-cell {
+    font-size: 0.78rem;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+  }
+
+  .top-scorer-pts {
+    font-weight: 700;
+    color: var(--color-pure-white);
+  }
+
+  .recent-mobile {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .recent-mobile__row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.75rem var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .recent-mobile__row:last-child {
+    border-bottom: 0;
+  }
+
+  .recent-mobile__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .recent-mobile__left {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .recent-mobile__date {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .recent-mobile__opp {
+    font-size: 0.85rem;
+    color: var(--color-pure-white);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .recent-mobile__scorer {
+    margin: 0;
+    font-size: 0.74rem;
+    color: var(--color-muted);
+  }
+
+  .recent-mobile__scorer strong {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .recent-table-wrap {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    .recent-mobile {
+      display: none;
+    }
+
+    .recent-table-wrap {
+      display: block;
+    }
   }
 
   .roster-stat {
@@ -2023,11 +2359,19 @@
       height: 100%;
     }
 
-    .panel--recent :global(.recent-list) {
+    .panel--recent :global(.table-wrap) {
       flex: 1;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+    }
+
+    .panel--recent :global(.data-table) {
+      height: 100%;
+    }
+
+    .panel--recent :global(.data-table tbody td) {
+      padding-top: 1.15rem;
+      padding-bottom: 1.15rem;
     }
 
     .panel--meta {
