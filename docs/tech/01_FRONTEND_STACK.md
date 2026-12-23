@@ -26,9 +26,9 @@
 |---|---|---|
 | `eslint`, `eslint-plugin-svelte`, `prettier`, `prettier-plugin-svelte` | Cierre Fase 0 | Formateo y linting automático de `.svelte` y `.ts`. |
 | `vitest`, `@testing-library/svelte`, `jsdom` | Fase 1 | Tests unitarios e integración (cobertura 1:1 en `services/` y `utils/`). |
-| `@playwright/test` | Fase 4 | Suite E2E sobre flujos críticos en móvil y desktop. |
-| `@sentry/sveltekit` | Fase 4 | Observabilidad de errores SSR y cliente. |
-| Adapter específico (`@sveltejs/adapter-vercel` / `cloudflare` / `netlify`) | Fase 4 | Build determinista para la plataforma cloud elegida. |
+| `@playwright/test` | Fase 14 | Suite E2E sobre flujos críticos en móvil y desktop. |
+| `@sentry/sveltekit` | Fase 15 | Observabilidad de errores SSR y cliente. |
+| Adapter específico (`@sveltejs/adapter-vercel` / `cloudflare` / `netlify`) | Fase 16 | Build determinista para la plataforma cloud elegida. |
 
 ---
 

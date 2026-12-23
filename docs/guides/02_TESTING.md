@@ -10,7 +10,7 @@
 |---|---|---|---|
 | **Unit Tests** | `6` | `19` | **Vitest `5.1.2`** activo en `src/lib/{api,services,utils}/tests/*.spec.ts` |
 | **Integration Tests** | `1` | `5` | Tests de `load()` + propagación de errores en `tests/integration/routes-load.integration.spec.ts` |
-| **E2E Tests** | `0` | `0` | Pendiente de instalar **Playwright** en **Fase 9** |
+| **E2E Tests** | `0` | `0` | Pendiente de instalar **Playwright** en **Fase 14** |
 
 > **Verificación estática y suite actual:** `pnpm check`, `pnpm lint`, `pnpm test` (`24 pass`) y `pnpm build`.
 
@@ -20,7 +20,7 @@
 
 ```mermaid
 flowchart TB
-    E2E["E2E (Playwright CLI — Fase 9)\nFlujos completos en móvil (375px) y desktop (1280px)"]
+    E2E["E2E (Playwright CLI — Fase 14)\nFlujos completos en móvil (375px) y desktop (1280px)"]
     INT["Integration (Vitest — Activo)\nload functions (+page.ts) + contratos API + propagación de errores"]
     UNIT["Unit (Vitest — Cobertura 1:1 en tests/)\nsrc/lib/api/tests/*.spec.ts · src/lib/services/tests/*.spec.ts · src/lib/utils/tests/*.spec.ts"]
 
@@ -38,8 +38,8 @@ flowchart TB
 | `format-game.spec.ts` | `src/lib/utils/tests/` | Unit | Estados `scheduled`/`live`/`final`, horas locales, `—` ante nulos, fechas NBA | ✅ Activa (`6` tests) |
 | `routes-load.integration.spec.ts` | `tests/integration/` | Integration | `load()` de `/`, `/teams`, `/teams/[id]`, `/games/[id]` y manejo de `400`/`404` | ✅ Activa (`5` tests) |
 | `ScoreCard.spec.ts` / `BoxscoreTable.spec.ts` | `src/lib/components/widgets/tests/` | Unit | Renderizado accesible por roles (`getByRole`) y teclado | ⬜ Fase 4 |
-| `home-scoreboard.e2e.spec.ts` | `tests/e2e/` | E2E | Flujo Dashboard → Posiciones → Partido → Equipo en móvil y desktop | ⬜ Fase 9 |
-| `stats-history.e2e.spec.ts` | `tests/e2e/` | E2E | Rankings de líderes, filtros de jugadores y vistas históricas | ⬜ Fase 9 |
+| `home-scoreboard.e2e.spec.ts` | `tests/e2e/` | E2E | Flujo Dashboard → Posiciones → Partido → Equipo en móvil y desktop | ⬜ Fase 14 |
+| `stats-history.e2e.spec.ts` | `tests/e2e/` | E2E | Rankings de líderes, filtros de jugadores y vistas históricas | ⬜ Fase 14 |
 
 ---
 

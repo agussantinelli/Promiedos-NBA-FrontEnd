@@ -44,4 +44,4 @@
 Respetando la skill `no-browser`:
 1. Ejecutar `pnpm check` — `svelte-check` reporta advertencias A11y del compilador Svelte en cada archivo `.svelte`.
 2. Usar consultas por rol accesible (`getByRole`, `getByLabelText`) en Vitest + `@testing-library/svelte` (Fase 1+).
-3. Validar viewports móvil (`375×812`) y desktop (`1280×800`) en Playwright CLI (Fase 4).
+3. Validar viewports móvil (`375×812`) y desktop (`1280×800`) en Playwright CLI (Fase 14).

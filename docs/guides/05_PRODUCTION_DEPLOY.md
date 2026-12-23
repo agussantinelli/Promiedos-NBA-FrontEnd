@@ -25,7 +25,7 @@ Actualizar el import en `svelte.config.js` y verificar localmente con `pnpm buil
 | Variable | Valor / Formato | Obligatoria |
 |---|---|---|
 | `PUBLIC_API_URL` | `https://<dominio-real-api>` (sin barra final) | ✅ |
-| `PUBLIC_SENTRY_DSN` | DSN de Sentry FrontEnd *(Fase 4)* | Opcional |
+| `PUBLIC_SENTRY_DSN` | DSN de Sentry FrontEnd *(Fase 15)* | Opcional |
 
 ### Paso 3 — Configurar Build y Dominio
 1. **Install command:** `pnpm install --frozen-lockfile`
