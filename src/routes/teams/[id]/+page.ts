@@ -1,7 +1,10 @@
 import { error, redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
 import { ApiError } from '$lib/api/client';
-import { fetchTeamHistory } from '$lib/services/history-service';
+import {
+  fetchHistoryStories,
+  fetchTeamHistory,
+} from '$lib/services/history-service';
 import { fetchTeamStatsSummary } from '$lib/services/stats-service';
 import {
   fetchTeamById,
@@ -22,14 +25,17 @@ export const load: PageLoad = async ({ fetch, params }) => {
   let roster;
   let teamStats;
   let teamHistory;
+  let stories;
   try {
-    [team, recentGames, roster, teamStats, teamHistory] = await Promise.all([
-      fetchTeamById(id, { fetchFn: fetch }),
-      fetchTeamRecentGames(id, 5, { fetchFn: fetch }),
-      fetchTeamRoster(id, { fetchFn: fetch }),
-      fetchTeamStatsSummary(id, { fetchFn: fetch }).catch(() => null),
-      fetchTeamHistory(id, { fetchFn: fetch }).catch(() => null),
-    ]);
+    [team, recentGames, roster, teamStats, teamHistory, stories] =
+      await Promise.all([
+        fetchTeamById(id, { fetchFn: fetch }),
+        fetchTeamRecentGames(id, 5, { fetchFn: fetch }),
+        fetchTeamRoster(id, { fetchFn: fetch }),
+        fetchTeamStatsSummary(id, { fetchFn: fetch }).catch(() => null),
+        fetchTeamHistory(id, { fetchFn: fetch }).catch(() => null),
+        fetchHistoryStories({ teamId: id }, { fetchFn: fetch }).catch(() => []),
+      ]);
   } catch (err) {
     if (err instanceof ApiError) {
       error(err.status, err.message);
@@ -42,5 +48,5 @@ export const load: PageLoad = async ({ fetch, params }) => {
     redirect(302, resolve('/teams/[id]', { id: canonicalSlug }));
   }
 
-  return { team, recentGames, roster, teamStats, teamHistory };
+  return { team, recentGames, roster, teamStats, teamHistory, stories };
 };

@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     Award,
+    BookOpen,
     ChevronDown,
     ChevronRight,
     Crown,
@@ -989,6 +990,40 @@
           </div>
         </section>
       {/if}
+
+      {#if (data.stories?.length ?? 0) > 0}
+        <section class="panel" aria-labelledby="team-stories-heading">
+          <div class="panel__header">
+            <h2 id="team-stories-heading" class="panel__title">
+              <span>Crónicas e Historias de la Franquicia</span>
+            </h2>
+          </div>
+          <div class="team-stories-list">
+            {#each data.stories ?? [] as story (story.id)}
+              <a
+                class="team-story-card"
+                href={resolve('/history/stories/[slug]', { slug: story.slug })}
+              >
+                <div class="team-story-card__top">
+                  <span class="team-story-card__year tabular-nums">
+                    {story.year ?? story.era}
+                  </span>
+                  <span class="team-story-card__cta">
+                    <span>Leer crónica</span>
+                    <ChevronRight
+                      size={14}
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
+                  </span>
+                </div>
+                <h3 class="team-story-card__title">{story.title}</h3>
+                <p class="team-story-card__summary">{story.summary}</p>
+              </a>
+            {/each}
+          </div>
+        </section>
+      {/if}
     </div>
   {/if}
 </article>
@@ -1019,6 +1054,72 @@
     background-color: rgba(37, 99, 235, 0.22);
     border-color: rgba(96, 165, 250, 0.55);
     color: var(--color-pure-white);
+  }
+
+  .team-stories-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .team-story-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    background-color: rgba(6, 14, 29, 0.72);
+    border: 1px solid var(--color-border);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.15s ease;
+  }
+
+  .team-story-card:hover {
+    border-color: rgba(96, 165, 250, 0.55);
+  }
+
+  .team-story-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .team-story-card__year {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #fde68a;
+  }
+
+  .team-story-card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #93c5fd;
+  }
+
+  .team-story-card__title {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--color-pure-white);
+  }
+
+  .team-story-card__summary {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--color-text-secondary);
+  }
+
+  @media (min-width: 768px) {
+    .team-stories-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .history-section {
@@ -1911,14 +2012,37 @@
   @media (min-width: 900px) {
     .team-grid {
       grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr);
+      align-items: stretch;
     }
 
-    .team-grid__main,
-    .team-grid__side {
+    .panel--recent {
+      grid-column: 1;
+      grid-row: 1 / span 2;
       display: flex;
       flex-direction: column;
-      gap: var(--space-4);
-      min-width: 0;
+      height: 100%;
+    }
+
+    .panel--recent :global(.recent-list) {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .panel--meta {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .panel--stats {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    .panel--roster {
+      grid-column: 1 / -1;
+      grid-row: 3;
     }
 
     .panel--recent,
