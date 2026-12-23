@@ -87,7 +87,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 - [x] Centralizar `MANIFEST.md` y `ROADMAP.md` en `Promiedos-NBA-FrontEnd` cubriendo ambos repositorios.
 - [x] Estructurar `README.md` en HTML puro, `.agent/AGENTS.md`, skills atómicas (`17` en BackEnd, `18` en FrontEnd) y `docs/` (`code/`, `tech/`, `guides/`).
 - [x] Configurar GitHub Actions base en ambos repositorios (`typecheck`/`check`, `lint`, `test`, `build`).
-- [ ] *(Opcional entorno local)* Actualizar Node.js local de `22.11.0` a `>= 22.13.0` (o `24 LTS`) para eliminar warnings de engine en `vite`/`eslint`.
+- [x] *(Opcional entorno local)* Actualizar Node.js local de `22.11.0` a `>= 22.13.0` (o `24 LTS`) para eliminar warnings de engine en `vite`/`eslint`.
 
 > **Criterio de verificación (Cierre Fase 0):**
 > Ambos repos compilan limpio (`bun run typecheck && bun run build` en BackEnd; `pnpm check && pnpm build` en FrontEnd), `lint` ejecuta en verde, existe `.env.example` y el CI base pasa sin errores.
