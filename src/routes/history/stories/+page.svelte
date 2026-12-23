@@ -89,25 +89,15 @@
       />
     </div>
 
-    <div
-      class="category-pills"
-      role="group"
+    <select
+      class="category-select"
+      bind:value={selectedCategory}
       aria-label="Filtrar crónicas por categoría"
     >
       {#each CATEGORY_OPTIONS as option (option.key)}
-        <button
-          type="button"
-          class="cat-pill"
-          class:cat-pill--active={selectedCategory === option.key}
-          aria-pressed={selectedCategory === option.key}
-          onclick={() => {
-            selectedCategory = option.key;
-          }}
-        >
-          {option.label}
-        </button>
+        <option value={option.key}>{option.label}</option>
       {/each}
-    </div>
+    </select>
   </div>
 
   {#if filteredStories.length === 0}
@@ -181,6 +171,7 @@
   }
 
   .search-box {
+    flex: 1;
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -201,28 +192,27 @@
     outline: none;
   }
 
-  .category-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-  }
-
-  .cat-pill {
-    min-height: 36px;
-    padding: 0.35rem 0.75rem;
-    border-radius: 999px;
+  .category-select {
+    min-height: 42px;
+    padding: 0 0.85rem;
+    border-radius: var(--radius-md);
     border: 1px solid var(--color-border);
     background-color: var(--color-surface);
-    color: var(--color-text-secondary);
-    font-size: 0.78rem;
+    color: var(--color-pure-white);
+    font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
   }
 
-  .cat-pill--active {
-    background-color: rgba(37, 99, 235, 0.22);
-    border-color: rgba(96, 165, 250, 0.6);
-    color: var(--color-pure-white);
+  @media (min-width: 640px) {
+    .stories-controls {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .category-select {
+      min-width: 240px;
+    }
   }
 
   .stories-grid {
