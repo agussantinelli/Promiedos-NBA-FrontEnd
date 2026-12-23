@@ -7,9 +7,11 @@
     Crown,
     Medal,
     Search,
+    Shield,
     Star,
     Trophy,
   } from '@lucide/svelte';
+  import { SvelteSet } from 'svelte/reactivity';
   import { resolve } from '$app/paths';
   import PageHeader from '$lib/components/common/PageHeader.svelte';
   import TeamLogo from '$lib/components/common/TeamLogo.svelte';
@@ -21,7 +23,8 @@
   import { buildPlayerSlug, buildTeamSlug } from '$lib/utils/format-game';
   import type { PageData } from './$types';
 
-  type HistoryTab = 'champions' | 'mvp' | 'fmvp' | 'all-star' | 'all-nba';
+  type HistoryTab =
+    'champions' | 'mvp' | 'fmvp' | 'all-star' | 'all-nba' | 'all-defensive';
 
   let { data }: { data: PageData } = $props();
 
@@ -31,6 +34,11 @@
   let searchQuery = $state('');
   let championsRankingMode = $state(false);
   let mvpRankingMode = $state(false);
+  let failedPhotos = new SvelteSet<string>();
+
+  function handlePhotoError(url: string | null): void {
+    if (url) failedPhotos.add(url);
+  }
   let allStarOnlyMvp = $state(false);
   let expandedChampionships = $state<Record<number, boolean>>({});
 
@@ -117,6 +125,7 @@
   const filteredFmvps = $derived(filterAwardEntries(data.mvps, 'FMVP'));
   const filteredAllStar = $derived(filterAwardEntries(data.allStar));
   const filteredAllNba = $derived(filterAwardEntries(data.allNba));
+  const filteredAllDefensive = $derived(filterAwardEntries(data.allDefensive));
 
   interface PlayerRankItem {
     playerId: number;
@@ -187,9 +196,12 @@
       }
 
       current.count += 1;
-      if (entry.awardType === 'ALL_NBA_1') {
+      if (entry.awardType === 'ALL_NBA_1' || entry.awardType === 'ALL_DEF_1') {
         current.tier1Count += 1;
-      } else if (entry.awardType === 'ALL_NBA_2') {
+      } else if (
+        entry.awardType === 'ALL_NBA_2' ||
+        entry.awardType === 'ALL_DEF_2'
+      ) {
         current.tier2Count += 1;
       } else if (entry.awardType === 'ALL_NBA_3') {
         current.tier3Count += 1;
@@ -249,6 +261,9 @@
     ),
   );
   const allNbaRanking = $derived(buildPlayerRanking(filteredAllNba));
+  const allDefensiveRanking = $derived(
+    buildPlayerRanking(filteredAllDefensive),
+  );
 
   const runnerUpCounts = $derived.by(() => {
     const counts: Record<number, number> = {};
@@ -320,7 +335,7 @@
   <PageHeader
     id="palmares-title"
     title="Palmarés NBA & ABA"
-    subtitle="Campeones, quintetos titulares, MVPs, All-Star y All-NBA desde 1947"
+    subtitle="Campeones, quintetos titulares, MVPs, All-Star, All-NBA y All-Defensive desde 1947"
     icon={Award}
   />
 
@@ -380,6 +395,17 @@
       >
         <Medal size={15} strokeWidth={2} aria-hidden="true" />
         <span>All-NBA</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={activeTab === 'all-defensive'}
+        class="tab-btn"
+        class:tab-btn--active={activeTab === 'all-defensive'}
+        onclick={() => (activeTab = 'all-defensive')}
+      >
+        <Shield size={15} strokeWidth={2} aria-hidden="true" />
+        <span>All-Defensive</span>
       </button>
     </div>
 
@@ -674,10 +700,12 @@
                       {/if}
                       <span class="champ-card__sub">
                         vs. {item.runnerUpName}
-                        {#if item.coachName}
-                          <span class="dot" aria-hidden="true">·</span> DT: {item.coachName}
-                        {/if}
                       </span>
+                      {#if item.coachName}
+                        <span class="champ-card__coach">
+                          DT: {item.coachName}
+                        </span>
+                      {/if}
                     </div>
                   </div>
 
@@ -750,12 +778,13 @@
                           <span class="starter-chip__pos">
                             {starter.position}
                           </span>
-                          {#if starter.photoUrl}
+                          {#if starter.photoUrl && !failedPhotos.has(starter.photoUrl)}
                             <img
                               class="starter-chip__avatar"
                               src={starter.photoUrl}
                               alt={`${starter.firstName} ${starter.lastName}`}
                               loading="lazy"
+                              onerror={() => handlePhotoError(starter.photoUrl)}
                             />
                           {:else}
                             <span
@@ -780,6 +809,24 @@
                         </a>
                       {/each}
                     </div>
+                    {#if item.sixthManName || item.finalsMvpStats}
+                      <div class="champ-extras">
+                        {#if item.sixthManName}
+                          <p class="champ-extra-line">
+                            <strong>6.º Hombre:</strong>
+                            {item.sixthManName}{item.sixthManNotes
+                              ? ` — ${item.sixthManNotes}`
+                              : ''}
+                          </p>
+                        {/if}
+                        {#if item.finalsMvpStats}
+                          <p class="champ-extra-line tabular-nums">
+                            <strong>Stats FMVP:</strong>
+                            {item.finalsMvpStats}
+                          </p>
+                        {/if}
+                      </div>
+                    {/if}
                   </div>
                 {/if}
               </article>
@@ -823,12 +870,13 @@
                   }),
                 })}
               >
-                {#if item.photoUrl}
+                {#if item.photoUrl && !failedPhotos.has(item.photoUrl)}
                   <img
                     class="award-card__photo"
                     src={item.photoUrl}
                     alt={`${item.firstName} ${item.lastName}`}
                     loading="lazy"
+                    onerror={() => handlePhotoError(item.photoUrl)}
                   />
                 {:else}
                   <span class="award-card__initials" aria-hidden="true">
@@ -885,12 +933,13 @@
                   }),
                 })}
               >
-                {#if entry.photoUrl}
+                {#if entry.photoUrl && !failedPhotos.has(entry.photoUrl)}
                   <img
                     class="award-card__photo"
                     src={entry.photoUrl}
                     alt={`${entry.firstName} ${entry.lastName}`}
                     loading="lazy"
+                    onerror={() => handlePhotoError(entry.photoUrl)}
                   />
                 {:else}
                   <span class="award-card__initials" aria-hidden="true">
@@ -954,12 +1003,13 @@
                   }),
                 })}
               >
-                {#if item.photoUrl}
+                {#if item.photoUrl && !failedPhotos.has(item.photoUrl)}
                   <img
                     class="award-card__photo"
                     src={item.photoUrl}
                     alt={`${item.firstName} ${item.lastName}`}
                     loading="lazy"
+                    onerror={() => handlePhotoError(item.photoUrl)}
                   />
                 {:else}
                   <span class="award-card__initials" aria-hidden="true">
@@ -1016,12 +1066,13 @@
                   }),
                 })}
               >
-                {#if entry.photoUrl}
+                {#if entry.photoUrl && !failedPhotos.has(entry.photoUrl)}
                   <img
                     class="award-card__photo"
                     src={entry.photoUrl}
                     alt={`${entry.firstName} ${entry.lastName}`}
                     loading="lazy"
+                    onerror={() => handlePhotoError(entry.photoUrl)}
                   />
                 {:else}
                   <span class="award-card__initials" aria-hidden="true">
@@ -1098,12 +1149,13 @@
                   }),
                 })}
               >
-                {#if item.photoUrl}
+                {#if item.photoUrl && !failedPhotos.has(item.photoUrl)}
                   <img
                     class="award-card__photo"
                     src={item.photoUrl}
                     alt={`${item.firstName} ${item.lastName}`}
                     loading="lazy"
+                    onerror={() => handlePhotoError(item.photoUrl)}
                   />
                 {:else}
                   <span class="award-card__initials" aria-hidden="true">
@@ -1168,12 +1220,13 @@
                   }),
                 })}
               >
-                {#if item.photoUrl}
+                {#if item.photoUrl && !failedPhotos.has(item.photoUrl)}
                   <img
                     class="award-card__photo"
                     src={item.photoUrl}
                     alt={`${item.firstName} ${item.lastName}`}
                     loading="lazy"
+                    onerror={() => handlePhotoError(item.photoUrl)}
                   />
                 {:else}
                   <span class="award-card__initials" aria-hidden="true">
@@ -1218,6 +1271,94 @@
         </div>
       {/if}
     </section>
+  {:else if activeTab === 'all-defensive'}
+    <section
+      class="panel"
+      aria-label="Ranking histórico All-Defensive y ABA All-Defensive"
+    >
+      {#if allDefensiveRanking.length === 0}
+        <p class="empty-msg">
+          No se encontraron selecciones All-Defensive para los filtros
+          seleccionados.
+        </p>
+      {:else}
+        <div class="awards-grid">
+          {#each allDefensiveRanking as item (item.playerId)}
+            <article
+              class="award-card"
+              class:award-card--leader={item.rank === 1}
+            >
+              <div class="award-card__top">
+                <span class="award-card__year tabular-nums">
+                  {#if item.rank === 1}
+                    <Crown size={14} strokeWidth={2.2} aria-hidden="true" />
+                  {/if}
+                  <span>#{item.rank}</span>
+                </span>
+                <span class="award-badge award-badge--fmvp tabular-nums">
+                  {item.count}× {leagueFilter === 'aba'
+                    ? 'ABA All-Def'
+                    : 'All-Def'}
+                </span>
+              </div>
+
+              <a
+                class="award-card__player"
+                href={resolve('/players/[id]', {
+                  id: buildPlayerSlug({
+                    id: item.playerId,
+                    firstName: item.firstName,
+                    lastName: item.lastName,
+                  }),
+                })}
+              >
+                {#if item.photoUrl && !failedPhotos.has(item.photoUrl)}
+                  <img
+                    class="award-card__photo"
+                    src={item.photoUrl}
+                    alt={`${item.firstName} ${item.lastName}`}
+                    loading="lazy"
+                    onerror={() => handlePhotoError(item.photoUrl)}
+                  />
+                {:else}
+                  <span class="award-card__initials" aria-hidden="true">
+                    {getInitials(item.firstName, item.lastName)}
+                  </span>
+                {/if}
+                <div class="award-card__info">
+                  <span class="award-card__name">
+                    {item.firstName}
+                    {item.lastName}
+                  </span>
+                  {#if item.team}
+                    <span class="award-card__team">
+                      {item.team.city}
+                      {item.team.name}
+                    </span>
+                  {/if}
+                </div>
+              </a>
+
+              <div class="tier-chips tabular-nums">
+                <span class="tier-chip tier-chip--gold" title="1.º Equipo">
+                  <Medal size={13} strokeWidth={2.2} aria-hidden="true" />
+                  <span>{item.tier1Count}× 1.º</span>
+                </span>
+                <span class="tier-chip tier-chip--silver" title="2.º Equipo">
+                  <Medal size={13} strokeWidth={2.2} aria-hidden="true" />
+                  <span>{item.tier2Count}× 2.º</span>
+                </span>
+              </div>
+
+              <p class="award-card__years tabular-nums">
+                <Calendar size={13} strokeWidth={2} aria-hidden="true" />
+                <span>{formatYearRanges(item.years)}</span>
+              </p>
+            </article>
+          {/each}
+        </div>
+      {/if}
+    </section>
   {/if}
 </section>
 
@@ -1235,24 +1376,26 @@
   }
 
   .history-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
   }
 
   .tab-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.55rem 0.85rem;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.5rem 0.4rem;
     min-height: 40px;
     border-radius: var(--radius-md);
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
     color: var(--color-muted);
-    font-size: 0.8125rem;
+    font-size: 0.74rem;
     font-weight: 600;
     cursor: pointer;
+    min-width: 0;
   }
 
   .tab-btn--active {
@@ -1262,15 +1405,15 @@
   }
 
   .history-filters {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
     gap: var(--space-2);
   }
 
   .search-box {
     position: relative;
-    flex: 1 1 220px;
+    grid-column: 1 / -1;
     min-width: 0;
   }
 
@@ -1300,11 +1443,14 @@
   }
 
   .filter-select {
-    flex: 0 1 180px;
+    grid-column: 1 / -1;
   }
 
   .segmented {
-    display: inline-flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    width: 100%;
     border-radius: var(--radius-md);
     overflow: hidden;
     border: 1px solid var(--color-border);
@@ -1312,14 +1458,15 @@
   }
 
   .segmented__btn {
-    padding: 0.45rem 0.75rem;
+    padding: 0.45rem 0.45rem;
     min-height: 38px;
     border: 0;
     background: transparent;
     color: var(--color-muted);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 600;
     cursor: pointer;
+    text-align: center;
   }
 
   .segmented__btn--active {
@@ -1427,14 +1574,16 @@
     text-decoration: underline;
   }
 
-  .champ-card__sub {
+  .champ-card__sub,
+  .champ-card__coach {
     font-size: 0.78rem;
     line-height: 1.25;
     color: var(--color-muted);
   }
 
-  .dot {
-    margin: 0 0.25rem;
+  .champ-card__coach {
+    display: block;
+    margin-top: 0.1rem;
   }
 
   .champ-card__right {
@@ -1758,6 +1907,25 @@
     color: #cbd5e1;
   }
 
+  .champ-extras {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px dashed var(--color-border);
+  }
+
+  .champ-extra-line {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--color-muted);
+  }
+
+  .champ-extra-line strong {
+    color: var(--color-pure-white);
+  }
+
   .podium-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -1932,7 +2100,63 @@
     border: 0;
   }
 
+  .champ-extras {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px dashed var(--color-border);
+  }
+
+  .champ-extra-line {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--color-muted);
+  }
+
+  .champ-extra-line strong {
+    color: var(--color-pure-white);
+  }
+
   @media (min-width: 768px) {
+    .history-tabs {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--space-2);
+      width: 100%;
+    }
+
+    .tab-btn {
+      padding: 0.55rem 0.85rem;
+      font-size: 0.8125rem;
+    }
+
+    .history-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1 1 220px;
+    }
+
+    .filter-select {
+      flex: 0 1 180px;
+      width: auto;
+    }
+
+    .segmented {
+      display: inline-flex;
+      width: auto;
+    }
+
+    .segmented__btn {
+      padding: 0.45rem 0.75rem;
+      font-size: 0.78rem;
+    }
+
     .podium-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }

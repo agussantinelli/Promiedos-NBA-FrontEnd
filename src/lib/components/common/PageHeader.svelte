@@ -6,6 +6,7 @@
     title,
     subtitle,
     icon: Icon,
+    topAction,
     children,
   }: {
     id?: string;
@@ -17,23 +18,32 @@
       class?: string;
       'aria-hidden'?: boolean | 'true' | 'false';
     }>;
+    topAction?: Snippet;
     children?: Snippet;
   } = $props();
 </script>
 
 <header class="page-header">
-  <div class="page-header__heading">
-    <div class="page-header__title-row">
-      <Icon
-        size={20}
-        strokeWidth={2}
-        class="page-header__icon"
-        aria-hidden="true"
-      />
-      <h1 {id} class="page-header__title">{title}</h1>
+  <div class="page-header__main">
+    <div class="page-header__heading">
+      <div class="page-header__title-row">
+        <Icon
+          size={20}
+          strokeWidth={2}
+          class="page-header__icon"
+          aria-hidden="true"
+        />
+        <h1 {id} class="page-header__title">{title}</h1>
+      </div>
+      {#if subtitle}
+        <p class="page-header__sub">{subtitle}</p>
+      {/if}
     </div>
-    {#if subtitle}
-      <p class="page-header__sub">{subtitle}</p>
+
+    {#if topAction}
+      <div class="page-header__top-action">
+        {@render topAction()}
+      </div>
     {/if}
   </div>
 
@@ -51,6 +61,23 @@
     gap: var(--space-3);
     padding-bottom: var(--space-3);
     border-bottom: 1px solid var(--color-border);
+  }
+
+  .page-header__main {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex: 1;
+    min-width: 0;
+  }
+
+  .page-header__heading {
+    min-width: 0;
+  }
+
+  .page-header__top-action {
+    flex-shrink: 0;
   }
 
   .page-header__title-row {

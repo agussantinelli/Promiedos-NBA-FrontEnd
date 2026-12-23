@@ -69,15 +69,17 @@
     subtitle="Actualización automática de titulares y novedades de la liga"
     icon={Newspaper}
   >
-    <button
-      type="button"
-      class="refresh-btn"
-      onclick={refreshNews}
-      aria-label="Actualizar noticias"
-    >
-      <RefreshCw size={15} strokeWidth={2} aria-hidden="true" />
-      <span>Actualizar</span>
-    </button>
+    {#snippet topAction()}
+      <button
+        type="button"
+        class="refresh-btn"
+        onclick={refreshNews}
+        aria-label="Actualizar noticias"
+        title="Actualizar noticias"
+      >
+        <RefreshCw size={16} strokeWidth={2} aria-hidden="true" />
+      </button>
+    {/snippet}
   </PageHeader>
 
   {#if refreshError}
@@ -157,15 +159,14 @@
   .refresh-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    min-height: 40px;
-    padding: 0 0.9rem;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
     border-radius: var(--radius-sm);
     border: 1px solid #254478;
     background-color: var(--color-action);
     color: var(--color-pure-white);
-    font-weight: 700;
-    font-size: 0.85rem;
     cursor: pointer;
   }
 
