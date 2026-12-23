@@ -9,12 +9,12 @@
 
 | Dimensión | Estado Actual Real |
 |---|---|
-| **Fase Activa** | **Fase 9 ✅ Completada** → Próxima: **Fase 10.1/10.2 (Endpoints y vistas `/history/stories` para las 22 crónicas curadas)** |
+| **Fase Activa** | **Fase 10 ✅ Completada** → Próxima: **Fase 11 (Trayectoria de Jugadores, MVP Tracker y Mapa de Estadios)** |
 | **Repo BackEnd** | `Promiedos-NBA-BackEnd` — **Bun `1.5.0`**, **Elysia `^1.4.33`**, `@elysiajs/cors ^1.4.3`, **Kysely `^0.29.10`**, `kysely-postgres-js ^5.1.0`, `postgres ^3.4.11`, TypeScript `^5.9.3`, Prettier `^3.10.3`. |
 | **Repo FrontEnd** | `Promiedos-NBA-FrontEnd` — **SvelteKit `^2.70.4`**, **Svelte `^5.61.1`** (Runes mode forzado), **Vite `^7.3.8`**, **Eden Treaty (`@elysiajs/eden ^1.4.9`)**, `@lucide/svelte ^1.94.0`, `vitest ^5.1.2`, `svelte-check ^4.8.1`, TypeScript `^5.9.3`, `pnpm`. |
 | **Estado BackEnd** | API Core en `src/app.ts` (`createApp()`), capas `routes -> services -> repositories -> db` (lazy `getDb()`), rutas `/api/teams` (`/:id/recent-games`, `/:id/games`, `/:id/roster`, `/:id/stats`, `/:id/hall-of-fame`, `/:id/history`), `/api/games` (con `boxscore`, `broadcasters` y `homeRecord`/`awayRecord`), `/api/players` (`/:id/stats`, `/:id/history`), `/api/standings`, `/api/stats/leaders`, `/api/news`, `/api/history` (`/mvps`, `/champions`, `/palmares`, `/hall-of-fame`, `/all-star`, `/all-nba`, `/all-defensive`, `/fact-of-the-day`), `EspnNbaDataProvider`, Kysely `001`–`011` + `seed.ts` + `seed-history.ts` (`src/db/history/`). |
 | **Estado FrontEnd** | Layout WCAG 2.1 (`Navbar` 5 pestañas: `Partidos`, `Posiciones`, `Líderes`, `Noticias`, `Palmarés`; `PageHeader.svelte`, `Footer`, `+error.svelte`, `BackLink`), **Eden Treaty** (`src/lib/api/`), slugs canónicos (`302`), `live-polling.ts` (`visibilityState` + `aria-live`), rutas `/`, `/standings` (conferencias + divisiones por conferencia), `/teams/[id]` (con `Historia` completa: relocalizaciones, escudos, dorsales y rivalidades), `/teams/[id]/games`, `/games/[id]`, `/players/[id]` (vitrina histórica completa), `/stats`, `/news` y `/palmares` (`Campeones` Por año\|Ranking, `MVP`, `Finals MVP`, `All-Star`, `All-NBA`, `All-Defensive`). |
-| **Testing Actual** | **BackEnd:** `117` tests en `27` archivos (`bun test`: `117 pass, 0 fail`). **FrontEnd:** `38` tests en `11` archivos (`vitest run`: `38 passed (38)`). |
+| **Testing Actual** | **BackEnd:** `118` tests en `27` archivos (`bun test`: `118 pass, 0 fail`). **FrontEnd:** `38` tests en `11` archivos (`vitest run`: `38 passed (38)`). |
 | **Puertos Locales** | BackEnd: `http://localhost:3000` (`GET /health`) · FrontEnd: `http://localhost:5173` · PostgreSQL: `localhost:5432` |
 | **Reglas Críticas** | 1) `no-browser` activa. 2) `no-emojis` activa (`@lucide/svelte`). 3) `env-config` activa (cero fallbacks hardcodeados en código). 4) `README.md` en HTML puro. 5) Cobertura 1:1 `.spec.ts` en `tests/`. |
 | **Próximo Paso Inmediato** | Completar **Fase 10**: exponer `GET /api/history/stories` y `GET /api/history/stories/:slug` en BackEnd y construir `/history/stories` + `/history/stories/[slug]` en FrontEnd para las `22` crónicas curadas en español. |
@@ -54,7 +54,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 | **Fase 7** | Tiempo Real UI, Noticias y Resiliencia | Polling con `document.visibilityState`, `aria-live`, portal `/news`, skeletons, estados vacíos y reintentos locales. | ✅ Completada |
 | **Fase 8** | Palmarés, Archivo Histórico y Hall of Fame | Migraciones `009`–`010` + `db:seed-history` (`src/db/history/`), `/api/history/*`, `/api/teams/:id/history`, `/palmares` unificado (`Campeones` Por año\|Ranking, `MVP`, `Finals MVP`, `All-Star`, `All-NBA`), *Dato del día* en `/` y pestaña `Historia` en `/teams/[id]`. | ✅ Completada |
 | **Fase 9** | Seeding Masivo y Mejora Sideral `/players/[id]` y `/teams/[id]` | Migración `011` + `db:seed-history`, `GET /api/players/:id/history`, `/api/history/all-defensive`, `/api/teams/:id/history` ampliado, vitrina histórica completa en `/players/[id]`, relocalizaciones/escudos/dorsales/rivalidades en `/teams/[id]` y `All-Defensive` + 6.º hombre en `/palmares`. | ✅ Completada |
-| **Fase 10** | Crónicas, Mejores Historias y Datos Curiosos | Migración `011` (`historical_stories`), relatos curados en español (`22` historias seedeadas con `db:seed-history`), endpoints y vistas `/history/stories`. | 🟡 Seed BE ✅ / API+FE ⬜ |
+| **Fase 10** | Crónicas, Mejores Historias y Datos Curiosos | Migración `011` (`historical_stories`), relatos curados en español (`22` historias seedeadas con `db:seed-history`), `GET /api/history/stories`, `/stories/:slug` y vistas `/history/stories` + `/history/stories/[slug]`. | ✅ Completada |
 | **Fase 11** | Trayectoria de Jugadores, MVP Tracker y Mapa | Migración `012` (bio completa en `players`), `/players/:id/awards` y `trajectory`, **MVP Tracker**, mapa interactivo y pestaña `Estadio` + auditoría WCAG 2.1. | ⬜ Pendiente |
 | **Fase 12** | Equipos Históricos Icónicos y Top 3 Leyendas | Migración `013` (`iconic_squads`, `franchise_legends`), pestaña **Equipos Históricos** (GSW '08/'16/'18, Heat LeBron, Spurs '99, Celtics '08/'60, Bulls, Bad Boys) y **Mejor Jugador + Top 3** en `/teams/[id]`. | ⬜ Pendiente |
 | **Fase 13** | Secciones Exclusivas: Mundial de Básquet y JJOO | Migración `015`, torneos FIBA de selecciones (`/world-cup` y `/olympics`): fase de grupos, llaves, medallero histórico, MVPs y reglas FIBA `10` min. | ⬜ Pendiente |
@@ -304,12 +304,12 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 #### 10.1 BackEnd — Modelo Editorial y Seed de Historias (`Promiedos-NBA-BackEnd`)
 - [x] Crear migración `011_stories_relocations_logos_jerseys_rivalries.ts` con la tabla `historical_stories` (`id`, `slug`, `title`, `category`, `era`, `league`, `year`, `summary`, `body_markdown`, `related_team_ids`, `featured`, `created_at`).
-- [ ] Exponer `GET /api/history/stories` (filtros por categoría, era o franquicia) y `GET /api/history/stories/:slug`, enlazándolos con el widget *Dato del día*.
+- [x] Exponer `GET /api/history/stories` (filtros por categoría, era o franquicia) y `GET /api/history/stories/:slug`, enlazándolos con el widget *Dato del día*.
 - [x] Seedear (`src/db/seed-history.ts`, `bun run db:seed-history`) `22` crónicas curadas en español (`src/db/history/stories.ts`) cubriendo fusión NBA–ABA 1976 y hermanos Silna, Bird vs. Magic, MVP 1961–62, Shai×PG/Kawhi, Aspiration/Kawhi, veto CP3, Atenas 2004, Dream Team 1992, Kobe 81 pts, Magic 1991, reloj de 24s, Malice at the Palace, Flu Game, Ray Allen 2013, 73-9 vs. Cavaliers 2016, Bill Russell, The Decision, Draft 1984/2003, Burbuja 2020, Linsanity, Wilt 100 pts y OKC 2025 / NYK 2026.
 
 #### 10.2 FrontEnd — Sección de Historias y Curiosidades (`Promiedos-NBA-FrontEnd`)
-- [ ] Implementar `/history/stories` y `/history/stories/[slug]` con filtros por categoría (*Fusión NBA–ABA*, *Traspasos y Vetos*, *Impacto Cultural y Justicia*, *Reglas e Hitos*, *Dinastías y Récords*, *Curiosidades*), lectura limpia y enlaces cruzados a `/teams/[id]` y `/history`.
-- [ ] Destacar historias relacionadas dentro de `/history` y en el widget *Dato del día* de `/`.
+- [x] Implementar `/history/stories` y `/history/stories/[slug]` con filtros por categoría (*Fusión NBA–ABA*, *Traspasos y Vetos*, *Impacto Cultural y Justicia*, *Reglas e Hitos*, *Dinastías y Récords*, *Curiosidades*), lectura limpia y enlaces cruzados a `/teams/[id]` y `/history`.
+- [x] Destacar historias relacionadas dentro de `/history` y en el widget *Dato del día* de `/`.
 
 > **Criterio de verificación (Cierre Fase 10):**
 > Los usuarios pueden explorar crónicas verificadas y datos curiosos de la NBA y la ABA en español desde `/history/stories`, navegando directamente a las franquicias y temporadas protagonistas.
@@ -431,4 +431,4 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 ---
 
-_Última actualización: Fases 0–9 completadas; Fase 10 en crónicas y datos curiosos (seed BE ✅, API+FE pendiente); Fase 11 en trayectoria, MVP Tracker y mapa; Fase 12 en equipos históricos y Top 3 leyendas; Fase 13 en Mundial de Básquet y JJOO; Fase 14 en E2E Playwright; Fase 15 en hardening y observabilidad; Fase 16 en producción; Fase 17 en expansión multi-liga y Eliminatorias Sudamericanas._
+_Última actualización: Fases 0–10 completadas; Fase 11 en trayectoria, MVP Tracker y mapa; Fase 12 en equipos históricos y Top 3 leyendas; Fase 13 en Mundial de Básquet y JJOO; Fase 14 en E2E Playwright; Fase 15 en hardening y observabilidad; Fase 16 en producción; Fase 17 en expansión multi-liga y Eliminatorias Sudamericanas._
