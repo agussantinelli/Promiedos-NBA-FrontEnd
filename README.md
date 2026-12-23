@@ -96,7 +96,7 @@
     <tr>
       <td><strong>Fase 10</strong></td>
       <td>Crónicas, mejores historias y datos curiosos NBA/ABA (<code>/history/stories</code>)</td>
-      <td>🟡 Seed BE ✅ / API+FE ⬜</td>
+      <td>✅ Completada</td>
     </tr>
     <tr>
       <td><strong>Fase 11–12</strong></td>
