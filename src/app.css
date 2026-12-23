@@ -4,22 +4,22 @@
   --bp-lg: 1024px;
   --bp-xl: 1280px;
 
-  --color-navy-base: #0A1931;
-  --color-nba-red: #D81E26;
-  --color-pure-white: #FFFFFF;
-  --color-basketball-gold: #F59E0B;
-  --color-live-blue: #2563EB;
-  --color-stadium-gray: #F1F5F9;
+  --color-navy-base: #0a1931;
+  --color-nba-red: #d81e26;
+  --color-pure-white: #ffffff;
+  --color-basketball-gold: #f59e0b;
+  --color-live-blue: #2563eb;
+  --color-stadium-gray: #f1f5f9;
 
-  --color-bg: #050B16;
+  --color-bg: #050b16;
   --color-surface: #091428;
-  --color-surface-elevated: #0C1B35;
+  --color-surface-elevated: #0c1b35;
   --color-surface-hover: #102344;
   --color-surface-light: var(--color-stadium-gray);
-  --color-border: #16294A;
+  --color-border: #16294a;
   --color-text: var(--color-pure-white);
   --color-text-dark: var(--color-navy-base);
-  --color-muted: #94A3B8;
+  --color-muted: #94a3b8;
 
   --color-live: var(--color-nba-red);
   --color-alert: var(--color-nba-red);
@@ -38,7 +38,8 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
 
-  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans:
+    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 *,
