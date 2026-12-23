@@ -56,12 +56,12 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 | **Fase 9** | Seeding Masivo y Mejora Sideral `/players/[id]` y `/teams/[id]` | Migración `011` + `db:seed-history`, `GET /api/players/:id/history`, `/api/history/all-defensive`, `/api/teams/:id/history` ampliado, vitrina histórica completa en `/players/[id]`, relocalizaciones/escudos/dorsales/rivalidades en `/teams/[id]` y `All-Defensive` + 6.º hombre en `/palmares`. | ✅ Completada |
 | **Fase 10** | Crónicas, Mejores Historias y Datos Curiosos | Migración `011` (`historical_stories`), relatos curados en español (`22` historias seedeadas con `db:seed-history`), `GET /api/history/stories`, `/stories/:slug` y vistas `/history/stories` + `/history/stories/[slug]`. | ✅ Completada |
 | **Fase 11** | Trayectoria de Jugadores, MVP Tracker y Mapa | Migración `012` (bio completa en `players`), `/players/:id/awards` y `trajectory`, **MVP Tracker**, mapa interactivo y pestaña `Estadio` + auditoría WCAG 2.1. | ⬜ Pendiente |
-| **Fase 12** | Equipos Históricos Icónicos y Top 3 Leyendas | Migración `013` (`iconic_squads`, `franchise_legends`), pestaña **Equipos Históricos** (GSW '08/'16/'18, Heat LeBron, Spurs '99, Celtics '08/'60, Bulls, Bad Boys) y **Mejor Jugador + Top 3** en `/teams/[id]`. | ⬜ Pendiente |
-| **Fase 13** | Secciones Exclusivas: Mundial de Básquet y JJOO | Migración `015`, torneos FIBA de selecciones (`/world-cup` y `/olympics`): fase de grupos, llaves, medallero histórico, MVPs y reglas FIBA `10` min. | ⬜ Pendiente |
-| **Fase 14** | Suite E2E Funcional (Playwright) | Playwright CLI (`375px` y `1280px`) validando todos los flujos NBA, historia y torneos FIBA end-to-end sin overflow horizontal. | ⬜ Pendiente |
-| **Fase 15** | Hardening de Seguridad y Observabilidad | CORS estricto, headers OWASP, rate limit (`429`), CSP, `pnpm audit`, logs JSON, `/health/ready` y Sentry en ambos repos. | ⬜ Pendiente |
-| **Fase 16** | Infraestructura Cloud y Lanzamiento a Producción | PostgreSQL gestionado con TLS, deploy BackEnd (`oven/bun`) + migraciones, adapter productivo FrontEnd, deploy HTTPS y runbooks live. | ⬜ Pendiente |
-| **Fase 17** | Expansión Multi-Liga y Eliminatorias Sudamericanas | Eliminatorias Sudamericanas / ventanas FIBA, rutas por liga, EuroLeague, EuroBasket, ACB, LNB y G League. | ⬜ Pendiente |
+| **Fase 12** | Equipos Históricos, Top 3 Leyendas y Cuadro Playoff | Migración `012` (`iconic_squads`, `franchise_legends`), `db:seed-history`, pestaña **Equipos Históricos**, **Top 3** en `/teams/[id]`, **cuadro Play-In/Playoff** ("si terminara hoy" + default automático tras 82 PJ / 11 de abril) y `ScoreCard` especial de Playoffs. | 🟡 Seed BE ✅ / API+FE ⬜ |
+| **Fase 13** | Suite E2E Funcional (Playwright) | Playwright CLI (`375px` y `1280px`) validando todos los flujos NBA, historia, crónicas y cuadro playoff end-to-end sin overflow horizontal. | ⬜ Pendiente |
+| **Fase 14** | Hardening de Seguridad y Observabilidad | CORS estricto, headers OWASP, rate limit (`429`), CSP, `pnpm audit`, logs JSON, `/health/ready` y Sentry en ambos repos. | ⬜ Pendiente |
+| **Fase 15** | Infraestructura Cloud y Lanzamiento a Producción | PostgreSQL gestionado con TLS, deploy BackEnd (`oven/bun`) + migraciones, adapter productivo FrontEnd, deploy HTTPS y runbooks live. | ⬜ Pendiente |
+| **Fase 16** | Secciones Exclusivas: Mundial de Básquet y JJOO | Migración `015`, torneos FIBA de selecciones (`/world-cup` y `/olympics`): fase de grupos, llaves, medallero histórico, MVPs y reglas FIBA `10` min. | ⬜ Pendiente |
+| **Fase 17** | Expansión Multi-Liga: LNB y Eliminatorias Sudamericanas | Solo partidos (fixture, vivo y resultados) de **Liga Nacional Argentina (LNB)** y **Eliminatorias Sudamericanas / Ventanas FIBA**, reutilizando `ScoreCard` por competición. | ⬜ Pendiente |
 
 ---
 
@@ -321,7 +321,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 #### 11.1 BackEnd — Biografía Extendida, Trayectoria, MVP Tracker y Coordenadas (`Promiedos-NBA-BackEnd`)
 - [ ] Crear migración `012_player_bio.ts` ampliando `players` (`birth_place`, `nationality`, `weight`, `wingspan`, `draft_year`, `draft_round`, `draft_pick`, `draft_team`, `college`, `experience_years`, `shoots`; las coordenadas y detalles del estadio ya existen en `teams` desde `003`).
 - [ ] Exponer `/api/players/:id/awards` (palmarés y premios individuales completos de cada jugador) y `/api/players/:id/trajectory` (trayectoria completa por franquicia, temporadas, dorsales, traspasos en `player_team_tenures` y estadísticas por etapa).
-- [ ] Exponer `GET /api/stats/mvp-tracker` (carrera por el MVP combinando promedios individuales, `Stocks`, récord del equipo y regla de elegibilidad de 65 partidos) y coordenadas geográficas (`latitude`, `longitude`) en `GET /api/teams`.
+- [ ] Exponer `GET /api/stats/mvp-tracker` (carrera por el MVP combinando promedios individuales, `Stocks`, récord del equipo, regla de elegibilidad de 65 partidos, exportación `JSON`/`CSV` y cruce opcional con trackers externos como Basketball-Reference MVP Tracker o cuotas/métricas de ESPN/NBA Stats) y coordenadas geográficas (`latitude`, `longitude`) en `GET /api/teams`.
 
 #### 11.2 FrontEnd — Ficha Personal, MVP Tracker, Mapa Interactivo y Auditoría A11y (`Promiedos-NBA-FrontEnd`)
 - [ ] Enriquecer `/players/[id]` con **Ficha Personal completa** (edad, nacimiento, nacionalidad, altura, peso, envergadura, mano hábil, universidad/procedencia, experiencia y Draft), pestaña de **Premios Individuales** y pestaña de **Trayectoria** (línea de tiempo de franquicias, dorsales y traspasos).
@@ -334,101 +334,104 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 ---
 
-### Fase 12 — Equipos Históricos Icónicos y Top 3 Leyendas por Club
+### Fase 12 — Equipos Históricos Icónicos, Top 3 Leyendas y Cuadro de Playoffs
 
-#### 12.1 BackEnd — Equipos Históricos y Leyendas por Franquicia (`Promiedos-NBA-BackEnd`)
-- [ ] Crear migración `013_iconic_squads_and_franchise_legends.ts` para `iconic_squads` (planteles icónicos por temporada, récord, coach y contexto) y `franchise_legends` (ranking histórico por club).
-- [ ] Seedear (`src/db/seed-legends.ts`) ambos catálogos:
-  - [ ] **Mejor jugador histórico y Top 3 mejores jugadores de cada una de las 30 franquicias** (`franchise_legends`), con sus logros, promedios y años en el club.
-  - [ ] **Equipos históricos icónicos (`iconic_squads`):** *GSW '07/'08 ("We Believe")*, *GSW 73-9 ('16)* y *GSW '18*, *Miami Heat de LeBron ('12/'13)*, *San Antonio Spurs del '99* (Twin Towers), *Boston Celtics '08* (Garnett/Pierce/Allen), *Chicago Bulls de Jordan ('91–'93 y '96–'98)*, *Boston Celtics de los '60* (Bill Russell), *Detroit Pistons "Bad Boys" ('89/'90)*, *Showtime Lakers ('80s)*, entre otros.
+#### 12.1 BackEnd — Equipos Históricos, Leyendas y Cuadro Playoff (`Promiedos-NBA-BackEnd`)
+- [x] Crear migración `012_iconic_squads_and_franchise_legends.ts` para `iconic_squads` (planteles icónicos por temporada, récord, coach y contexto) y `franchise_legends` (ranking histórico por club).
+- [x] Seedear (`src/db/seed-history.ts`, `bun run db:seed-history`) ambos catálogos:
+  - [x] **Mejor jugador histórico y Top 3 mejores jugadores de cada una de las 30 franquicias** (`franchise_legends`), con sus logros, promedios y años en el club (`src/db/history/franchise-legends.ts`).
+  - [x] **Equipos históricos icónicos (`iconic_squads`):** `25` planteles legendarios (`src/db/history/iconic-squads.ts`): *GSW '07/'08 ("We Believe")*, *GSW 73-9 ('16)*, *GSW '18*, *Miami Heat de LeBron ('13)*, *San Antonio Spurs '99 / '14*, *Boston Celtics '08 / '86 / '63*, *Chicago Bulls de Jordan ('92 / '96)*, *Detroit Pistons "Bad Boys" ('89)*, *Showtime Lakers ('87)*, entre otros.
 - [ ] Exponer `GET /api/history/iconic-squads` y `GET /api/teams/:id/legends`.
+- [ ] Exponer cuadro temporal de **Play-In y Playoffs** (proyección "si la temporada terminara hoy" a partir de `standings` + cruces reales al iniciar postemporada) y flag automático que active el modo **Playoffs como default** al completarse los **82 partidos** de temporada regular (cierre oficial ~**11 de abril**).
+- [ ] Enriquecer `GET /api/games` con metadata de fase del partido (`REGULAR`, `PLAY_IN`, `PLAYOFF`), ronda, número de juego y estado de la serie para diferenciar tarjetas de partido según etapa.
 
-#### 12.2 FrontEnd — Pestaña de Equipos Históricos y Podio por Club (`Promiedos-NBA-FrontEnd`)
-- [ ] Incorporar la pestaña **Equipos Históricos** en `/history` (o `/history/iconic-teams`) para recorrer planteles legendarios por era, quinteto, récord y legado.
+#### 12.2 FrontEnd — Equipos Históricos, Podio, Cuadro Playoff y Cards por Fase (`Promiedos-NBA-FrontEnd`)
+- [ ] Incorporar la pestaña **Equipos Históricos** en `/palmares` (o `/history/iconic-teams`) para recorrer planteles legendarios por era, quinteto, récord y legado.
 - [ ] Agregar en `/teams/[id]` el bloque destacado de **Mejor Jugador Histórico y Top 3 del Club**.
+- [ ] Construir el **cuadro temporal del Playoff / Play-In** ("si terminara hoy" durante temporada regular y activación automática como vista por defecto al completarse los **82 partidos** el **11 de abril**).
+- [ ] Adaptar `ScoreCard.svelte` según la fase del partido, con diseño **especial para Playoffs** (badge de ronda, marcador de serie, seeds `#1–#8` y destaque en partidos de eliminación).
 
 > **Criterio de verificación (Cierre Fase 12):**
-> Cada franquicia exhibe su Mejor Jugador Histórico y Top 3 en `/teams/[id]`, y la pestaña **Equipos Históricos** permite explorar todos los planteles icónicos con su contexto y quinteto.
+> Cada franquicia exhibe su Mejor Jugador Histórico y Top 3 en `/teams/[id]`, **Equipos Históricos** permite explorar todos los planteles icónicos, el cuadro de Play-In/Playoffs proyecta los cruces en vivo (pasando a default automáticamente tras los 82 partidos) y las cards de partido se adaptan visualmente en Playoffs.
 
 ---
 
-### Fase 13 — Secciones Exclusivas: Mundial de Básquet (FIBA) y Juegos Olímpicos (JJOO)
+### Fase 13 — Suite E2E Funcional (Playwright) y Auditoría de Regresión
 
-#### 13.1 BackEnd — Modelo de Selecciones, Grupos y Llaves FIBA (`Promiedos-NBA-BackEnd`)
-- [ ] Crear migración `015_fiba_world_cup_and_olympics.ts` para `tournaments` (Mundial FIBA y JJOO), `national_teams`, `tournament_groups`, `tournament_brackets` y `olympic_world_medalists` (reglas FIBA de `10` minutos por cuarto).
-- [ ] Exponer rutas `/api/tournaments/world-cup` y `/api/tournaments/olympics` (ediciones, fase de grupos, cruces de eliminación directa, líderes, MVPs y medallero histórico).
-- [ ] Seedear historial completo de campeones olímpicos y mundialistas (incluyendo Atenas 2004, Dream Team 1992, España 2006/2019, Alemania 2023, etc.).
-
-#### 13.2 FrontEnd — Vistas Dedicadas `/world-cup` y `/olympics` (`Promiedos-NBA-FrontEnd`)
-- [ ] Implementar secciones exclusivas `/world-cup` (Mundial de Básquet FIBA) y `/olympics` (Juegos Olímpicos) accesibles desde `Navbar.svelte`.
-- [ ] Mostrar tablas de fase de grupos, cuadro interactivo de cuartos/semis/final, medallero histórico, MVPs y ficha por selección nacional.
+#### 13.1 Testing E2E Playwright (`Promiedos-NBA-FrontEnd`)
+- [ ] Instalar `@playwright/test` y crear `tests/e2e/` ejecutables por CLI (`pnpm test:e2e`, respetando `no-browser`).
+- [ ] Validar flujos críticos en móvil (`375×812`) y desktop (`1280×800`): Home `/` → `/standings` (incluyendo cuadro Playoff) → `/games/[id]` → `/teams/[id]` → `/players/[id]` → `/stats` → `/palmares` → `/history/stories` → `/news` con `0` overflow horizontal.
 
 > **Criterio de verificación (Cierre Fase 13):**
-> El Mundial de Básquet y los Juegos Olímpicos cuentan con secciones exclusivas navegables de punta a punta con sus grupos, llaves, medallero y reglas FIBA en español.
+> Toda la funcionalidad del ecosistema NBA (partidos, cuadro playoff, historia, crónicas y estadísticas) queda verificada de extremo a extremo (UI + API + DB) en móvil y desktop mediante Playwright CLI en verde.
 
 ---
 
-### Fase 14 — Suite E2E Funcional (Playwright) y Auditoría de Regresión
+### Fase 14 — Hardening de Seguridad y Observabilidad
 
-#### 14.1 Testing E2E Playwright (`Promiedos-NBA-FrontEnd`)
-- [ ] Instalar `@playwright/test` y crear `tests/e2e/` ejecutables por CLI (`pnpm test:e2e`, respetando `no-browser`).
-- [ ] Validar flujos críticos en móvil (`375×812`) y desktop (`1280×800`): Home `/` → `/standings` → `/games/[id]` → `/teams/[id]` → `/players/[id]` → `/stats` → `/palmares` → `/history/stories` → `/news` → `/world-cup` → `/olympics` con `0` overflow horizontal.
-
-> **Criterio de verificación (Cierre Fase 14):**
-> Toda la funcionalidad del ecosistema (NBA + historia + crónicas + torneos FIBA) queda verificada de extremo a extremo (UI + API + DB) en móvil y desktop mediante Playwright CLI en verde.
-
----
-
-### Fase 15 — Hardening de Seguridad y Observabilidad
-
-#### 15.1 Hardening BackEnd (`Promiedos-NBA-BackEnd`)
+#### 14.1 Hardening BackEnd (`Promiedos-NBA-BackEnd`)
 - [ ] Validar `CORS_ORIGIN` al arranque en `NODE_ENV=production` (prohibir `*` y exigir lista blanca exacta).
 - [ ] Inyectar cabeceras OWASP en `.onAfterHandle(...)` (`X-Content-Type-Options`, `X-Frame-Options`, `Strict-Transport-Security`, `Referrer-Policy`).
 - [ ] Integrar rate limiting por IP (`elysia-rate-limit` o equivalente) devolviendo `429` + `Retry-After`.
 
-#### 15.2 Hardening FrontEnd (`Promiedos-NBA-FrontEnd`)
+#### 14.2 Hardening FrontEnd (`Promiedos-NBA-FrontEnd`)
 - [ ] Configurar CSP (`kit.csp` en `svelte.config.js`) y cabeceras de seguridad en `src/hooks.server.ts`.
 - [ ] Verificar `rel="noopener noreferrer"` en links externos y cero `{@html}` sin sanitizar.
 
-#### 15.3 Observabilidad y Auditoría de Dependencias (Ambos Repos)
+#### 14.3 Observabilidad y Auditoría de Dependencias (Ambos Repos)
 - [ ] **BackEnd:** Integrar logger estructurado JSON (`pino` o `@bogeychan/elysia-logger`) con redacción de cabeceras sensibles, endpoint `GET /health/ready` (`SELECT 1` contra PostgreSQL) y `@sentry/bun` en `.onError(...)` para `5xx`.
 - [ ] **FrontEnd:** Configurar `handleError` en `src/hooks.client.ts` y `src/hooks.server.ts` con `@sentry/sveltekit` condicionado a `PUBLIC_SENTRY_DSN`.
 - [ ] Ejecutar auditoría de dependencias en ambos repos (`pnpm audit` en FrontEnd y revisión de `bun.lock` en BackEnd) sin vulnerabilidades `high`/`critical`.
 
-> **Criterio de verificación (Cierre Fase 15):**
+> **Criterio de verificación (Cierre Fase 14):**
 > Ambos repositorios pasan auditorías de seguridad, CSP, rate limiting, cabeceras OWASP, logs JSON estructurados, `/health/ready` y captura de errores sin vulnerabilidades `high`/`critical`.
 
 ---
 
-### Fase 16 — Infraestructura Cloud y Lanzamiento a Producción
+### Fase 15 — Infraestructura Cloud y Lanzamiento a Producción
 
-#### 16.1 Base de Datos Gestionada y Deploy Cloud (Ambos Repos)
+#### 15.1 Base de Datos Gestionada y Deploy Cloud (Ambos Repos)
 - [ ] Provisionar PostgreSQL gestionado (Neon / Supabase) con TLS (`sslmode=require`) y backups automáticos.
 - [ ] Desplegar `Promiedos-NBA-BackEnd` con imagen oficial `oven/bun` (Railway / Render / Fly.io), correr `bun run db:migrate` y verificar `GET /health` + `/health/ready`.
 - [ ] Fijar adapter productivo explícito en `Promiedos-NBA-FrontEnd/svelte.config.js` (`@sveltejs/adapter-vercel` / `cloudflare` / `netlify`), configurar `PUBLIC_API_URL` y desplegar sobre HTTPS.
 - [ ] Validar `CORS_ORIGIN` real, flujo completo en producción y Runbooks (`05_TROUBLESHOOTING_RUNBOOK.md` / `06_TROUBLESHOOTING_RUNBOOK.md`).
 
-> **Criterio de verificación (Cierre Fase 16 — Producción Live):**
+> **Criterio de verificación (Cierre Fase 15 — Producción Live):**
 > Ambos repositorios corren en producción sobre HTTPS, CI/CD + Unit + Integration + E2E están en verde, `/health/ready` responde `200 OK` y la experiencia móvil/desktop está validada en producción.
 
 ---
 
-### Fase 17 — Expansión Multi-Liga y Eliminatorias Sudamericanas
+### Fase 16 — Secciones Exclusivas: Mundial de Básquet (FIBA) y Juegos Olímpicos (JJOO)
 
-#### 17.1 BackEnd — Generalización Multi-Competición y Ventanas FIBA (`Promiedos-NBA-BackEnd`)
-- [ ] Activar rutas parametrizadas por liga (`/api/leagues`, `/api/leagues/:slug/games`, `/teams`, `/stats/leaders`).
-- [ ] Parametrizar reglas por competición en `leagues` (duración de cuartos FIBA `10` min vs NBA `12` min, formatos de tabla/playoffs).
-- [ ] Incorporar soporte completo para **Eliminatorias Sudamericanas / Ventanas FIBA Américas** (grupos, tabla de posiciones clasificatoria, cruces rumbo al Mundial y JJOO).
-- [ ] Implementar adaptadores en `src/providers/` para **Eliminatorias Sudamericanas / FIBA**, **EuroLeague**, **EuroBasket**, **Liga ACB**, **Liga Nacional Argentina (LNB)** y **G League**.
+#### 16.1 BackEnd — Modelo de Selecciones, Grupos y Llaves FIBA (`Promiedos-NBA-BackEnd`)
+- [ ] Crear migración `015_fiba_world_cup_and_olympics.ts` para `tournaments` (Mundial FIBA y JJOO), `national_teams`, `tournament_groups`, `tournament_brackets` y `olympic_world_medalists` (reglas FIBA de `10` minutos por cuarto).
+- [ ] Exponer rutas `/api/tournaments/world-cup` y `/api/tournaments/olympics` (ediciones, fase de grupos, cruces de eliminación directa, líderes, MVPs y medallero histórico).
+- [ ] Seedear historial completo de campeones olímpicos y mundialistas (incluyendo Atenas 2004, Dream Team 1992, España 2006/2019, Alemania 2023, etc.).
 
-#### 17.2 FrontEnd — Selector, Eliminatorias y Vistas Multi-Liga (`Promiedos-NBA-FrontEnd`)
-- [ ] Incorporar selector global de competición accesible en `Navbar.svelte` y rutas `/leagues/[slug]/...`.
-- [ ] Agregar vista de **Eliminatorias Sudamericanas** (fixture por ventanas FIBA, grupos y cupos de clasificación) junto a las ligas internacionales.
-- [ ] Reutilizar `ScoreCard.svelte`, `BoxscoreTable.svelte` y `LeadersTable.svelte` parametrizados por competición sin duplicación.
+#### 16.2 FrontEnd — Vistas Dedicadas `/world-cup` y `/olympics` (`Promiedos-NBA-FrontEnd`)
+- [ ] Implementar secciones exclusivas `/world-cup` (Mundial de Básquet FIBA) y `/olympics` (Juegos Olímpicos) accesibles desde `Navbar.svelte`.
+- [ ] Mostrar tablas de fase de grupos, cuadro interactivo de cuartos/semis/final, medallero histórico, MVPs y ficha por selección nacional.
+- [ ] Ampliar la suite E2E Playwright para cubrir `/world-cup` y `/olympics`.
 
-> **Criterio de verificación (Cierre Fase 17):**
-> Las Eliminatorias Sudamericanas y al menos una segunda competición FIBA/regional coexisten con la NBA compartiendo el mismo modelo relacional y componentes UI sin duplicación de código ni regresiones en las suites existentes.
+> **Criterio de verificación (Cierre Fase 16):**
+> El Mundial de Básquet y los Juegos Olímpicos cuentan con secciones exclusivas navegables de punta a punta con sus grupos, llaves, medallero y reglas FIBA en español.
 
 ---
 
-_Última actualización: Fases 0–10 completadas; Fase 11 en trayectoria, MVP Tracker y mapa; Fase 12 en equipos históricos y Top 3 leyendas; Fase 13 en Mundial de Básquet y JJOO; Fase 14 en E2E Playwright; Fase 15 en hardening y observabilidad; Fase 16 en producción; Fase 17 en expansión multi-liga y Eliminatorias Sudamericanas._
+### Fase 17 — Expansión Multi-Liga (Solo Partidos): Liga Nacional y Eliminatorias Sudamericanas
+
+#### 17.1 BackEnd — Adaptadores de Partidos para LNB y Eliminatorias Sudamericanas (`Promiedos-NBA-BackEnd`)
+- [ ] Activar rutas parametrizadas por competición enfocadas únicamente en partidos (`/api/leagues`, `/api/leagues/:slug/games`, `/api/games/:id`).
+- [ ] Parametrizar reglas básicas de partido por competición en `leagues` (duración de cuartos FIBA `10` min vs NBA `12` min).
+- [ ] Implementar adaptadores en `src/providers/` para **Liga Nacional Argentina (LNB)** y **Eliminatorias Sudamericanas / Ventanas FIBA** cubriendo únicamente **fixture, partidos en vivo y resultados** (sin tablas de posiciones ni otras ligas).
+
+#### 17.2 FrontEnd — Partidos de Liga Nacional y Eliminatorias Sudamericanas (`Promiedos-NBA-FrontEnd`)
+- [ ] Incorporar selector de competición en `Navbar.svelte` / `/` para alternar entre **NBA**, **Liga Nacional (LNB)** y **Eliminatorias Sudamericanas** mostrando exclusivamente la agenda y resultados de partidos.
+- [ ] Reutilizar `ScoreCard.svelte` y el detalle de partido parametrizados por competición sin duplicación.
+
+> **Criterio de verificación (Cierre Fase 17):**
+> Los partidos de la **Liga Nacional (LNB)** y las **Eliminatorias Sudamericanas** conviven con la NBA compartiendo el mismo modelo de partidos y `ScoreCard` sin regresiones en las suites existentes.
+
+---
+
+_Última actualización: Fases 0–10 completadas; Fase 11 en trayectoria, MVP Tracker y mapa; Fase 12 en equipos históricos, Top 3 leyendas, cuadro temporal Playoff (default automático tras 82 PJ / 11 de abril) y cards por fase; Fase 13 en E2E Playwright; Fase 14 en hardening y observabilidad; Fase 15 en producción; Fase 16 en Mundial de Básquet y JJOO; Fase 17 en partidos de Liga Nacional (LNB) y Eliminatorias Sudamericanas._
