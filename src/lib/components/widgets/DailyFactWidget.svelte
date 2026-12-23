@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { CalendarClock, Sparkles } from '@lucide/svelte';
+  import { BookOpen, CalendarClock, Sparkles } from '@lucide/svelte';
+  import { resolve } from '$app/paths';
   import type { DailyFactDto } from '$lib/types/history';
 
   let { fact }: { fact: DailyFactDto | null } = $props();
@@ -53,6 +54,12 @@
 
     <h2 id="daily-fact-title" class="daily-fact__title">{fact.title}</h2>
     <p class="daily-fact__description">{fact.description}</p>
+    <div class="daily-fact__footer">
+      <a class="daily-fact__link" href={resolve('/history/stories')}>
+        <BookOpen size={14} strokeWidth={2} aria-hidden="true" />
+        <span>Crónicas e historias NBA &amp; ABA</span>
+      </a>
+    </div>
   </aside>
 {/if}
 
@@ -110,6 +117,27 @@
     color: var(--color-muted);
     background-color: rgba(15, 23, 42, 0.85);
     border: 1px solid var(--color-border);
+  }
+
+  .daily-fact__footer {
+    margin-top: 0.25rem;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .daily-fact__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #93c5fd;
+    text-decoration: none;
+  }
+
+  .daily-fact__link:hover {
+    color: #dbeafe;
+    text-decoration: underline;
   }
 
   .daily-fact__pill--league {
