@@ -88,13 +88,13 @@
       <td>✅ Completada</td>
     </tr>
     <tr>
-      <td><strong>Fase 8–9</strong></td>
-      <td>Archivo histórico (NBA/ABA, Palmarés, HoF, Dato del día), Trayectoria, MVP Tracker y Mapa</td>
-      <td>⬜ Pendiente</td>
+      <td><strong>Fase 8–10</strong></td>
+      <td>Archivo histórico (NBA/ABA, Palmarés, HoF, Dato del día), Seeding Histórico Masivo y Crónicas</td>
+      <td>🟡 En progreso</td>
     </tr>
     <tr>
-      <td><strong>Fase 10–12</strong></td>
-      <td>Equipos Históricos icónicos, Crónicas NBA/ABA y Seeding Histórico Masivo</td>
+      <td><strong>Fase 11–12</strong></td>
+      <td>Trayectoria/MVP Tracker/Mapa y Equipos Históricos icónicos</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
@@ -496,27 +496,27 @@ pnpm build
     </tr>
     <tr>
       <td><strong>Fase 9</strong></td>
-      <td>Trayectoria de jugadores, <strong>MVP Tracker</strong>, mapa de estadios y auditoría WCAG 2.1</td>
-      <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-9--trayectoria-de-jugadores-mvp-tracker-y-mapa-de-estadios">Ver Fase 9</a></td>
+      <td>Seeding histórico masivo (relocalizaciones, escudos, quintetos, FMVP, series, dorsales retirados)</td>
+      <td>🟡 Seed BE ✅</td>
+      <td><a href="./ROADMAP.md#fase-9--seeding-histórico-masivo-y-recapitulación-integral-nbaaba">Ver Fase 9</a></td>
     </tr>
     <tr>
       <td><strong>Fase 10</strong></td>
-      <td>Equipos históricos icónicos y Top 3 leyendas por club</td>
-      <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-10--equipos-históricos-icónicos-y-top-3-leyendas-por-club">Ver Fase 10</a></td>
+      <td>Crónicas, mejores historias y datos curiosos NBA/ABA (<code>/history/stories</code>)</td>
+      <td>🟡 Seed BE ✅</td>
+      <td><a href="./ROADMAP.md#fase-10--crónicas-mejores-historias-y-datos-curiosos-nbaaba">Ver Fase 10</a></td>
     </tr>
     <tr>
       <td><strong>Fase 11</strong></td>
-      <td>Crónicas, mejores historias y datos curiosos NBA/ABA (<code>/history/stories</code>)</td>
+      <td>Trayectoria de jugadores, <strong>MVP Tracker</strong>, mapa de estadios y auditoría WCAG 2.1</td>
       <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-11--crónicas-mejores-historias-y-datos-curiosos-nbaaba">Ver Fase 11</a></td>
+      <td><a href="./ROADMAP.md#fase-11--trayectoria-de-jugadores-mvp-tracker-y-mapa-de-estadios">Ver Fase 11</a></td>
     </tr>
     <tr>
       <td><strong>Fase 12</strong></td>
-      <td>Seeding histórico masivo (relocalizaciones, escudos, quintetos, FMVP, series, dorsales retirados)</td>
+      <td>Equipos históricos icónicos y Top 3 leyendas por club</td>
       <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-12--seeding-histórico-masivo-y-recapitulación-integral-nbaaba">Ver Fase 12</a></td>
+      <td><a href="./ROADMAP.md#fase-12--equipos-históricos-icónicos-y-top-3-leyendas-por-club">Ver Fase 12</a></td>
     </tr>
     <tr>
       <td><strong>Fase 13</strong></td>
