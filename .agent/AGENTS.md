@@ -155,3 +155,4 @@ Promiedos-NBA-FrontEnd/
 | 21 | `env-config` | Prohibición de hardcodear variables/URLs de entorno en código y uso obligatorio de `.env` | [SKILL.md](./skills/env-config/SKILL.md) |
 | 22 | `eden-treaty` | Uso obligatorio de `createApiClient` + `unwrapEdenResponse` en cada llamada HTTP | [SKILL.md](./skills/eden-treaty/SKILL.md) |
 | 23 | `canonical-urls` | Slugs canónicos, redirección `302` y navegación de retorno real con `BackLink` | [SKILL.md](./skills/canonical-urls/SKILL.md) |
+| 24 | `live-polling` | Polling adaptativo con `document.visibilityState`, `aria-live`, skeletons y reintentos | [SKILL.md](./skills/live-polling/SKILL.md) |
