@@ -490,8 +490,8 @@ pnpm build
     </tr>
     <tr>
       <td><strong>Fase 8</strong></td>
-      <td>Archivo histórico (NBA/ABA, Palmarés, HoF, Dato del día) e historia del club</td>
-      <td>⬜ Pendiente</td>
+      <td>Archivo histórico (NBA/ABA, Palmarés, HoF, Dato del día) e historia del club (<code>009</code>–<code>010</code> + API BE ✅)</td>
+      <td>🟡 8.1 BE ✅ / 8.2 FE ⬜</td>
       <td><a href="./ROADMAP.md#fase-8--archivo-histórico-palmarés-y-hall-of-fame">Ver Fase 8</a></td>
     </tr>
     <tr>
