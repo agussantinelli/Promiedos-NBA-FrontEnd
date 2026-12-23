@@ -354,6 +354,7 @@
 <h2>🧪 Estrategia de Testing</h2>
 
 <blockquote>
+  <p><strong>Estado real actual (Fase 3 completada):</strong> Vitest (<code>5.1.2</code>) configurado con tests unitarios 1:1 en <code>src/lib/api/tests/</code>, <code>src/lib/services/tests/</code> y <code>src/lib/utils/tests/</code>, más integración de <code>load()</code> en <code>tests/integration/</code>. Playwright se integra en <strong>Fase 9</strong>.</p>
   <p><strong>Estado real actual (Fases 0–7 completadas):</strong> Vitest (<code>5.1.2</code>) configurado con tests unitarios 1:1 en <code>src/lib/api/tests/</code>, <code>src/lib/services/tests/</code> y <code>src/lib/utils/tests/</code>, más integración de <code>load()</code> en <code>tests/integration/</code>. Playwright se integra en <strong>Fase 14</strong>.</p>
 </blockquote>
 
@@ -382,6 +383,7 @@
     <tr>
       <td><strong>E2E Tests</strong></td>
       <td><code>0</code> archivos / <code>0</code> tests</td>
+      <td>Playwright CLI headless (Fase 9)</td>
       <td>Playwright CLI headless (Fase 14)</td>
       <td>Flujos críticos completos en viewports móvil (<code>375px</code>) y desktop (<code>1280px</code>).</td>
     </tr>
@@ -408,6 +410,7 @@ pnpm build
 <pre><code>Promiedos-NBA-FrontEnd/
 ├── .agent/
 │   ├── AGENTS.md                           # Guía operativa maestra para agentes IA y devs
+│   └── skills/                             # 22 skills normativas atómicas
 │   └── skills/                             # 24 skills normativas atómicas
 ├── .github/workflows/ci.yml                # CI base (check, lint, build)
 ├── docs/
