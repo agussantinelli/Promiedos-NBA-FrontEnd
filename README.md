@@ -19,6 +19,7 @@
 <div align="center">
   <img src="https://img.shields.io/badge/SvelteKit-2.70.4-FF3E00?style=for-the-badge&logo=svelte&logoColor=white" alt="SvelteKit"/>
   <img src="https://img.shields.io/badge/Svelte-5.61.1%20(Runes)-FF3E00?style=for-the-badge&logo=svelte&logoColor=white" alt="Svelte 5"/>
+  <img src="https://img.shields.io/badge/Adapter%20Auto-7.0.1-FF3E00?style=for-the-badge&logo=svelte&logoColor=white" alt="SvelteKit Adapter Auto"/>
   <img src="https://img.shields.io/badge/Vite-7.3.8-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite"/>
   <img src="https://img.shields.io/badge/Eden%20Treaty-1.4.9-6366F1?style=for-the-badge" alt="Eden Treaty"/>
   <img src="https://img.shields.io/badge/Elysia%20Contract-1.4.33-6366F1?style=for-the-badge" alt="Elysia Contract"/>
@@ -28,7 +29,10 @@
   <img src="https://img.shields.io/badge/Vitest-5.1.2-6E9F18?style=for-the-badge&logo=vitest&logoColor=white" alt="Vitest"/>
   <img src="https://img.shields.io/badge/svelte--check-4.8.1-FF3E00?style=for-the-badge&logo=svelte&logoColor=white" alt="svelte-check"/>
   <img src="https://img.shields.io/badge/ESLint-10.17.0-4B32C3?style=for-the-badge&logo=eslint&logoColor=white" alt="ESLint"/>
+  <img src="https://img.shields.io/badge/eslint--plugin--svelte-3.24.1-4B32C3?style=for-the-badge&logo=eslint&logoColor=white" alt="eslint-plugin-svelte"/>
+  <img src="https://img.shields.io/badge/typescript--eslint-8.76.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="typescript-eslint"/>
   <img src="https://img.shields.io/badge/Prettier-3.10.3-F7B93E?style=for-the-badge&logo=prettier&logoColor=black" alt="Prettier"/>
+  <img src="https://img.shields.io/badge/prettier--plugin--svelte-4.2.0-F7B93E?style=for-the-badge&logo=prettier&logoColor=black" alt="prettier-plugin-svelte"/>
   <img src="https://img.shields.io/badge/pnpm-Package%20Manager-F69220?style=for-the-badge&logo=pnpm&logoColor=white" alt="pnpm"/>
 </div>
 
@@ -293,48 +297,56 @@
 
 <h2>🧭 Enrutamiento, Loaders y Navegación SPA</h2>
 <p>
-  Cada ruta de SvelteKit delega la carga inicial a su función <code>load()</code> en <code>+page.ts</code>, evitando llamadas <code>fetch</code> dispersas en <code>onMount</code> y garantizando compatibilidad SSR/CSR.
+  Cada ruta de SvelteKit delega la carga inicial a su función <code>load()</code> en <code>+page.ts</code>, utilizando el <code>fetch</code> contextual inyectado por el framework. Esto garantiza que la hidratación en servidor (SSR) y las transiciones cliente (CSR) compartan exactamente el mismo flujo de datos, evitando llamadas <code>fetch</code> dispersas en <code>onMount</code> y reduciendo parpadeos visuales al cambiar de pantalla.
 </p>
 <ul>
-  <li><strong>URLs representativas:</strong> Slugs descriptivos para partidos (<code>/games/[id]</code>), franquicias (<code>/teams/[id]</code>) y jugadores (<code>/players/[id]</code>).</li>
-  <li><strong>Navegación principal:</strong> <code>Navbar.svelte</code> centraliza las secciones activas (<code>Partidos</code>, <code>Posiciones</code>, <code>Líderes</code>, <code>Noticias</code>) con vista adaptada a mobile y escritorio.</li>
-  <li><strong>Retorno contextual:</strong> <code>BackLink.svelte</code> respeta el historial de origen para volver al listado o fecha previa sin perder el contexto.</li>
+  <li><strong>URLs canónicas y representativas:</strong> Los partidos (<code>/games/[id]</code>), franquicias (<code>/teams/[id]</code>) y jugadores (<code>/players/[id]</code>) construyen slugs descriptivos (ej. <code>/teams/2-boston-celtics</code> o <code>/players/244-luka-doncic</code>) mediante utilidades dedicadas; si alguien accede con un ID numérico antiguo, el loader emite una redirección <code>302</code> hacia la URL canónica.</li>
+  <li><strong>Navegación principal unificada:</strong> <code>Navbar.svelte</code> centraliza las pestañas activas del portal (<code>Partidos</code>, <code>Posiciones</code>, <code>Líderes</code>, <code>Noticias</code>) con estado activo por ruta y menú adaptado a pantallas móviles y escritorio sin saturar la barra superior.</li>
+  <li><strong>Rutas de consulta unificadas:</strong> Los listados independientes de equipos y jugadores se consolidaron dentro de <code>/standings</code> (con acceso directo a cada franquicia) y <code>/stats</code>, manteniendo las fichas individuales como destinos profundos desde cualquier tabla o tarjeta.</li>
+  <li><strong>Retorno contextual real:</strong> <code>BackLink.svelte</code> conserva el contexto de origen (por ejemplo, la fecha seleccionada en <code>/?date=...</code> o los filtros activos en <code>/stats</code>) para volver exactamente al punto previo en lugar de forzar un regreso genérico al inicio.</li>
+  <li><strong>Manejo de errores por ruta:</strong> Cuando un recurso no existe (<code>404</code>) o la API falla, el loader invoca <code>error()</code> de <code>@sveltejs/kit</code> para renderizar <code>+error.svelte</code> con mensajes claros en español y enlace de recuperación.</li>
 </ul>
 
 <hr/>
 
 <h2>🔄 Polling en Tiempo Real y Resiliencia UI</h2>
 <p>
-  La actualización automática de marcadores y noticias está diseñada para no desperdiciar red ni degradar la experiencia cuando la pestaña pierde foco.
+  El seguimiento de marcadores en vivo y la actualización de noticias están diseñados para mantener los datos frescos en pantalla sin saturar la red del usuario ni generar saltos bruscos en el DOM cuando llegan nuevas respuestas del BackEnd.
 </p>
 <ul>
-  <li><strong>Polling adaptativo:</strong> Pausa o reduce la frecuencia cuando <code>document.visibilityState === 'hidden'</code> y sincroniza al volver a primer plano.</li>
-  <li><strong>Accesibilidad en vivo:</strong> Regiones <code>aria-live</code> anuncian cambios de marcador en partidos <code>LIVE</code> sin interrumpir al usuario.</li>
-  <li><strong>Estados de carga y error:</strong> Skeletons consistentes en todas las vistas, estados vacíos informativos y reintentos locales ante fallos de red.</li>
+  <li><strong>Polling adaptativo por visibilidad:</strong> Mediante <code>document.visibilityState</code>, los intervalos configurados dentro de <code>$effect()</code> suspenden las peticiones automáticas cuando la pestaña pasa a segundo plano (<code>hidden</code>) y ejecutan una sincronización inmediata al recuperar el foco (<code>visible</code>).</li>
+  <li><strong>Limpieza estricta de ciclos:</strong> Cada suscripción a temporizadores y eventos <code>visibilitychange</code> retorna su función de cleanup en Svelte 5, evitando fugas de memoria o peticiones huérfanas al navegar entre rutas.</li>
+  <li><strong>Anuncios accesibles en vivo:</strong> Las tarjetas de partidos con estado <code>LIVE</code> utilizan regiones <code>aria-live="polite"</code> y claves únicas en cada <code>{#each}</code> para actualizar tanteadores y cuartos sin robar el foco ni interrumpir la lectura.</li>
+  <li><strong>Skeletons consistentes en toda la app:</strong> Todas las vistas de datos muestran placeholders estructurales mientras esperan respuesta inicial o navegación pendiente, eliminando el falso mensaje de "sin datos" antes de que llegue la respuesta HTTP.</li>
+  <li><strong>Degradación elegante y reintentos locales:</strong> Ante timeouts o cortes de red, la interfaz preserva los últimos datos válidos disponibles y expone botones de reintento local sin obligar a recargar toda la página.</li>
 </ul>
 
 <hr/>
 
 <h2>📊 Tablas, Estadísticas y Diseño Responsive</h2>
 <p>
-  Las tablas de datos cambian su disposición visual entre escritorio y dispositivos móviles (<code>375px</code>) para evitar scroll horizontal forzado.
+  La visualización estadística de Promiedos NBA prioriza la densidad informativa en escritorio y la legibilidad inmediata en teléfonos (<code>375px</code>), adaptando la estructura de cada tabla y tarjeta según el ancho de pantalla disponible sin provocar overflow horizontal.
 </p>
 <ul>
-  <li><strong>Posiciones unificadas (<code>/standings</code>):</strong> Conferencia Este y Oeste junto a sus 3 divisiones cada una, con símbolo de campeón vigente de la NBA Cup.</li>
-  <li><strong>Líderes y Boxscores (<code>/stats</code> y <code>/games/[id]</code>):</strong> Ordenamiento interactivo por columna, filtros por franquicia, <code>Stocks</code>, <code>TC%</code>, <code>3P%</code> y mapeo de jugadores que no disputaron el partido (<code>DNP</code>).</li>
-  <li><strong>Fichas de franquicia y jugador:</strong> Últimos partidos, roster con fotos y entrenador principal, métricas colectivas (<code>ORtg</code>, <code>DRtg</code>, <code>Net Rtg</code>, <code>Pace</code>) y récords históricos del encuentro.</li>
+  <li><strong>Posiciones por conferencia y división (<code>/standings</code>):</strong> Presenta las tablas de Conferencia Este y Oeste junto a sus tres divisiones respectivas debajo de cada conferencia, incorporando ciudad + nombre completo de franquicia e indicador visual del campeón vigente de la NBA Cup.</li>
+  <li><strong>Líderes y filtros combinados (<code>/stats</code>):</strong> Permite ordenar por cada métrica (<code>PPG</code>, <code>APG</code>, <code>RPG</code>, <code>Stocks</code>, <code>SPG</code>, <code>BPG</code>, <code>TC%</code>, <code>3P%</code>), filtrar por franquicia o búsqueda de jugador, y refleja el umbral mínimo del <code>70%</code> de partidos jugados para calificar al ranking.</li>
+  <li><strong>Boxscores completos y mapeo DNP (<code>/games/[id]</code>):</strong> Cruza las estadísticas del partido con el roster vigente para mostrar también a los jugadores que no sumaron minutos (<code>DNP</code>), junto a parciales por cuarto, señal de TV y récords históricos del equipo al momento exacto del encuentro.</li>
+  <li><strong>Fichas de franquicia y jugador:</strong> En <code>/teams/[id]</code> se reorganizan las tarjetas en mobile (últimos 5 partidos, apodo/datos generales, estadísticas colectivas <code>ORtg</code>/<code>DRtg</code>/<code>Net Rtg</code>/<code>Pace</code> y roster con fotos y entrenador principal); en <code>/players/[id]</code> se destacan promedios de temporada, porcentajes de tiro y últimos partidos.</li>
+  <li><strong>Adaptación real en mobile:</strong> Las tablas de líderes, rosters y boxscores reacomodan columnas y métricas en grillas compactas (por ejemplo, dividiendo 8 métricas en bloques de 4×4) con altura uniforme de filas.</li>
 </ul>
 
 <hr/>
 
 <h2>🎨 Sistema de Tokens, Accesibilidad y Contratos DTO</h2>
 <p>
-  La interfaz se construye con CSS scoped en Svelte 5 y contratos estrictos en TypeScript alineados con la API REST.
+  Toda la interfaz se apoya en CSS scoped por componente, tokens visuales centralizados y tipado estricto en TypeScript compartido con la API REST, manteniendo cero dependencias de frameworks CSS externos y cumplimiento progresivo de WCAG 2.1.
 </p>
 <ul>
-  <li><strong>Tokens visuales:</strong> Paleta oscura consistente (<code>#0a0f1a</code> / <code>#111827</code>) y jerarquía tipográfica uniforme entre tarjetas y tablas.</li>
-  <li><strong>Contratos DTO (<code>src/lib/types/</code>):</strong> Tipado estricto sin <code>any</code> sincronizado con los esquemas TypeBox del BackEnd.</li>
-  <li><strong>Utilidades puras (<code>src/lib/utils/</code>):</strong> Formateo de fechas NBA en zona horaria Argentina, generación de slugs y cálculo/presentación de promedios.</li>
+  <li><strong>Tokens visuales y contraste:</strong> <code>src/app.css</code> define la paleta oscura (<code>#0a0f1a</code> de fondo base, <code>#111827</code> en superficies, bordes sutiles y acentos semánticos), asegurando jerarquía clara entre marcadores en vivo, finalizados y programados.</li>
+  <li><strong>Iconografía uniforme sin emojis:</strong> Toda la UI utiliza iconos vectoriales de <code>@lucide/svelte</code> con atributos <code>aria-hidden="true"</code> en iconos decorativos y etiquetas explícitas en controles interactivos.</li>
+  <li><strong>Contratos DTO estrictos (<code>src/lib/types/</code>):</strong> Cada respuesta de <code>createApiClient</code> + <code>unwrapEdenResponse</code> se tipa sin <code>any</code>, reflejando los esquemas TypeBox del BackEnd y validando campos nulos de forma segura.</li>
+  <li><strong>Utilidades puras testeadas (<code>src/lib/utils/</code>):</strong> Funciones deterministas para resolución de fechas NBA en zona horaria <code>America/Argentina/Buenos_Aires</code>, generación de slugs canónicos, construcción de parámetros con <code>SvelteURLSearchParams</code> y formateo de porcentajes/promedios.</li>
+  <li><strong>Reglas estrictas de SvelteKit y ESLint:</strong> Uso obligatorio de Runes (<code>$state</code>, <code>$derived</code>, <code>$effect</code>, <code>$props</code>), enlaces internos resueltos con <code>resolve()</code> y validación continua mediante <code>pnpm check</code> y <code>pnpm lint</code>.</li>
 </ul>
 
 <hr/>
@@ -342,7 +354,7 @@
 <h2>🧪 Estrategia de Testing</h2>
 
 <blockquote>
-  <p><strong>Estado real actual (Fase 3 completada):</strong> Vitest (<code>5.1.2</code>) configurado con tests unitarios 1:1 en <code>src/lib/api/tests/</code>, <code>src/lib/services/tests/</code> y <code>src/lib/utils/tests/</code>, más integración de <code>load()</code> en <code>tests/integration/</code>. Playwright se integra en <strong>Fase 9</strong>.</p>
+  <p><strong>Estado real actual (Fases 0–7 completadas):</strong> Vitest (<code>5.1.2</code>) configurado con tests unitarios 1:1 en <code>src/lib/api/tests/</code>, <code>src/lib/services/tests/</code> y <code>src/lib/utils/tests/</code>, más integración de <code>load()</code> en <code>tests/integration/</code>. Playwright se integra en <strong>Fase 14</strong>.</p>
 </blockquote>
 
 <table>
@@ -370,7 +382,7 @@
     <tr>
       <td><strong>E2E Tests</strong></td>
       <td><code>0</code> archivos / <code>0</code> tests</td>
-      <td>Playwright CLI headless (Fase 9)</td>
+      <td>Playwright CLI headless (Fase 14)</td>
       <td>Flujos críticos completos en viewports móvil (<code>375px</code>) y desktop (<code>1280px</code>).</td>
     </tr>
   </tbody>
@@ -396,7 +408,7 @@ pnpm build
 <pre><code>Promiedos-NBA-FrontEnd/
 ├── .agent/
 │   ├── AGENTS.md                           # Guía operativa maestra para agentes IA y devs
-│   └── skills/                             # 22 skills normativas atómicas
+│   └── skills/                             # 24 skills normativas atómicas
 ├── .github/workflows/ci.yml                # CI base (check, lint, build)
 ├── docs/
 │   ├── code/                               # Arquitectura, módulos/dominio, seguridad, UI/rutas y ADRs
