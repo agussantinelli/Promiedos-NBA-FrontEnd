@@ -88,13 +88,18 @@
     </tr>
     <tr>
       <td><strong>Fase 7</strong></td>
-      <td>Live polling (<code>visibilityState</code>, <code>aria-live</code>), portal <code>/news</code>, skeletons y <code>Navbar</code> de 4 pestañas</td>
+      <td>Live polling (<code>visibilityState</code>, <code>aria-live</code>), portal <code>/news</code>, skeletons y resiliencia</td>
       <td>✅ Completada</td>
     </tr>
     <tr>
-      <td><strong>Fase 8–10</strong></td>
-      <td>Archivo histórico (NBA/ABA, Palmarés, HoF, Dato del día), Seeding Histórico Masivo y Crónicas</td>
-      <td>🟡 En progreso</td>
+      <td><strong>Fase 8–9</strong></td>
+      <td>Archivo histórico (<code>/palmares</code> NBA/ABA, quintetos <code>1947–2026</code>, HoF, Dato del día en <code>/</code>), vitrina en <code>/players/[id]</code>, historia/escudos/dorsales/rivalidades en <code>/teams/[id]</code> y <code>Navbar</code> de 5 pestañas</td>
+      <td>✅ Completada</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 10</strong></td>
+      <td>Crónicas, mejores historias y datos curiosos NBA/ABA (<code>/history/stories</code>)</td>
+      <td>🟡 Seed BE ✅ / API+FE ⬜</td>
     </tr>
     <tr>
       <td><strong>Fase 11–12</strong></td>
@@ -123,7 +128,7 @@
 
 <h2>📄 Funcionalidades Principales y Recorrido por Rutas</h2>
 
-<h3>Estado Actual (Fase 0 — Implementado)</h3>
+<h3>Estado Actual (Fases 0–9 — Implementado)</h3>
 <table>
   <thead>
     <tr>
@@ -137,64 +142,38 @@
     <tr>
       <td><code>/</code></td>
       <td><code>src/routes/+page.svelte</code></td>
-      <td>🟡 Scaffold inicial</td>
-      <td>Pantalla base de SvelteKit (se reemplaza por Dashboard NBA en Fase 1).</td>
+      <td>✅ Implementado</td>
+      <td>Dashboard de partidos, <em>Dato del día</em>, feed de noticias y live polling.</td>
     </tr>
     <tr>
-      <td>Layout Raíz</td>
-      <td><code>src/routes/+layout.svelte</code></td>
-      <td>🟡 Scaffold inicial</td>
-      <td>Favicon + <code>{@render children()}</code> usando <code>$props()</code> de Svelte 5.</td>
-    </tr>
-  </tbody>
-</table>
-
-<h3>Rutas Planificadas (Fases 1–3)</h3>
-<table>
-  <thead>
-    <tr>
-      <th align="left">Módulo</th>
-      <th align="left">Rutas SvelteKit</th>
-      <th align="left">Endpoints BackEnd Consumidos</th>
-      <th align="left">Fase</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><strong>Dashboard / Partidos del Día</strong></td>
-      <td><code>/</code></td>
-      <td><code>GET /api/games/today</code>, <code>/api/games/by-date</code>, <code>/api/games/live</code></td>
-      <td>Fase 1 / 3</td>
+      <td><code>/standings</code></td>
+      <td><code>src/routes/standings/+page.svelte</code></td>
+      <td>✅ Implementado</td>
+      <td>Tabla de posiciones por conferencia con divisiones integradas.</td>
     </tr>
     <tr>
-      <td><strong>Detalle y Boxscore</strong></td>
-      <td><code>/games/[id]</code></td>
-      <td><code>GET /api/games/:id</code></td>
-      <td>Fase 1 / 2</td>
+      <td><code>/teams/[id]</code> · <code>/games</code></td>
+      <td><code>src/routes/teams/[id]/+page.svelte</code></td>
+      <td>✅ Implementado</td>
+      <td>Ficha de franquicia, métricas, roster con fotos y pestaña <code>Historia</code> (mudanzas, escudos locales, dorsales y rivalidades).</td>
     </tr>
     <tr>
-      <td><strong>Franquicias (Equipos)</strong></td>
-      <td><code>/teams</code>, <code>/teams/[id]</code></td>
-      <td><code>GET /api/teams</code>, <code>/api/teams/:id</code>, <code>/api/teams/:id/stats</code></td>
-      <td>Fase 1 / 2</td>
+      <td><code>/players/[id]</code></td>
+      <td><code>src/routes/players/[id]/+page.svelte</code></td>
+      <td>✅ Implementado</td>
+      <td>Ficha de jugador, promedios (<code>Stocks</code>), vitrina histórica y fallback <code>onerror</code> a iniciales.</td>
     </tr>
     <tr>
-      <td><strong>Jugadores</strong></td>
-      <td><code>/players</code>, <code>/players/[id]</code></td>
-      <td><code>GET /api/players</code>, <code>/api/players/:id</code>, <code>/api/players/:id/stats</code></td>
-      <td>Fase 2</td>
+      <td><code>/games/[id]</code> · <code>/stats</code> · <code>/news</code></td>
+      <td><code>src/routes/games|stats|news/</code></td>
+      <td>✅ Implementado</td>
+      <td>Boxscore completo (<em>No jugaron</em>), líderes NBA y portal de noticias RSS.</td>
     </tr>
     <tr>
-      <td><strong>Rankings y Líderes</strong></td>
-      <td><code>/stats</code></td>
-      <td><code>GET /api/stats/leaders?metric=...</code></td>
-      <td>Fase 2</td>
-    </tr>
-    <tr>
-      <td><strong>Historia y Logros</strong></td>
-      <td><code>/history</code></td>
-      <td><code>GET /api/history/mvps</code>, <code>/champions</code>, <code>/hall-of-fame</code>, <code>/all-star</code></td>
-      <td>Fase 2</td>
+      <td><code>/palmares</code></td>
+      <td><code>src/routes/palmares/+page.svelte</code></td>
+      <td>✅ Implementado</td>
+      <td>Campeones (<code>Por año</code>/<code>Ranking</code>), <code>MVP</code>, <code>Finals MVP</code>, <code>All-Star</code>, <code>All-NBA</code> y <code>All-Defensive</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -354,8 +333,7 @@
 <h2>🧪 Estrategia de Testing</h2>
 
 <blockquote>
-  <p><strong>Estado real actual (Fase 3 completada):</strong> Vitest (<code>5.1.2</code>) configurado con tests unitarios 1:1 en <code>src/lib/api/tests/</code>, <code>src/lib/services/tests/</code> y <code>src/lib/utils/tests/</code>, más integración de <code>load()</code> en <code>tests/integration/</code>. Playwright se integra en <strong>Fase 9</strong>.</p>
-  <p><strong>Estado real actual (Fases 0–7 completadas):</strong> Vitest (<code>5.1.2</code>) configurado con tests unitarios 1:1 en <code>src/lib/api/tests/</code>, <code>src/lib/services/tests/</code> y <code>src/lib/utils/tests/</code>, más integración de <code>load()</code> en <code>tests/integration/</code>. Playwright se integra en <strong>Fase 14</strong>.</p>
+  <p><strong>Estado real actual (Fases 0–9 completadas):</strong> Vitest (<code>5.1.2</code>) configurado con tests unitarios 1:1 en <code>src/lib/api/tests/</code>, <code>src/lib/services/tests/</code> y <code>src/lib/utils/tests/</code>, más integración de <code>load()</code> en <code>tests/integration/</code>. Playwright se integra en <strong>Fase 14</strong>.</p>
 </blockquote>
 
 <table>
@@ -370,7 +348,7 @@
   <tbody>
     <tr>
       <td><strong>Unit Tests</strong></td>
-      <td><code>6</code> archivos / <code>19</code> tests</td>
+      <td><code>10</code> archivos / <code>33</code> tests</td>
       <td>Vitest (<code>vitest run</code>)</td>
       <td><strong>Obligatorio 1:1</strong> para <code>src/lib/api/</code>, <code>src/lib/services/</code> y <code>src/lib/utils/</code> dentro de <code>tests/</code>.</td>
     </tr>
@@ -383,7 +361,6 @@
     <tr>
       <td><strong>E2E Tests</strong></td>
       <td><code>0</code> archivos / <code>0</code> tests</td>
-      <td>Playwright CLI headless (Fase 9)</td>
       <td>Playwright CLI headless (Fase 14)</td>
       <td>Flujos críticos completos en viewports móvil (<code>375px</code>) y desktop (<code>1280px</code>).</td>
     </tr>
@@ -395,7 +372,7 @@
 pnpm check
 # Linter ESLint + plugin Svelte
 pnpm lint
-# Suite unitaria e integración (24 tests)
+# Suite unitaria e integración (38 tests en 11 archivos)
 pnpm test
 # Build de producción
 pnpm build
@@ -410,7 +387,6 @@ pnpm build
 <pre><code>Promiedos-NBA-FrontEnd/
 ├── .agent/
 │   ├── AGENTS.md                           # Guía operativa maestra para agentes IA y devs
-│   └── skills/                             # 22 skills normativas atómicas
 │   └── skills/                             # 24 skills normativas atómicas
 ├── .github/workflows/ci.yml                # CI base (check, lint, build)
 ├── docs/
@@ -426,7 +402,7 @@ pnpm build
 │   │   ├── types/                          # DTOs compartidos con el BackEnd
 │   │   ├── utils/                          # Formateadores de dominio NBA (+ tests/)
 │   │   └── index.ts
-│   ├── routes/                             # /, /standings, /teams, /teams/[id], /games/[id]
+│   ├── routes/                             # /, /standings, /teams/[id], /games/[id], /players/[id], /stats, /news, /palmares
 │   ├── app.css                             # Design tokens, breakpoints y reset accesible
 │   └── app.html                            # Template HTML base (lang="es")
 ├── tests/integration/                      # Tests de load() y propagación de errores SvelteKit
