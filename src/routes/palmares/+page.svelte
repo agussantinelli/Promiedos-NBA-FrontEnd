@@ -1722,23 +1722,34 @@
   }
 
   @media (max-width: 639px) {
+    .champ-card__row {
+      position: relative;
+    }
+
+    .champ-card__team-col {
+      padding-right: 3.5rem;
+    }
+
     .champ-card__right {
       width: 100%;
     }
 
     .fmvp-pill {
-      flex: 1 1 0;
+      flex: 1 1 100%;
       min-height: 36px;
       padding: 0.35rem 0.85rem;
       font-size: 0.8rem;
     }
 
     .series-badge {
-      min-height: 36px;
+      position: absolute;
+      top: 0.75rem;
+      right: 0.85rem;
+      min-height: 30px;
       display: inline-flex;
       align-items: center;
-      padding: 0.2rem 0.7rem;
-      font-size: 0.8rem;
+      padding: 0.15rem 0.55rem;
+      font-size: 0.76rem;
     }
 
     .champ-card__lineup-action {
