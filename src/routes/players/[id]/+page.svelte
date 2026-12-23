@@ -1,12 +1,133 @@
 <script lang="ts">
+  import {
+    Award,
+    Calendar,
+    ChefHat,
+    Crown,
+    Landmark,
+    Medal,
+    Shield,
+    Star,
+    Trophy,
+  } from '@lucide/svelte';
+  import { SvelteSet } from 'svelte/reactivity';
   import { resolve } from '$app/paths';
   import BackLink from '$lib/components/common/BackLink.svelte';
   import Badge from '$lib/components/common/Badge.svelte';
   import TeamLogo from '$lib/components/common/TeamLogo.svelte';
+  import type { AwardEntryDto, HistoryAwardType } from '$lib/types/history';
   import { buildGameSlug, buildTeamSlug } from '$lib/utils/format-game';
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
+  let failedPhotos = new SvelteSet<string>();
+
+  const isMichaelJordan = $derived(
+    data.player.firstName === 'Michael' && data.player.lastName === 'Jordan',
+  );
+  const isStephenCurry = $derived(
+    data.player.firstName === 'Stephen' && data.player.lastName === 'Curry',
+  );
+
+  const MAJOR_AWARD_META: Array<{
+    type: HistoryAwardType;
+    label: string;
+    highlight?: boolean;
+  }> = [
+    { type: 'RING_NBA', label: 'Campeón NBA', highlight: true },
+    { type: 'RING_ABA', label: 'Campeón ABA', highlight: true },
+    { type: 'MVP', label: 'MVP', highlight: true },
+    { type: 'FMVP', label: 'Finals MVP', highlight: true },
+    { type: 'DPOY', label: 'Mejor Defensor (DPOY)' },
+    { type: 'ROY', label: 'Rookie del Año (ROY)' },
+    { type: '6MOY', label: '6.º Hombre del Año' },
+    { type: 'MIP', label: 'Jugador Más Mejorado' },
+    { type: 'HOF', label: 'Hall of Fame', highlight: true },
+  ];
+
+  function formatYearRanges(years: number[]): string {
+    if (years.length === 0) return '';
+    const sorted = [...new Set(years)].sort((a, b) => a - b);
+    const ranges: string[] = [];
+    let start = sorted[0]!;
+    let prev = sorted[0]!;
+    for (let i = 1; i < sorted.length; i++) {
+      const current = sorted[i]!;
+      if (current === prev + 1) {
+        prev = current;
+      } else {
+        ranges.push(start === prev ? `${start}` : `${start}–${prev}`);
+        start = current;
+        prev = current;
+      }
+    }
+    ranges.push(start === prev ? `${start}` : `${start}–${prev}`);
+    return ranges.join(', ');
+  }
+
+  const awards = $derived(data.history?.awards ?? []);
+  const majorAwardGroups = $derived.by(() =>
+    MAJOR_AWARD_META.map((meta) => {
+      const entries = awards
+        .filter((a) => a.awardType === meta.type)
+        .sort(
+          (a, b) =>
+            (a.inductionYear ?? a.awardYear) - (b.inductionYear ?? b.awardYear),
+        );
+      return { ...meta, entries };
+    }).filter((group) => group.entries.length > 0),
+  );
+
+  const allStarEntries = $derived(
+    awards.filter((a) => a.awardType === 'ALL_STAR'),
+  );
+  const allStarMvpCount = $derived(
+    allStarEntries.filter((a) => a.notes?.toLowerCase().includes('mvp')).length,
+  );
+  const allNbaEntries = $derived(
+    awards.filter(
+      (a) =>
+        a.awardType === 'ALL_NBA_1' ||
+        a.awardType === 'ALL_NBA_2' ||
+        a.awardType === 'ALL_NBA_3',
+    ),
+  );
+  const allNbaTiers = $derived({
+    t1: allNbaEntries.filter((a) => a.awardType === 'ALL_NBA_1').length,
+    t2: allNbaEntries.filter((a) => a.awardType === 'ALL_NBA_2').length,
+    t3: allNbaEntries.filter((a) => a.awardType === 'ALL_NBA_3').length,
+  });
+  const allDefEntries = $derived(
+    awards.filter(
+      (a) => a.awardType === 'ALL_DEF_1' || a.awardType === 'ALL_DEF_2',
+    ),
+  );
+  const allDefTiers = $derived({
+    t1: allDefEntries.filter((a) => a.awardType === 'ALL_DEF_1').length,
+    t2: allDefEntries.filter((a) => a.awardType === 'ALL_DEF_2').length,
+  });
+
+  const ringsCount = $derived(
+    awards.filter(
+      (a) => a.awardType === 'RING_NBA' || a.awardType === 'RING_ABA',
+    ).length,
+  );
+  const mvpCount = $derived(awards.filter((a) => a.awardType === 'MVP').length);
+  const fmvpCount = $derived(
+    awards.filter((a) => a.awardType === 'FMVP').length,
+  );
+  const isHof = $derived(awards.some((a) => a.awardType === 'HOF'));
+  const hasHistoricalData = $derived(
+    awards.length > 0 ||
+      (data.history?.records.length ?? 0) > 0 ||
+      (data.history?.retiredJerseys.length ?? 0) > 0 ||
+      (data.history?.championshipAppearances.length ?? 0) > 0,
+  );
+
+  function formatAwardYear(entry: AwardEntryDto): string {
+    const yr = entry.inductionYear ?? entry.awardYear;
+    return entry.team ? `${yr} (${entry.team.abbreviation})` : String(yr);
+  }
 
   function formatShortDate(iso: string): string {
     return new Date(iso).toLocaleDateString('es-AR', {
@@ -54,10 +175,15 @@
   <header class="player-hero">
     <div class="player-hero__identity">
       <div class="player-hero__avatar">
-        {#if data.player.photoUrl}
+        {#if data.player.photoUrl && !failedPhotos.has(data.player.photoUrl)}
           <img
             src={data.player.photoUrl}
             alt={`${data.player.firstName} ${data.player.lastName}`}
+            onerror={() => {
+              if (data.player.photoUrl) {
+                failedPhotos.add(data.player.photoUrl);
+              }
+            }}
           />
         {:else}
           <span>{data.player.jerseyNumber ?? '—'}</span>
@@ -75,11 +201,41 @@
               #{data.player.jerseyNumber}
             </span>
           {/if}
+          {#if isMichaelJordan}
+            <span class="player-hero__easter" title="GOAT" aria-label="GOAT">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 512 512"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  d="m273 459l7.79-20l6.21 20l5.79-23.33l-4.25-48c-7.76 7.94-17.54 17.85-29.74 30.27zm38.5-380.86a115 115 0 0 0-21.13-19.6c-17.315-11.88-35.418-18.913-55.08-22.14c-18.751-3.067-37.99-2.743-56.33.12A204 204 0 0 0 133 49.42a184 184 0 0 0-29.62 15.36c-12.304 8.597-10.431 6.828.95 1.82a179.6 179.6 0 0 1 30.9-10c50.427-4.832 98.41-7.579 134.17 27.17a80 80 0 0 1 12.28 16c4.714 8.06 7.805 16.877 9.66 25.59l45.69 2.84c-5.032-17.752-15.256-37.574-25.53-50.06m50.05 26.63c-8.531-13.217-18.495-25.428-29.66-34.88a78.2 78.2 0 0 0-15.79-10.38c2.67 2.68 5.22 5.45 7.61 8.32a138 138 0 0 1 9.13 12.11l.1.14l.09.14c9.772 15.14 17.164 33.862 20.78 49.15l22.19 1.3a254 254 0 0 0-14.43-25.91zm29.89 43l70 179.4l-11.82 28.37l-65.77-37.94l-8 13.86l67.56 39l-4.327 5.754L394.12 372l-65.33-31.47a42.4 42.4 0 0 0-9.29-1.43c-5.71 0-9.52 2.06-12.71 6.62c-2.53 3.61-78.5 80.52-147.64 150.28H16V243.73l92.85 3.85l96.61-33.26l10.13-11a214.7 214.7 0 0 1 38 24.27a18.57 18.57 0 0 0 11.61 3.93c13.792-1.574 22.025-9.12 32.83-17.83c-3.267-21.244-6.724-43.71-9.56-62.1q-9.694-3.232-19.39-6.46l4.39-4.78zm-37.25 65.02c-4.024-14.705-20.114-19.427-30.58-18.14c-3.073.432-6.167 1.427-8.77 2.68c.868 3.09 2.17 7.87 3.79 10.35c6.527 9.211 17.348 13.898 27.64 12.51c3.967-.672 8.94-3.676 7.92-7.4m61.63 105.47l19 20l11.6-11l-19-20zM475 172.99s-40.54-27.8-57-1.2l11.25 28.83zM294 382.05l13.4 22.28l-.4-35.64c-3.29 3.45-7.53 7.82-12.95 13.36zm-30.6-167c5.858 1.872 17.61-6.048 17.33-8.01l-6.67-43.33l-28-9.31c-17.65-2.861-58.224-4.989-67.27 9.28c39.596 39.732 39.526 16.87 84.61 51.37m127.08 172.89c-15.313-7.704-30.838-14.996-46.28-22.44c5.153 29.387 10.895 58.672 15.75 88.11l25.26 37.33l-2.6-34L400 469.61v-28.67l10.19-41.95l6.67-11.05z"
+                />
+              </svg>
+            </span>
+          {:else if isStephenCurry}
+            <span
+              class="player-hero__easter player-hero__easter--chef"
+              title="Chef Curry"
+              aria-label="Chef Curry"
+            >
+              <ChefHat size={18} strokeWidth={2} aria-hidden="true" />
+            </span>
+          {/if}
         </div>
 
         <div class="player-hero__meta">
           {#if data.player.position}
             <Badge variant="action">{data.player.position}</Badge>
+          {/if}
+          {#if data.history && !data.history.isActive}
+            <Badge variant="live">Leyenda {data.history.era}</Badge>
+          {/if}
+          {#if isHof}
+            <Badge variant="action">Hall of Fame</Badge>
           {/if}
           {#if data.player.team}
             <a
@@ -100,10 +256,51 @@
               {/if}
               <span>{data.player.team.city} {data.player.team.name}</span>
             </a>
-          {:else}
+          {:else if data.history?.isActive !== false}
             <span class="player-hero__free-agent">Agente libre</span>
           {/if}
         </div>
+
+        {#if hasHistoricalData}
+          <div class="history-kpi-strip tabular-nums">
+            {#if ringsCount > 0}
+              <span class="kpi-chip kpi-chip--gold">
+                <Trophy size={13} aria-hidden="true" />
+                <span>{ringsCount}× Anillo</span>
+              </span>
+            {/if}
+            {#if mvpCount > 0}
+              <span class="kpi-chip kpi-chip--gold">
+                <Crown size={13} aria-hidden="true" />
+                <span>{mvpCount}× MVP</span>
+              </span>
+            {/if}
+            {#if fmvpCount > 0}
+              <span class="kpi-chip kpi-chip--gold">
+                <Award size={13} aria-hidden="true" />
+                <span>{fmvpCount}× FMVP</span>
+              </span>
+            {/if}
+            {#if allStarEntries.length > 0}
+              <span class="kpi-chip">
+                <Star size={13} aria-hidden="true" />
+                <span>{allStarEntries.length}× All-Star</span>
+              </span>
+            {/if}
+            {#if allNbaEntries.length > 0}
+              <span class="kpi-chip">
+                <Medal size={13} aria-hidden="true" />
+                <span>{allNbaEntries.length}× All-NBA</span>
+              </span>
+            {/if}
+            {#if allDefEntries.length > 0}
+              <span class="kpi-chip">
+                <Shield size={13} aria-hidden="true" />
+                <span>{allDefEntries.length}× All-Def</span>
+              </span>
+            {/if}
+          </div>
+        {/if}
 
         {#if data.player.birthDate || data.player.height}
           <dl class="player-bio">
@@ -378,12 +575,236 @@
         </div>
       </section>
     {/if}
-  {:else}
+  {:else if data.history?.isActive !== false && !hasHistoricalData}
     <section class="panel">
       <p class="panel__empty">
         Sin estadísticas de temporada regular registradas todavía para este
         jugador.
       </p>
+    </section>
+  {/if}
+
+  {#if majorAwardGroups.length > 0}
+    <section class="panel" aria-labelledby="trophies-heading">
+      <div class="panel__header">
+        <h2 id="trophies-heading" class="panel__title">
+          <Trophy size={16} aria-hidden="true" />
+          <span>Vitrina de Trofeos y Premios Mayores</span>
+        </h2>
+      </div>
+      <div class="trophies-grid">
+        {#each majorAwardGroups as group (group.type)}
+          <div class="trophy-card" class:trophy-card--gold={group.highlight}>
+            <div class="trophy-card__head">
+              <span class="trophy-card__label">{group.label}</span>
+              <span class="trophy-card__count tabular-nums">
+                {group.entries.length}×
+              </span>
+            </div>
+            <p class="trophy-card__years tabular-nums">
+              {group.entries.map(formatAwardYear).join(' · ')}
+            </p>
+          </div>
+        {/each}
+      </div>
+    </section>
+  {/if}
+
+  {#if allStarEntries.length > 0 || allNbaEntries.length > 0 || allDefEntries.length > 0}
+    <section class="panel" aria-labelledby="selections-heading">
+      <div class="panel__header">
+        <h2 id="selections-heading" class="panel__title">
+          <Medal size={16} aria-hidden="true" />
+          <span>Selecciones Históricas</span>
+        </h2>
+      </div>
+      <div class="selections-grid">
+        {#if allStarEntries.length > 0}
+          <div class="selection-card">
+            <div class="selection-card__head">
+              <span class="selection-card__title">
+                <Star size={14} aria-hidden="true" />
+                <span>All-Star</span>
+              </span>
+              <div class="selection-card__badges tabular-nums">
+                {#if allStarMvpCount > 0}
+                  <span class="mini-pill mini-pill--gold">
+                    {allStarMvpCount}× ASG MVP
+                  </span>
+                {/if}
+                <span class="mini-pill">{allStarEntries.length}×</span>
+              </div>
+            </div>
+            <p class="selection-card__years tabular-nums">
+              <Calendar size={13} aria-hidden="true" />
+              <span>
+                {formatYearRanges(allStarEntries.map((a) => a.awardYear))}
+              </span>
+            </p>
+          </div>
+        {/if}
+
+        {#if allNbaEntries.length > 0}
+          <div class="selection-card">
+            <div class="selection-card__head">
+              <span class="selection-card__title">
+                <Medal size={14} aria-hidden="true" />
+                <span>All-NBA / All-ABA</span>
+              </span>
+              <span class="mini-pill tabular-nums">
+                {allNbaEntries.length}×
+              </span>
+            </div>
+            <div class="tier-row tabular-nums">
+              <span class="tier-pill tier-pill--gold">
+                {allNbaTiers.t1}× 1.º
+              </span>
+              <span class="tier-pill tier-pill--silver">
+                {allNbaTiers.t2}× 2.º
+              </span>
+              <span class="tier-pill tier-pill--bronze">
+                {allNbaTiers.t3}× 3.º
+              </span>
+            </div>
+            <p class="selection-card__years tabular-nums">
+              <Calendar size={13} aria-hidden="true" />
+              <span>
+                {formatYearRanges(allNbaEntries.map((a) => a.awardYear))}
+              </span>
+            </p>
+          </div>
+        {/if}
+
+        {#if allDefEntries.length > 0}
+          <div class="selection-card">
+            <div class="selection-card__head">
+              <span class="selection-card__title">
+                <Shield size={14} aria-hidden="true" />
+                <span>All-Defensive</span>
+              </span>
+              <span class="mini-pill tabular-nums">
+                {allDefEntries.length}×
+              </span>
+            </div>
+            <div class="tier-row tabular-nums">
+              <span class="tier-pill tier-pill--gold">
+                {allDefTiers.t1}× 1.º
+              </span>
+              <span class="tier-pill tier-pill--silver">
+                {allDefTiers.t2}× 2.º
+              </span>
+            </div>
+            <p class="selection-card__years tabular-nums">
+              <Calendar size={13} aria-hidden="true" />
+              <span>
+                {formatYearRanges(allDefEntries.map((a) => a.awardYear))}
+              </span>
+            </p>
+          </div>
+        {/if}
+      </div>
+    </section>
+  {/if}
+
+  {#if (data.history?.records.length ?? 0) > 0 || (data.history?.retiredJerseys.length ?? 0) > 0}
+    <section class="panel" aria-labelledby="records-jerseys-heading">
+      <div class="panel__header">
+        <h2 id="records-jerseys-heading" class="panel__title">
+          <Landmark size={16} aria-hidden="true" />
+          <span>Récords Históricos y Dorsales Retirados</span>
+        </h2>
+      </div>
+      <div class="records-grid">
+        {#each data.history?.records ?? [] as record (record.id)}
+          <article class="record-card">
+            <div class="record-card__top">
+              <span class="record-card__cat">{record.category}</span>
+              {#if record.recordYear}
+                <span class="record-card__year tabular-nums">
+                  {record.recordYear}
+                </span>
+              {/if}
+            </div>
+            <h3 class="record-card__title">{record.title}</h3>
+            {#if record.recordValue}
+              <p class="record-card__val tabular-nums">{record.recordValue}</p>
+            {/if}
+            <p class="record-card__desc">{record.description}</p>
+          </article>
+        {/each}
+
+        {#each data.history?.retiredJerseys ?? [] as jersey (jersey.id)}
+          <article class="record-card record-card--jersey">
+            <div class="record-card__top">
+              <span class="jersey-num tabular-nums">
+                #{jersey.jerseyNumber}
+              </span>
+              {#if jersey.retiredYear}
+                <span class="record-card__year tabular-nums">
+                  Retirado en {jersey.retiredYear}
+                </span>
+              {/if}
+            </div>
+            <h3 class="record-card__title">
+              {#if jersey.team}
+                {jersey.team.city} {jersey.team.name}
+              {:else}
+                Retiro histórico
+              {/if}
+            </h3>
+            {#if jersey.notes}
+              <p class="record-card__desc">{jersey.notes}</p>
+            {/if}
+          </article>
+        {/each}
+      </div>
+    </section>
+  {/if}
+
+  {#if (data.history?.championshipAppearances.length ?? 0) > 0}
+    <section class="panel" aria-labelledby="finals-heading">
+      <div class="panel__header">
+        <h2 id="finals-heading" class="panel__title">
+          <Crown size={16} aria-hidden="true" />
+          <span>Finales Ganadas en Plantel / Quinteto</span>
+        </h2>
+      </div>
+      <div class="finals-list">
+        {#each data.history?.championshipAppearances ?? [] as appearance (appearance.championshipId)}
+          <div class="final-row">
+            <div class="final-row__left">
+              <span class="final-row__year tabular-nums">
+                {appearance.year}
+                {appearance.league}
+              </span>
+              {#if appearance.franchiseLogoUrl}
+                <TeamLogo
+                  src={appearance.franchiseLogoUrl}
+                  name={appearance.teamNameAtTime}
+                  size="sm"
+                  decorative={true}
+                />
+              {/if}
+              <div>
+                <p class="final-row__team">{appearance.teamNameAtTime}</p>
+                <p class="final-row__sub">
+                  vs. {appearance.runnerUpName} ({appearance.seriesScore})
+                </p>
+              </div>
+            </div>
+            <div class="final-row__badges">
+              <span class="mini-pill">
+                {appearance.role === 'SIXTH_MAN'
+                  ? '6.º Hombre'
+                  : `Titular${appearance.position ? ` · ${appearance.position}` : ''}`}
+              </span>
+              {#if appearance.isFinalsMvp}
+                <span class="mini-pill mini-pill--gold">Finals MVP</span>
+              {/if}
+            </div>
+          </div>
+        {/each}
+      </div>
     </section>
   {/if}
 </article>
@@ -393,6 +814,8 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+    min-width: 0;
+    max-width: 100%;
   }
 
   .player-hero {
@@ -401,7 +824,7 @@
     align-items: stretch;
     justify-content: flex-start;
     gap: var(--space-4);
-    padding: var(--space-6);
+    padding: var(--space-4);
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
@@ -409,14 +832,15 @@
 
   .player-hero__identity {
     display: flex;
-    align-items: center;
-    gap: 2rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
     min-width: 0;
   }
 
   .player-hero__avatar {
-    width: 96px;
-    height: 96px;
+    width: 72px;
+    height: 72px;
     border-radius: 9999px;
     background-color: rgba(6, 14, 29, 0.85);
     border: 2px solid var(--color-border);
@@ -466,6 +890,23 @@
     font-size: 0.85rem;
     font-weight: 800;
     color: var(--color-muted);
+  }
+
+  .player-hero__easter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.2rem 0.45rem;
+    border-radius: var(--radius-sm);
+    background-color: rgba(251, 191, 36, 0.14);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    color: #fbbf24;
+  }
+
+  .player-hero__easter--chef {
+    background-color: rgba(59, 130, 246, 0.14);
+    border-color: rgba(96, 165, 250, 0.35);
+    color: #60a5fa;
   }
 
   .player-hero__meta {
@@ -537,6 +978,9 @@
 
   .panel__title {
     margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     font-size: 0.85rem;
     font-weight: 800;
     text-transform: uppercase;
@@ -564,8 +1008,8 @@
   .stats-row {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-2);
-    padding: var(--space-4);
+    gap: 0.35rem;
+    padding: var(--space-3);
   }
 
   .stat-item {
@@ -573,26 +1017,27 @@
     flex-direction: column;
     align-items: center;
     gap: 0.15rem;
-    padding: var(--space-2);
+    min-width: 0;
+    padding: 0.45rem 0.25rem;
     border-radius: var(--radius-sm);
     background-color: rgba(6, 14, 29, 0.45);
     border: 1px solid var(--color-border);
   }
 
   .stat-item__val {
-    font-size: 1.2rem;
+    font-size: 1.05rem;
     font-weight: 800;
     color: var(--color-pure-white);
   }
 
   .stat-item__val--primary {
-    font-size: 1.35rem;
+    font-size: 1.15rem;
   }
 
   .stat-item__lbl {
-    font-size: 0.68rem;
+    font-size: 0.65rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     color: var(--color-muted);
   }
 
@@ -605,10 +1050,12 @@
 
   .shoot-pill {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 0.45rem;
-    padding: 0.65rem var(--space-3);
+    gap: 0.25rem;
+    min-width: 0;
+    padding: 0.55rem 0.35rem;
   }
 
   .shoot-pill + .shoot-pill {
@@ -747,10 +1194,252 @@
     font-weight: 700;
   }
 
+  .history-kpi-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.25rem;
+  }
+
+  .kpi-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.22rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background-color: rgba(59, 130, 246, 0.14);
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    color: #bfdbfe;
+  }
+
+  .kpi-chip--gold,
+  .mini-pill--gold {
+    background-color: rgba(251, 191, 36, 0.16);
+    border-color: rgba(251, 191, 36, 0.45);
+    color: #fde68a;
+  }
+
+  .trophies-grid,
+  .selections-grid,
+  .records-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+
+  .trophy-card,
+  .selection-card,
+  .record-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-width: 0;
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    background-color: rgba(6, 14, 29, 0.7);
+    border: 1px solid var(--color-border);
+  }
+
+  .trophy-card--gold,
+  .record-card--jersey {
+    border-color: rgba(251, 191, 36, 0.4);
+  }
+
+  .trophy-card__head,
+  .selection-card__head,
+  .record-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .trophy-card__label,
+  .selection-card__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--color-pure-white);
+  }
+
+  .trophy-card__count {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #fbbf24;
+  }
+
+  .trophy-card__years,
+  .record-card__desc {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--color-muted);
+  }
+
+  .selection-card__badges,
+  .tier-row,
+  .final-row__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .mini-pill,
+  .tier-pill {
+    padding: 0.16rem 0.48rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background-color: rgba(30, 41, 59, 0.85);
+    border: 1px solid var(--color-border);
+    color: #e2e8f0;
+  }
+
+  .tier-pill--gold {
+    background-color: rgba(251, 191, 36, 0.14);
+    border-color: rgba(251, 191, 36, 0.38);
+    color: #fde68a;
+  }
+
+  .tier-pill--silver {
+    background-color: rgba(203, 213, 225, 0.12);
+    border-color: rgba(203, 213, 225, 0.32);
+    color: #e2e8f0;
+  }
+
+  .tier-pill--bronze {
+    background-color: rgba(217, 119, 6, 0.16);
+    border-color: rgba(217, 119, 6, 0.38);
+    color: #fdba74;
+  }
+
+  .selection-card__years {
+    margin: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.35rem;
+    font-size: 0.76rem;
+    color: var(--color-text-secondary);
+  }
+
+  .record-card__cat,
+  .record-card__year {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #93c5fd;
+  }
+
+  .record-card__title {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--color-pure-white);
+  }
+
+  .record-card__val,
+  .jersey-num {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #fbbf24;
+  }
+
+  .finals-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+
+  .final-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-md);
+    background-color: rgba(6, 14, 29, 0.7);
+    border: 1px solid var(--color-border);
+  }
+
+  .final-row__left {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .final-row__year {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #fde68a;
+  }
+
+  .final-row__team {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--color-pure-white);
+  }
+
+  .final-row__sub {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--color-muted);
+  }
+
   @media (min-width: 640px) {
+    .final-row {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .trophies-grid,
+    .selections-grid,
+    .records-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: var(--space-4);
+    }
+
+    .finals-list {
+      padding: var(--space-4);
+    }
+
+    .stats-row {
+      gap: var(--space-2);
+      padding: var(--space-4);
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+
+    .stat-item__val {
+      font-size: 1.2rem;
+    }
+
+    .stat-item__val--primary {
+      font-size: 1.35rem;
+    }
+
     .player-hero {
       flex-direction: row;
       align-items: center;
+      padding: var(--space-6);
+    }
+
+    .player-hero__identity {
+      flex-direction: row;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .player-hero__avatar {
+      width: 96px;
+      height: 96px;
     }
 
     .stats-row {

@@ -1,6 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
 import { ApiError } from '$lib/api/client';
+import { fetchPlayerHistory } from '$lib/services/history-service';
 import { fetchPlayerById } from '$lib/services/player-service';
 import { fetchPlayerStats } from '$lib/services/stats-service';
 import { buildPlayerSlug, parseNumericSlugId } from '$lib/utils/format-game';
@@ -14,10 +15,12 @@ export const load: PageLoad = async ({ fetch, params }) => {
 
   let player;
   let stats;
+  let history;
   try {
-    [player, stats] = await Promise.all([
+    [player, stats, history] = await Promise.all([
       fetchPlayerById(id, { fetchFn: fetch }),
       fetchPlayerStats(id, { fetchFn: fetch }).catch(() => null),
+      fetchPlayerHistory(id, { fetchFn: fetch }).catch(() => null),
     ]);
   } catch (err) {
     if (err instanceof ApiError) {
@@ -31,5 +34,5 @@ export const load: PageLoad = async ({ fetch, params }) => {
     redirect(302, resolve('/players/[id]', { id: canonicalSlug }));
   }
 
-  return { player, stats };
+  return { player, stats, history };
 };
