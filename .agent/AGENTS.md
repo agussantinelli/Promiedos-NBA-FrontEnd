@@ -17,8 +17,9 @@
 | **Fase 1–3** | Layout accesible, Eden Treaty, `/`, `/standings`, `/teams`, `/teams/[id]` y `/games/[id]` | ✅ Completada |
 | **Fase 4–5** | Migración a Eden Treaty (`@elysiajs/eden`), datos en vivo sin hardcodeo, caché y hooks SSR/CSR | ✅ Completada |
 | **Fase 6** | `BoxscoreTable` (con `No jugaron`), `/players`, `/players/[id]`, `/stats` (líderes + `Stocks`) y `/teams/[id]/games` | ✅ Completada |
-| **Fase 7** | Tiempo real UI (`live-polling.ts`, `aria-live`), portal `/news`, skeletons y `Navbar` de 4 pestañas (`Partidos`, `Posiciones`, `Líderes`, `Noticias`) | ✅ Completada |
-| **Fase 8–17** | Archivo histórico, Palmarés, MVP Tracker, mapa interactivo, equipos históricos, crónicas, mundial/JJOO, E2E Playwright, hardening y producción | ⬜ Pendiente |
+| **Fase 7** | Tiempo real UI (`live-polling.ts`, `aria-live`), portal `/news` y skeletons | ✅ Completada |
+| **Fase 8–9** | Archivo histórico (`/palmares` NBA/ABA, quintetos `1947–2026`, `All-Defensive`), *Dato del día* en `/`, vitrina histórica en `/players/[id]`, pestaña `Historia` + escudos locales en `/teams/[id]` y `Navbar` de 5 pestañas (`Partidos`, `Posiciones`, `Líderes`, `Noticias`, `Palmarés`) | ✅ Completada |
+| **Fase 10–17** | Crónicas (`/history/stories`), trayectoria/MVP Tracker/mapa, equipos históricos, mundial/JJOO, E2E Playwright, hardening y producción | ⬜ Pendiente |
 
 ---
 
