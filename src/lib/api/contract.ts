@@ -4,9 +4,11 @@ import type {
   AwardEntryDto,
   ChampionshipDto,
   DailyFactDto,
+  HistoricalStoryDto,
   HistoryLeagueFilter,
   PalmaresEntryDto,
   PlayerHistoryDto,
+  StoriesFilter,
   TeamHallOfFameDto,
   TeamHistoryDto,
 } from '$lib/types/history';
@@ -309,6 +311,26 @@ export type PromiedosApi = Elysia<
             response: { 200: DailyFactDto };
           };
         };
+        stories: {
+          get: {
+            body: unknown;
+            params: Record<never, string>;
+            query: StoriesFilter;
+            headers: unknown;
+            response: { 200: HistoricalStoryDto[] };
+          };
+        } & Record<
+          `:slug`,
+          {
+            get: {
+              body: unknown;
+              params: { slug: string };
+              query: unknown;
+              headers: unknown;
+              response: { 200: HistoricalStoryDto };
+            };
+          }
+        >;
       };
     };
   }
