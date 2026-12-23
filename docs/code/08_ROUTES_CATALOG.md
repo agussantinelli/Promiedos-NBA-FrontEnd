@@ -27,7 +27,7 @@
 
 | Ruta | Loader | Endpoint BackEnd Consumido | Fase |
 |---|---|---|---|
-| `/history` y `/palmares` | `+page.ts` | `GET /api/history/*` | Fase 8 / 9 / 12 |
+| `/history` y `/palmares` | `+page.ts` | `GET /api/history/*` | ✅ Fase 8 (ext. en 9 y 12) |
 | `/history/stories` | `+page.ts` | `GET /api/history/stories` | Fase 10 |
 | `/teams/map` y `/mvp-tracker` | `+page.ts` | `GET /api/teams`, `/api/stats/mvp-tracker` | Fase 11 |
 | `/world-cup` y `/olympics` | `+page.ts` | `GET /api/tournaments/*` | Fase 13 |
