@@ -10,6 +10,12 @@ describe('routes load() integration', () => {
 			if (String(input).includes('/api/news')) {
 				return new Response(JSON.stringify([]), { status: 200 });
 			}
+			if (String(input).includes('/api/history/fact-of-the-day')) {
+				return new Response(JSON.stringify(null), {
+					status: 200,
+					headers: { 'content-type': 'application/json' },
+				});
+			}
 			return new Response(JSON.stringify({ date: '2026-01-14', games: [] }), { status: 200 });
 		});
 
@@ -24,11 +30,20 @@ describe('routes load() integration', () => {
 			isToday: true,
 			news: [],
 			newsError: null,
+			dailyFact: null,
 		});
 	});
 
 	it('loads games by date when ?date is provided', async () => {
-		const fetchMock = vi.fn(async () => new Response(JSON.stringify([]), { status: 200 }));
+		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+			if (String(input).includes('/api/history/fact-of-the-day')) {
+				return new Response(JSON.stringify(null), {
+					status: 200,
+					headers: { 'content-type': 'application/json' },
+				});
+			}
+			return new Response(JSON.stringify([]), { status: 200 });
+		});
 
 		const result = await loadHome({
 			fetch: fetchMock as unknown as typeof fetch,
@@ -41,6 +56,7 @@ describe('routes load() integration', () => {
 			isToday: false,
 			news: [],
 			newsError: null,
+			dailyFact: null,
 		});
 	});
 

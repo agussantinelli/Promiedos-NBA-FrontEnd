@@ -18,7 +18,11 @@
   <Navbar />
   <main id="contenido-principal" class="main-content">
     {#if navigating.to}
-      <div class="nav-skeleton-grid" aria-live="polite" aria-label="Cargando pantalla">
+      <div
+        class="nav-skeleton-grid"
+        aria-live="polite"
+        aria-label="Cargando pantalla"
+      >
         <SkeletonCard rows={2} label="Cargando encabezado" />
         <div class="nav-skeleton-grid__cols">
           <SkeletonCard rows={4} label="Cargando contenido" />

@@ -7,29 +7,29 @@ import { buildPlayerSlug, parseNumericSlugId } from '$lib/utils/format-game';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ fetch, params }) => {
-	const id = parseNumericSlugId(params.id);
-	if (!id) {
-		error(400, 'El identificador del jugador no es válido.');
-	}
+  const id = parseNumericSlugId(params.id);
+  if (!id) {
+    error(400, 'El identificador del jugador no es válido.');
+  }
 
-	let player;
-	let stats;
-	try {
-		[player, stats] = await Promise.all([
-			fetchPlayerById(id, { fetchFn: fetch }),
-			fetchPlayerStats(id, { fetchFn: fetch }).catch(() => null),
-		]);
-	} catch (err) {
-		if (err instanceof ApiError) {
-			error(err.status, err.message);
-		}
-		error(500, 'No se pudo cargar la ficha del jugador.');
-	}
+  let player;
+  let stats;
+  try {
+    [player, stats] = await Promise.all([
+      fetchPlayerById(id, { fetchFn: fetch }),
+      fetchPlayerStats(id, { fetchFn: fetch }).catch(() => null),
+    ]);
+  } catch (err) {
+    if (err instanceof ApiError) {
+      error(err.status, err.message);
+    }
+    error(500, 'No se pudo cargar la ficha del jugador.');
+  }
 
-	const canonicalSlug = buildPlayerSlug(player);
-	if (params.id !== canonicalSlug) {
-		redirect(302, resolve('/players/[id]', { id: canonicalSlug }));
-	}
+  const canonicalSlug = buildPlayerSlug(player);
+  if (params.id !== canonicalSlug) {
+    redirect(302, resolve('/players/[id]', { id: canonicalSlug }));
+  }
 
-	return { player, stats };
+  return { player, stats };
 };
