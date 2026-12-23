@@ -9,15 +9,15 @@
 
 | Dimensión | Estado Actual Real |
 |---|---|
-| **Fase Activa** | **Fase 7 ✅ Completada** → Próxima: **Fase 8 — Archivo Histórico, Palmarés y Hall of Fame** |
+| **Fase Activa** | **Fase 8.1 ✅ Completada (BackEnd)** → Próxima: **Fase 8.2 (FrontEnd `/history`, `/palmares`, pestaña `Historia` en `/teams/[id]` y widget *Dato del día*)** |
 | **Repo BackEnd** | `Promiedos-NBA-BackEnd` — **Bun `1.5.0`**, **Elysia `^1.4.33`**, `@elysiajs/cors ^1.4.3`, **Kysely `^0.29.10`**, `kysely-postgres-js ^5.1.0`, `postgres ^3.4.11`, TypeScript `^5.9.3`, Prettier `^3.10.3`. |
 | **Repo FrontEnd** | `Promiedos-NBA-FrontEnd` — **SvelteKit `^2.70.4`**, **Svelte `^5.61.1`** (Runes mode forzado), **Vite `^7.3.8`**, **Eden Treaty (`@elysiajs/eden ^1.4.9`)**, `@lucide/svelte ^1.94.0`, `vitest ^5.1.2`, `svelte-check ^4.8.1`, TypeScript `^5.9.3`, `pnpm`. |
-| **Estado BackEnd** | API Core en `src/app.ts` (`createApp()`), capas `routes -> services -> repositories -> db` (lazy `getDb()`), rutas `/api/teams` (`/:id/recent-games`, `/:id/games`, `/:id/roster`, `/:id/stats` con `ORtg`/`DRtg`/`Net Rtg`/`Pace`/`OPPG`), `/api/games` (con `boxscore`, `broadcasters` y `homeRecord`/`awayRecord`), `/api/players` (ordenado por puntos + `/:id/stats` con `gameLog`), `/api/standings`, `/api/stats/leaders` (8 métricas incl. `fgPct`/`fg3Pct`), `/api/news`, `EspnNbaDataProvider` (`src/providers/`), Kysely `001`–`008` + `seed.ts`. |
+| **Estado BackEnd** | API Core en `src/app.ts` (`createApp()`), capas `routes -> services -> repositories -> db` (lazy `getDb()`), rutas `/api/teams` (`/:id/recent-games`, `/:id/games`, `/:id/roster`, `/:id/stats`, `/:id/hall-of-fame`, `/:id/history`), `/api/games` (con `boxscore`, `broadcasters` y `homeRecord`/`awayRecord`), `/api/players` (`/:id/stats`), `/api/standings`, `/api/stats/leaders`, `/api/news`, `/api/history` (`/mvps`, `/champions`, `/palmares`, `/hall-of-fame`, `/all-star`, `/fact-of-the-day`), `EspnNbaDataProvider`, Kysely `001`–`010` + `seed.ts` + `seed-history.ts` (`src/db/history/`). |
 | **Estado FrontEnd** | Layout WCAG 2.1 (`Navbar` 4 pestañas mobile/desktop: `Partidos`, `Posiciones`, `Líderes`, `Noticias`; `Footer`, `+error.svelte`, `BackLink`), **Eden Treaty** (`src/lib/api/`), slugs canónicos (`302`), `live-polling.ts` (`visibilityState` + `aria-live`), rutas `/`, `/standings` (conferencias + divisiones por conferencia), `/teams/[id]`, `/teams/[id]/games`, `/games/[id]`, `/players/[id]`, `/stats` y `/news`. |
-| **Testing Actual** | **BackEnd:** `106` tests en `26` archivos (`bun test`: `106 pass, 0 fail`). **FrontEnd:** `36` tests en `10` archivos (`vitest run`: `36 passed (36)`). |
+| **Testing Actual** | **BackEnd:** `113` tests en `27` archivos (`bun test`: `113 pass, 0 fail`). **FrontEnd:** `35` tests en `10` archivos (`vitest run`: `35 passed (35)`). |
 | **Puertos Locales** | BackEnd: `http://localhost:3000` (`GET /health`) · FrontEnd: `http://localhost:5173` · PostgreSQL: `localhost:5432` |
 | **Reglas Críticas** | 1) `no-browser` activa. 2) `no-emojis` activa (`@lucide/svelte`). 3) `env-config` activa (cero fallbacks hardcodeados en código). 4) `README.md` en HTML puro. 5) Cobertura 1:1 `.spec.ts` en `tests/`. |
-| **Próximo Paso Inmediato** | Iniciar **Fase 8**: archivo histórico (`009` con `awards`, `championships`, `championship_lineups`, `team_hall_of_fame`, `daily_facts`), vistas `/history` + `/palmares` y *Dato del día* en `/`. |
+| **Próximo Paso Inmediato** | Completar **Fase 8.2 (FrontEnd)**: vistas `/history` + `/palmares`, pestaña `Historia` en `/teams/[id]` consumiendo `GET /api/teams/:id/history` y widget *Dato del día* en `/`. |
 
 ---
 
@@ -52,12 +52,12 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 | **Fase 5** | Datos Reales en Vivo, Standings y Seeding | Cero datos hardcodeados: standings y partidos en tiempo real, seeding completo en PostgreSQL, `NbaDataProvider` y `CacheStore` TTL. | ✅ Completada |
 | **Fase 6** | Boxscores, Jugadores, Stats y Broadcasters | Migraciones `006`–`008` (`boxscores`, `team_season_stats`, `broadcasters`), `stats-math.ts` (`Stocks`), `ORtg`/`DRtg`/`Net Rtg`/`Pace`, `/players`, `/stats` (`TC%`/`3P%`) y `BoxscoreTable`. | ✅ Completada |
 | **Fase 7** | Tiempo Real UI, Noticias y Resiliencia | Polling con `document.visibilityState`, `aria-live`, portal `/news`, skeletons, estados vacíos y reintentos locales. | ✅ Completada |
-| **Fase 8** | Archivo Histórico, Palmarés y Hall of Fame | Migración `009` (`awards`, `championships`, `championship_lineups`, `team_hall_of_fame`, `daily_facts`), `/history`, `/palmares`, *Dato del día* y pestaña `Historia` en `/teams/[id]`. | ⬜ Pendiente |
-| **Fase 9** | Trayectoria de Jugadores, MVP Tracker y Mapa | Migración `010` (bio completa en `players` + coords), `/players/:id/awards` y `trajectory`, **MVP Tracker**, mapa interactivo y pestaña `Estadio` + auditoría WCAG 2.1. | ⬜ Pendiente |
-| **Fase 10** | Equipos Históricos Icónicos y Top 3 Leyendas | Migración `011` (`iconic_squads`, `franchise_legends`), pestaña **Equipos Históricos** (GSW '08/'16/'18, Heat LeBron, Spurs '99, Celtics '08/'60, Bulls, Bad Boys) y **Mejor Jugador + Top 3** en `/teams/[id]`. | ⬜ Pendiente |
-| **Fase 11** | Crónicas, Mejores Historias y Datos Curiosos | Migración `012` (`historical_stories`), relatos curados en español (fusión NBA–ABA 1976, Atenas 2004, Shai×PG/Kawhi, Aspiration/Kawhi, veto CP3, Kobe, Magic) en `/history/stories`. | ⬜ Pendiente |
-| **Fase 12** | Seeding Histórico Masivo NBA/ABA | Migración `013`, relocalizaciones completas, escudos históricos por era, quinteto + 6to hombre de cada campeón NBA/ABA, FMVP, resultado exacto de series, dorsales retirados y rivalidades. | ⬜ Pendiente |
-| **Fase 13** | Secciones Exclusivas: Mundial de Básquet y JJOO | Migración `014`, torneos FIBA de selecciones (`/world-cup` y `/olympics`): fase de grupos, llaves, medallero histórico, MVPs y reglas FIBA `10` min. | ⬜ Pendiente |
+| **Fase 8** | Archivo Histórico, Palmarés y Hall of Fame | Migraciones `009`–`010` + `seed-history.ts` (`src/db/history/`), `/api/history/*`, `/api/teams/:id/history`, `/history`, `/palmares`, *Dato del día* y pestaña `Historia` en `/teams/[id]`. | 🟡 8.1 BE ✅ / 8.2 FE ⬜ |
+| **Fase 9** | Trayectoria de Jugadores, MVP Tracker y Mapa | Migración `011` (bio completa en `players` + coords), `/players/:id/awards` y `trajectory`, **MVP Tracker**, mapa interactivo y pestaña `Estadio` + auditoría WCAG 2.1. | ⬜ Pendiente |
+| **Fase 10** | Equipos Históricos Icónicos y Top 3 Leyendas | Migración `012` (`iconic_squads`, `franchise_legends`), pestaña **Equipos Históricos** (GSW '08/'16/'18, Heat LeBron, Spurs '99, Celtics '08/'60, Bulls, Bad Boys) y **Mejor Jugador + Top 3** en `/teams/[id]`. | ⬜ Pendiente |
+| **Fase 11** | Crónicas, Mejores Historias y Datos Curiosos | Migración `011` (`historical_stories`), relatos curados en español (`22` historias seedeadas con `db:seed-history`), endpoints y vistas `/history/stories`. | 🟡 Seed BE ✅ / API+FE ⬜ |
+| **Fase 12** | Seeding Histórico Masivo NBA/ABA | Migración `011` (`franchise_relocations`, `franchise_logos`, `retired_jerseys`, `franchise_rivalries` y extras de `championships`) + `db:seed-history`, pendiente API + FE. | 🟡 Seed BE ✅ / API+FE ⬜ |
+| **Fase 13** | Secciones Exclusivas: Mundial de Básquet y JJOO | Migración `015`, torneos FIBA de selecciones (`/world-cup` y `/olympics`): fase de grupos, llaves, medallero histórico, MVPs y reglas FIBA `10` min. | ⬜ Pendiente |
 | **Fase 14** | Suite E2E Funcional (Playwright) | Playwright CLI (`375px` y `1280px`) validando todos los flujos NBA, historia y torneos FIBA end-to-end sin overflow horizontal. | ⬜ Pendiente |
 | **Fase 15** | Hardening de Seguridad y Observabilidad | CORS estricto, headers OWASP, rate limit (`429`), CSP, `pnpm audit`, logs JSON, `/health/ready` y Sentry en ambos repos. | ⬜ Pendiente |
 | **Fase 16** | Infraestructura Cloud y Lanzamiento a Producción | PostgreSQL gestionado con TLS, deploy BackEnd (`oven/bun`) + migraciones, adapter productivo FrontEnd, deploy HTTPS y runbooks live. | ⬜ Pendiente |
@@ -253,13 +253,14 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 ### Fase 8 — Archivo Histórico, Palmarés y Hall of Fame
 
-#### 8.1 BackEnd — Premios, Títulos NBA/ABA, Quintetos, HoF y Dato del Día (`Promiedos-NBA-BackEnd`)
-- [ ] Crear migración `009_awards_championships_hof_and_daily_facts.ts` con:
-  - [ ] `awards` (`MVP`, `FMVP`, `DPOY`, `ROY`, `6MOY`, `MIP`, `All-NBA` 1.º/2.º/3.º equipo, `All-Defensive`, `All-Star`, `All-Rookie`, `Anillos NBA/ABA`, `Hall of Fame`) e `historical_records` vinculados por `player_id` y `season_id`.
-  - [ ] `championships` (títulos **NBA y ABA** con año, competición `'NBA' | 'ABA'`, campeón, subcampeón, resultado de serie y coach) + `championship_lineups` (quintetos históricos de cada equipo campeón).
-  - [ ] `team_hall_of_fame` (miembros del Hall of Fame por franquicia, año de inducción y etapa/rol).
-  - [ ] `daily_facts` (efemérides y curiosidades NBA/ABA en español para el **Dato del día**).
-- [ ] Implementar `history-service.ts` + `history-repository.ts` + rutas `/api/history/mvps`, `/api/history/champions?league=all|nba|aba`, `/api/history/hall-of-fame`, `/api/history/fact-of-the-day`, `/api/history/all-star` y `/api/teams/:id/hall-of-fame`.
+#### 8.1 BackEnd — Premios, Títulos NBA/ABA, Quintetos, HoF, Perfiles y Dato del Día (`Promiedos-NBA-BackEnd`)
+- [x] Crear migraciones `009_awards_championships_hof_and_daily_facts.ts` y `010_team_history_profiles.ts` con:
+  - [x] `players`: `is_active` + `era` (`'NBA' | 'ABA' | 'BOTH'`) para separar leyendas históricas de los rosters activos (`findRosterPlayers` filtra `is_active = true`).
+  - [x] `awards` (`MVP`, `FMVP`, `DPOY`, `ROY`, `6MOY`, `MIP`, `All-NBA` 1.º/2.º/3.º equipo, `All-Defensive`, `All-Star`, `All-Rookie`, `RING_NBA`/`RING_ABA`, `HOF`) con `team_id`, `season_id` nullable e `induction_year`, más `historical_records`.
+  - [x] `championships` (80 NBA `1947–2026` + 9 ABA `1968–1976` con `franchise_id` de continuidad separado de `team_name_at_time`) + `championship_lineups` (quintetos completos `1990–2026`).
+  - [x] `team_hall_of_fame`, `daily_facts` (`38` efemérides en los 12 meses sin duplicados) y `team_history_profiles` (`30` franquicias en español).
+- [x] Organizar seed modular idempotente `db:seed-history` en `src/db/history/` (`341` jugadores, `635+` premios completos ROY/6MOY/MIP/DPOY/MVP/FMVP/ASGMVP, anillos autoderivados y `81` entradas HOF).
+- [x] Implementar `history-service.ts` + `history-repository.ts` + `history-service.spec.ts` + rutas `/api/history/mvps`, `/api/history/champions?league=all|nba|aba`, `/api/history/palmares`, `/api/history/hall-of-fame`, `/api/history/all-star`, `/api/history/fact-of-the-day`, `/api/teams/:id/hall-of-fame` y `/api/teams/:id/history`.
 
 #### 8.2 FrontEnd — `/history`, `/palmares`, Historia del Club y Dato del Día (`Promiedos-NBA-FrontEnd`)
 - [ ] Implementar `/history` con filtros por categoría (`MVP`, `Campeones NBA y ABA` con quintetos expandibles, `Hall of Fame`, `All-Star`) y año/década.
@@ -275,7 +276,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 ### Fase 9 — Trayectoria de Jugadores, MVP Tracker y Mapa de Estadios
 
 #### 9.1 BackEnd — Biografía Extendida, Trayectoria, MVP Tracker y Coordenadas (`Promiedos-NBA-BackEnd`)
-- [ ] Crear migración `010_player_bio_and_arena_coords.ts` ampliando `players` (`birth_place`, `nationality`, `weight`, `wingspan`, `draft_year`, `draft_round`, `draft_pick`, `draft_team`, `college`, `experience_years`, `shoots`).
+- [ ] Crear migración ampliando `players` (`birth_place`, `nationality`, `weight`, `wingspan`, `draft_year`, `draft_round`, `draft_pick`, `draft_team`, `college`, `experience_years`, `shoots`; las coordenadas y detalles del estadio ya existen en `teams` desde `003`).
 - [ ] Exponer `/api/players/:id/awards` (palmarés y premios individuales completos de cada jugador) y `/api/players/:id/trajectory` (trayectoria completa por franquicia, temporadas, dorsales, traspasos en `player_team_tenures` y estadísticas por etapa).
 - [ ] Exponer `GET /api/stats/mvp-tracker` (carrera por el MVP combinando promedios individuales, `Stocks`, récord del equipo y regla de elegibilidad de 65 partidos) y coordenadas geográficas (`latitude`, `longitude`) en `GET /api/teams`.
 
@@ -293,7 +294,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 ### Fase 10 — Equipos Históricos Icónicos y Top 3 Leyendas por Club
 
 #### 10.1 BackEnd — Equipos Históricos y Leyendas por Franquicia (`Promiedos-NBA-BackEnd`)
-- [ ] Crear migración `011_iconic_squads_and_franchise_legends.ts` para `iconic_squads` (planteles icónicos por temporada, récord, coach y contexto) y `franchise_legends` (ranking histórico por club).
+- [ ] Crear migración `012_iconic_squads_and_franchise_legends.ts` para `iconic_squads` (planteles icónicos por temporada, récord, coach y contexto) y `franchise_legends` (ranking histórico por club).
 - [ ] Seedear (`src/db/seed-legends.ts`) ambos catálogos:
   - [ ] **Mejor jugador histórico y Top 3 mejores jugadores de cada una de las 30 franquicias** (`franchise_legends`), con sus logros, promedios y años en el club.
   - [ ] **Equipos históricos icónicos (`iconic_squads`):** *GSW '07/'08 ("We Believe")*, *GSW 73-9 ('16)* y *GSW '18*, *Miami Heat de LeBron ('12/'13)*, *San Antonio Spurs del '99* (Twin Towers), *Boston Celtics '08* (Garnett/Pierce/Allen), *Chicago Bulls de Jordan ('91–'93 y '96–'98)*, *Boston Celtics de los '60* (Bill Russell), *Detroit Pistons "Bad Boys" ('89/'90)*, *Showtime Lakers ('80s)*, entre otros.
@@ -311,16 +312,9 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 ### Fase 11 — Crónicas, Mejores Historias y Datos Curiosos NBA/ABA
 
 #### 11.1 BackEnd — Modelo Editorial y Seed de Historias (`Promiedos-NBA-BackEnd`)
-- [ ] Crear migración `012_historical_stories_and_curiosities.ts` para la tabla `historical_stories` (`id`, `slug`, `title`, `category`, `era`, `summary`, `body_markdown`, `related_team_ids`, `related_season_id`, `featured`).
+- [x] Crear migración `011_stories_relocations_logos_jerseys_rivalries.ts` con la tabla `historical_stories` (`id`, `slug`, `title`, `category`, `era`, `league`, `year`, `summary`, `body_markdown`, `related_team_ids`, `featured`, `created_at`).
 - [ ] Exponer `GET /api/history/stories` (filtros por categoría, era o franquicia) y `GET /api/history/stories/:slug`, enlazándolos con el widget *Dato del día*.
-- [ ] Seedear (`src/db/seed-stories.ts`) una colección curada en español de las mejores historias y curiosidades NBA/ABA:
-  - [ ] **La Fusión NBA–ABA (1976):** el balón tricolor, la línea de 3 puntos, el primer Concurso de Volcadas, la absorción de Nets, Nuggets, Pacers y Spurs, el impacto del Dr. J y el legendario contrato televisivo perpetuo de los hermanos Silna (*Spirits of St. Louis*).
-  - [ ] **Larry Bird vs Magic Johnson y los Lakers del *Showtime*:** cómo su rivalidad salvó a la NBA (pasando de Finales en diferido por TV al auge global de los '80) y la revolución del *Showtime* en Los Ángeles (Pat Riley, Magic, Kareem y Worthy).
-  - [ ] **La carrera a tres por el MVP 1961–62:** el histórico mano a mano ganado por **Bill Russell** (Celtics `60-20`, campeón, `51` votos al 1.er lugar) frente a **Oscar Robertson** (primer triple-doble promedio: `30.8 pts / 12.5 reb / 11.4 ast`, `13` votos) y **Wilt Chamberlain** (`50.4 pts / 25.7 reb` y juego de `100` puntos, `9` votos).
-  - [ ] **Traspasos, vetos y negocios que cambiaron la liga:** el traspaso de **Shai Gilgeous-Alexander + picks por Paul George** (y la llegada de **Kawhi Leonard**), el caso **Aspiration y Kawhi Leonard**, y el **veto de David Stern al traspaso de Chris Paul (CP3) a los Lakers** (*"Basketball Reasons"*, 2011).
-  - [ ] **Casos judiciales, impacto cultural y momentos extradeportivos:** **Magic Johnson y su anuncio sobre el VIH (1991)** (retiro, All-Star 1992, Dream Team y concientización global), y **Kobe Bryant y el proceso judicial de Colorado (2003)** con su impacto mediático y deportivo.
-  - [ ] **Reglas e hitos que cambiaron el básquet:** el reloj de 24 segundos de Danny Biasone, la creación de la regla de *goaltending*, la ampliación de la zona pintada y el *Hack-a-Shaq*, y la **habilitación de jugadores profesionales NBA en los JJOO (1989)** tras Seúl 1988.
-  - [ ] **Hazañas, drafts y curiosidades míticas:** **El *Dream Team* de Barcelona 1992** (el primer seleccionado olímpico con estrellas NBA y su impacto global), **Atenas 2004** (el oro olímpico de la Generación Dorada argentina y la derrota del Dream Team estadounidense), los 100 puntos de Wilt Chamberlain (1962), el *Flu Game* de Michael Jordan (1997), el Draft de 1984 / 2003, la dinastía de los 11 anillos de Bill Russell y el *Malice at the Palace* (2004).
+- [x] Seedear (`src/db/seed-history.ts`, `bun run db:seed-history`) `22` crónicas curadas en español (`src/db/history/stories.ts`) cubriendo fusión NBA–ABA 1976 y hermanos Silna, Bird vs. Magic, MVP 1961–62, Shai×PG/Kawhi, Aspiration/Kawhi, veto CP3, Atenas 2004, Dream Team 1992, Kobe 81 pts, Magic 1991, reloj de 24s, Malice at the Palace, Flu Game, Ray Allen 2013, 73-9 vs. Cavaliers 2016, Bill Russell, The Decision, Draft 1984/2003, Burbuja 2020, Linsanity, Wilt 100 pts y OKC 2025 / NYK 2026.
 
 #### 11.2 FrontEnd — Sección de Historias y Curiosidades (`Promiedos-NBA-FrontEnd`)
 - [ ] Implementar `/history/stories` y `/history/stories/[slug]` con filtros por categoría (*Fusión NBA–ABA*, *Traspasos y Vetos*, *Impacto Cultural y Justicia*, *Reglas e Hitos*, *Dinastías y Récords*, *Curiosidades*), lectura limpia y enlaces cruzados a `/teams/[id]` y `/history`.
@@ -334,12 +328,8 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 ### Fase 12 — Seeding Histórico Masivo y Recapitulación Integral NBA/ABA
 
 #### 12.1 BackEnd — Seeding Masivo de Franquicias, Campeones y Eras (`Promiedos-NBA-BackEnd`)
-- [ ] Crear migración `013_historical_relocations_logos_and_retired_jerseys.ts` para `franchise_relocations`, `franchise_logos` (escudos históricos por rango de temporadas), `retired_jerseys` (dorsales retirados) y `franchise_rivalries`.
-- [ ] Ejecutar seeding masivo e idempotente (`src/db/seed-history.ts`) cubriendo:
-  - [ ] **Todas las relocalizaciones y cambios de nombre** de las 30 franquicias (ej. *Minneapolis → LA Lakers*, *Syracuse → Philadelphia 76ers*, *Seattle → OKC Thunder*, *Vancouver → Memphis*, *New Jersey → Brooklyn*, *Buffalo/San Diego → LA Clippers*, *Rochester/Cincinnati/Kansas City → Sacramento*, *Fort Wayne → Detroit*, etc.) con ciudades, años y estadios históricos.
-  - [ ] **Escudos históricos por era** (`franchise_logos`) vinculados a cada etapa y relocalización.
-  - [ ] **Todos los campeones NBA (1947–presente) y ABA (1968–1976)** con campeón, subcampeón, **resultado final de la serie** (`4-0`..`4-3`), **FMVP** (con sus promedios de Finales) y **quinteto titular + 6to hombre / rotación clave** de cada equipo campeón.
-  - [ ] **Extras de valor histórico:** dorsales retirados por franquicia, líderes históricos por club (puntos/asistencias/rebotes/partidos) y principales rivalidades de Playoffs.
+- [x] Crear migración `011_stories_relocations_logos_jerseys_rivalries.ts` para `franchise_relocations`, `franchise_logos`, `retired_jerseys`, `franchise_rivalries` y columnas de 6.º hombre / stats de FMVP en `championships` (`sixth_man_name`, `sixth_man_player_id`, `sixth_man_notes`, `finals_mvp_stats`).
+- [x] Ejecutar seeding masivo e idempotente (`bun run db:seed-history`) cubriendo `59` relocalizaciones de las 30 franquicias, `21` etapas de escudos históricos, `73` dorsales retirados, `8` rivalidades clásicas y `43` registros de 6.º hombre / stats FMVP + quintetos icónicos pre-1990/ABA.
 
 #### 12.2 FrontEnd — Vistas de Recapitulación Histórica por Club y Era (`Promiedos-NBA-FrontEnd`)
 - [ ] Enriquecer `/teams/[id]` con línea de tiempo de **relocalizaciones**, galería de **escudos históricos**, pared de **dorsales retirados**, récord histórico y clásicos/rivalidades.
@@ -353,7 +343,7 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 ### Fase 13 — Secciones Exclusivas: Mundial de Básquet (FIBA) y Juegos Olímpicos (JJOO)
 
 #### 13.1 BackEnd — Modelo de Selecciones, Grupos y Llaves FIBA (`Promiedos-NBA-BackEnd`)
-- [ ] Crear migración `014_fiba_world_cup_and_olympics.ts` para `tournaments` (Mundial FIBA y JJOO), `national_teams`, `tournament_groups`, `tournament_brackets` y `olympic_world_medalists` (reglas FIBA de `10` minutos por cuarto).
+- [ ] Crear migración `015_fiba_world_cup_and_olympics.ts` para `tournaments` (Mundial FIBA y JJOO), `national_teams`, `tournament_groups`, `tournament_brackets` y `olympic_world_medalists` (reglas FIBA de `10` minutos por cuarto).
 - [ ] Exponer rutas `/api/tournaments/world-cup` y `/api/tournaments/olympics` (ediciones, fase de grupos, cruces de eliminación directa, líderes, MVPs y medallero histórico).
 - [ ] Seedear historial completo de campeones olímpicos y mundialistas (incluyendo Atenas 2004, Dream Team 1992, España 2006/2019, Alemania 2023, etc.).
 
