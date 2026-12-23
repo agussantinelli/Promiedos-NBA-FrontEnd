@@ -291,6 +291,54 @@
 
 <hr/>
 
+<h2>🧭 Enrutamiento, Loaders y Navegación SPA</h2>
+<p>
+  Cada ruta de SvelteKit delega la carga inicial a su función <code>load()</code> en <code>+page.ts</code>, evitando llamadas <code>fetch</code> dispersas en <code>onMount</code> y garantizando compatibilidad SSR/CSR.
+</p>
+<ul>
+  <li><strong>URLs representativas:</strong> Slugs descriptivos para partidos (<code>/games/[id]</code>), franquicias (<code>/teams/[id]</code>) y jugadores (<code>/players/[id]</code>).</li>
+  <li><strong>Navegación principal:</strong> <code>Navbar.svelte</code> centraliza las secciones activas (<code>Partidos</code>, <code>Posiciones</code>, <code>Líderes</code>, <code>Noticias</code>) con vista adaptada a mobile y escritorio.</li>
+  <li><strong>Retorno contextual:</strong> <code>BackLink.svelte</code> respeta el historial de origen para volver al listado o fecha previa sin perder el contexto.</li>
+</ul>
+
+<hr/>
+
+<h2>🔄 Polling en Tiempo Real y Resiliencia UI</h2>
+<p>
+  La actualización automática de marcadores y noticias está diseñada para no desperdiciar red ni degradar la experiencia cuando la pestaña pierde foco.
+</p>
+<ul>
+  <li><strong>Polling adaptativo:</strong> Pausa o reduce la frecuencia cuando <code>document.visibilityState === 'hidden'</code> y sincroniza al volver a primer plano.</li>
+  <li><strong>Accesibilidad en vivo:</strong> Regiones <code>aria-live</code> anuncian cambios de marcador en partidos <code>LIVE</code> sin interrumpir al usuario.</li>
+  <li><strong>Estados de carga y error:</strong> Skeletons consistentes en todas las vistas, estados vacíos informativos y reintentos locales ante fallos de red.</li>
+</ul>
+
+<hr/>
+
+<h2>📊 Tablas, Estadísticas y Diseño Responsive</h2>
+<p>
+  Las tablas de datos cambian su disposición visual entre escritorio y dispositivos móviles (<code>375px</code>) para evitar scroll horizontal forzado.
+</p>
+<ul>
+  <li><strong>Posiciones unificadas (<code>/standings</code>):</strong> Conferencia Este y Oeste junto a sus 3 divisiones cada una, con símbolo de campeón vigente de la NBA Cup.</li>
+  <li><strong>Líderes y Boxscores (<code>/stats</code> y <code>/games/[id]</code>):</strong> Ordenamiento interactivo por columna, filtros por franquicia, <code>Stocks</code>, <code>TC%</code>, <code>3P%</code> y mapeo de jugadores que no disputaron el partido (<code>DNP</code>).</li>
+  <li><strong>Fichas de franquicia y jugador:</strong> Últimos partidos, roster con fotos y entrenador principal, métricas colectivas (<code>ORtg</code>, <code>DRtg</code>, <code>Net Rtg</code>, <code>Pace</code>) y récords históricos del encuentro.</li>
+</ul>
+
+<hr/>
+
+<h2>🎨 Sistema de Tokens, Accesibilidad y Contratos DTO</h2>
+<p>
+  La interfaz se construye con CSS scoped en Svelte 5 y contratos estrictos en TypeScript alineados con la API REST.
+</p>
+<ul>
+  <li><strong>Tokens visuales:</strong> Paleta oscura consistente (<code>#0a0f1a</code> / <code>#111827</code>) y jerarquía tipográfica uniforme entre tarjetas y tablas.</li>
+  <li><strong>Contratos DTO (<code>src/lib/types/</code>):</strong> Tipado estricto sin <code>any</code> sincronizado con los esquemas TypeBox del BackEnd.</li>
+  <li><strong>Utilidades puras (<code>src/lib/utils/</code>):</strong> Formateo de fechas NBA en zona horaria Argentina, generación de slugs y cálculo/presentación de promedios.</li>
+</ul>
+
+<hr/>
+
 <h2>🧪 Estrategia de Testing</h2>
 
 <blockquote>
