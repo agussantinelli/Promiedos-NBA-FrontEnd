@@ -5,6 +5,7 @@
   import Badge from '$lib/components/common/Badge.svelte';
   import TeamLogo from '$lib/components/common/TeamLogo.svelte';
   import BoxscoreTable from '$lib/components/widgets/BoxscoreTable.svelte';
+  import type { PlayerGameBoxscoreDto } from '$lib/types/stats';
   import { fetchGameById } from '$lib/services/game-service';
   import type { GameDto } from '$lib/types/game';
   import {
@@ -159,6 +160,175 @@
     }
     return value.toFixed(1);
   }
+
+  interface BoxscoreSummary {
+    points: number;
+    rebounds: number;
+    assists: number;
+    steals: number;
+    blocks: number;
+    stocks: number;
+    turnovers: number;
+    fgMade: number;
+    fgAttempted: number;
+    fgPct: number;
+    fg3Made: number;
+    fg3Attempted: number;
+    fg3Pct: number;
+    ftMade: number;
+    ftAttempted: number;
+    ftPct: number;
+  }
+
+  function summarizeBoxscore(
+    players: PlayerGameBoxscoreDto[],
+  ): BoxscoreSummary {
+    const active = players.filter((p) => !p.didNotPlay);
+    const sum = {
+      points: 0,
+      rebounds: 0,
+      assists: 0,
+      steals: 0,
+      blocks: 0,
+      stocks: 0,
+      turnovers: 0,
+      fgMade: 0,
+      fgAttempted: 0,
+      fg3Made: 0,
+      fg3Attempted: 0,
+      ftMade: 0,
+      ftAttempted: 0,
+    };
+
+    for (const p of active) {
+      sum.points += p.points;
+      sum.rebounds += p.rebounds;
+      sum.assists += p.assists;
+      sum.steals += p.steals;
+      sum.blocks += p.blocks;
+      sum.stocks += p.stocks;
+      sum.turnovers += p.turnovers;
+      sum.fgMade += p.fgMade;
+      sum.fgAttempted += p.fgAttempted;
+      sum.fg3Made += p.fg3Made;
+      sum.fg3Attempted += p.fg3Attempted;
+      sum.ftMade += p.ftMade;
+      sum.ftAttempted += p.ftAttempted;
+    }
+
+    return {
+      ...sum,
+      fgPct: sum.fgAttempted > 0 ? (sum.fgMade / sum.fgAttempted) * 100 : 0,
+      fg3Pct: sum.fg3Attempted > 0 ? (sum.fg3Made / sum.fg3Attempted) * 100 : 0,
+      ftPct: sum.ftAttempted > 0 ? (sum.ftMade / sum.ftAttempted) * 100 : 0,
+    };
+  }
+
+  interface OverallComparisonRow {
+    label: string;
+    awayVal: number;
+    homeVal: number;
+    awayText: string;
+    homeText: string;
+    higherIsBetter: boolean;
+  }
+
+  const gameOverallRows = $derived.by((): OverallComparisonRow[] => {
+    const box = currentGame.boxscore;
+    if (
+      !box ||
+      (box.away.players.length === 0 && box.home.players.length === 0)
+    ) {
+      return [];
+    }
+    const away = summarizeBoxscore(box.away.players);
+    const home = summarizeBoxscore(box.home.players);
+    const fmtShot = (m: number, a: number, pct: number): string =>
+      `${m}/${a} (${pct.toFixed(1)}%)`;
+
+    return [
+      {
+        label: 'Puntos',
+        awayVal: away.points,
+        homeVal: home.points,
+        awayText: String(away.points),
+        homeText: String(home.points),
+        higherIsBetter: true,
+      },
+      {
+        label: 'Rebotes',
+        awayVal: away.rebounds,
+        homeVal: home.rebounds,
+        awayText: String(away.rebounds),
+        homeText: String(home.rebounds),
+        higherIsBetter: true,
+      },
+      {
+        label: 'Asistencias',
+        awayVal: away.assists,
+        homeVal: home.assists,
+        awayText: String(away.assists),
+        homeText: String(home.assists),
+        higherIsBetter: true,
+      },
+      {
+        label: 'Robos',
+        awayVal: away.steals,
+        homeVal: home.steals,
+        awayText: String(away.steals),
+        homeText: String(home.steals),
+        higherIsBetter: true,
+      },
+      {
+        label: 'Tapones',
+        awayVal: away.blocks,
+        homeVal: home.blocks,
+        awayText: String(away.blocks),
+        homeText: String(home.blocks),
+        higherIsBetter: true,
+      },
+      {
+        label: 'Stocks',
+        awayVal: away.stocks,
+        homeVal: home.stocks,
+        awayText: String(away.stocks),
+        homeText: String(home.stocks),
+        higherIsBetter: true,
+      },
+      {
+        label: 'Pérdidas',
+        awayVal: away.turnovers,
+        homeVal: home.turnovers,
+        awayText: String(away.turnovers),
+        homeText: String(home.turnovers),
+        higherIsBetter: false,
+      },
+      {
+        label: 'Tiros de campo',
+        awayVal: away.fgPct,
+        homeVal: home.fgPct,
+        awayText: fmtShot(away.fgMade, away.fgAttempted, away.fgPct),
+        homeText: fmtShot(home.fgMade, home.fgAttempted, home.fgPct),
+        higherIsBetter: true,
+      },
+      {
+        label: 'Triples',
+        awayVal: away.fg3Pct,
+        homeVal: home.fg3Pct,
+        awayText: fmtShot(away.fg3Made, away.fg3Attempted, away.fg3Pct),
+        homeText: fmtShot(home.fg3Made, home.fg3Attempted, home.fg3Pct),
+        higherIsBetter: true,
+      },
+      {
+        label: 'Tiros libres',
+        awayVal: away.ftPct,
+        homeVal: home.ftPct,
+        awayText: fmtShot(away.ftMade, away.ftAttempted, away.ftPct),
+        homeText: fmtShot(home.ftMade, home.ftAttempted, home.ftPct),
+        higherIsBetter: true,
+      },
+    ];
+  });
 
   const previewTeams = $derived([
     {
@@ -388,6 +558,53 @@
         </aside>
       {/if}
     </div>
+  {/if}
+
+  {#if gameOverallRows.length > 0}
+    <section class="comparison" aria-labelledby="overall-title">
+      <div class="comparison__header">
+        <span class="comparison__team">
+          {currentGame.awayTeam.city}
+          {currentGame.awayTeam.name}
+        </span>
+        <h2 id="overall-title" class="comparison__title">
+          Totales del partido
+        </h2>
+        <span class="comparison__team comparison__team--right">
+          {currentGame.homeTeam.city}
+          {currentGame.homeTeam.name}
+        </span>
+      </div>
+      <div class="comparison__rows">
+        {#each gameOverallRows as row (row.label)}
+          {@const awayWins =
+            row.awayVal !== row.homeVal &&
+            (row.higherIsBetter
+              ? row.awayVal > row.homeVal
+              : row.awayVal < row.homeVal)}
+          {@const homeWins =
+            row.awayVal !== row.homeVal &&
+            (row.higherIsBetter
+              ? row.homeVal > row.awayVal
+              : row.homeVal < row.awayVal)}
+          <div class="comparison__row tabular-nums">
+            <span
+              class="comparison__val"
+              class:comparison__val--lead={awayWins}
+            >
+              {row.awayText}
+            </span>
+            <span class="comparison__label">{row.label}</span>
+            <span
+              class="comparison__val comparison__val--right"
+              class:comparison__val--lead={homeWins}
+            >
+              {row.homeText}
+            </span>
+          </div>
+        {/each}
+      </div>
+    </section>
   {/if}
 
   {#if currentGame.boxscore && (currentGame.boxscore.away.players.length > 0 || currentGame.boxscore.home.players.length > 0)}

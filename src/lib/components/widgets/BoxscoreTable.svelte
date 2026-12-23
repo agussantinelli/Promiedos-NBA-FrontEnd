@@ -18,6 +18,42 @@
   );
   const dnp = $derived(teamBoxscore.players.filter((p) => p.didNotPlay));
 
+  const totals = $derived.by(() => {
+    const active = teamBoxscore.players.filter((p) => !p.didNotPlay);
+    return active.reduce(
+      (acc, p) => ({
+        points: acc.points + p.points,
+        rebounds: acc.rebounds + p.rebounds,
+        assists: acc.assists + p.assists,
+        steals: acc.steals + p.steals,
+        blocks: acc.blocks + p.blocks,
+        stocks: acc.stocks + p.stocks,
+        turnovers: acc.turnovers + p.turnovers,
+        fgMade: acc.fgMade + p.fgMade,
+        fgAttempted: acc.fgAttempted + p.fgAttempted,
+        fg3Made: acc.fg3Made + p.fg3Made,
+        fg3Attempted: acc.fg3Attempted + p.fg3Attempted,
+        ftMade: acc.ftMade + p.ftMade,
+        ftAttempted: acc.ftAttempted + p.ftAttempted,
+      }),
+      {
+        points: 0,
+        rebounds: 0,
+        assists: 0,
+        steals: 0,
+        blocks: 0,
+        stocks: 0,
+        turnovers: 0,
+        fgMade: 0,
+        fgAttempted: 0,
+        fg3Made: 0,
+        fg3Attempted: 0,
+        ftMade: 0,
+        ftAttempted: 0,
+      },
+    );
+  });
+
   function formatPlusMinus(value: number): string {
     if (value > 0) return `+${value}`;
     return String(value);
@@ -370,6 +406,25 @@
           {/each}
         {/if}
       </tbody>
+      {#if starters.length > 0 || bench.length > 0}
+        <tfoot>
+          <tr class="totals-row">
+            <th scope="row" class="col-player">Totales</th>
+            <td>—</td>
+            <td class="stat-pts">{totals.points}</td>
+            <td>{totals.rebounds}</td>
+            <td>{totals.assists}</td>
+            <td>{totals.steals}</td>
+            <td>{totals.blocks}</td>
+            <td class="stat-stocks">{totals.stocks}</td>
+            <td>{totals.turnovers}</td>
+            <td>{totals.fgMade}-{totals.fgAttempted}</td>
+            <td>{totals.fg3Made}-{totals.fg3Attempted}</td>
+            <td>{totals.ftMade}-{totals.ftAttempted}</td>
+            <td>—</td>
+          </tr>
+        </tfoot>
+      {/if}
     </table>
   </div>
 </section>
