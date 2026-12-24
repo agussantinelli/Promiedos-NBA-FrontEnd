@@ -4,41 +4,55 @@
 
 ---
 
-## 1. Dependencias Instaladas (`devDependencies`)
+## 1. Dependencias de Producción (`dependencies`)
 
-> En proyectos SvelteKit compilados con Vite, el framework y el compilador se declaran en `devDependencies` y Vite empaqueta únicamente el código necesario para el adapter de salida.
-
-| Librería | Versión Exacta (`package.json`) | Rol en el Sistema |
-|---|---|---|
-| `@sveltejs/kit` | `^2.50.2` | Framework de aplicación: file-based routing, SSR, `load` functions, hooks y adapters. |
-| `svelte` | `^5.54.0` | Compilador UI reactivo con **Runes mode** (sin Virtual DOM). |
-| `vite` | `^7.3.1` | Dev server con HMR y bundler de producción. |
-| `@sveltejs/vite-plugin-svelte` | `^6.2.4` | Plugin oficial de Svelte para Vite 7. |
-| `@sveltejs/adapter-auto` | `^7.0.0` | Detección automática de plataforma de despliegue (se fija un adapter explícito en Fase 4). |
-| `typescript` | `^5.9.3` | Tipado estático estricto (`strict: true`, `checkJs: true`, `moduleResolution: bundler`). |
-| `svelte-check` | `^4.4.2` | Chequeo de tipos TS + diagnósticos de accesibilidad A11y sobre archivos `.svelte`. |
+| Librería | Versión (`package.json`) | Rol en el Sistema | Ventaja Clave |
+|---|---|---|---|
+| `@elysiajs/eden` | `^1.4.9` | Cliente HTTP tipado end-to-end (`src/lib/api/client.ts`). | Autocompletado de rutas/respuestas desde el contrato Elysia sin codegen (~`2 KB`). |
+| `@lucide/svelte` | `^1.94.0` | Iconografía SVG accesible para UI (`no-emojis`). | Árbol-shakable, consistente con WCAG 2.1 (`aria-hidden="true"`). |
+| `@sentry/sveltekit` | `^11.29.0` | Telemetría de errores SSR y cliente (`hooks.server.ts`, `hooks.client.ts`). | Activado condicionalmente vía `PUBLIC_SENTRY_DSN` en `src/lib/utils/sentry.ts`. |
 
 ---
 
-## 2. Dependencias Planificadas por Fase
+## 2. Dependencias de Desarrollo (`devDependencies`)
+
+| Librería | Versión (`package.json`) | Rol en el Sistema |
+|---|---|---|
+| `@sveltejs/kit` | `^2.70.4` | Framework SSR/CSR: file-based routing, `load`, `kit.csp` y hooks. |
+| `svelte` | `^5.61.1` | Compilador UI reactivo sin Virtual DOM con **Runes mode** forzado. |
+| `vite` | `^7.3.8` | Dev server con HMR y bundler de producción. |
+| `@sveltejs/vite-plugin-svelte` | `^6.2.4` | Integración oficial de Svelte 5 con Vite 7. |
+| `@sveltejs/adapter-auto` | `^7.0.1` | Adaptador base (se fijará el adapter de plataforma en **Fase 16**). |
+| `elysia` | `^1.4.33` | Dependencia de tipos exclusivamente para `src/lib/api/contract.ts`. |
+| `vitest` | `^5.1.2` | Runner de tests unitarios e integración de `load()` (`40` tests en `12` archivos). |
+| `typescript` | `^5.9.3` | Tipado estático estricto (`strict: true`, `checkJs: true`, `moduleResolution: bundler`). |
+| `svelte-check` | `^4.8.1` | Chequeo de tipos TS + diagnósticos de accesibilidad A11y en `.svelte`. |
+| `eslint` + `@eslint/js` + `eslint-plugin-svelte` + `typescript-eslint` | `^10.17.0` / `^3.24.1` / `^8.76.0` | Linting estático de `.ts` y `.svelte`. |
+| `prettier` + `prettier-plugin-svelte` | `^3.10.3` / `^4.2.0` | Formateo uniforme en `src/` y `tests/`. |
+
+---
+
+## 3. Dependencias Planificadas
 
 | Librería | Fase | Propósito |
 |---|---|---|
-| `eslint`, `eslint-plugin-svelte`, `prettier`, `prettier-plugin-svelte` | Cierre Fase 0 | Formateo y linting automático de `.svelte` y `.ts`. |
-| `vitest`, `@testing-library/svelte`, `jsdom` | Fase 1 | Tests unitarios e integración (cobertura 1:1 en `services/` y `utils/`). |
-| `@playwright/test` | Fase 14 | Suite E2E sobre flujos críticos en móvil y desktop. |
-| `@sentry/sveltekit` | Fase 15 | Observabilidad de errores SSR y cliente. |
-| Adapter específico (`@sveltejs/adapter-vercel` / `cloudflare` / `netlify`) | Fase 16 | Build determinista para la plataforma cloud elegida. |
+| `@playwright/test` | Fase 15 | Suite E2E headless en móvil (`375×812`) y desktop (`1280×800`). |
+| Adapter específico (`@sveltejs/adapter-vercel` / `cloudflare` / `netlify`) | Fase 16 | Build determinista para la plataforma cloud productiva. |
 
 ---
 
-## 3. Configuración y Scripts `package.json`
+## 4. Scripts `package.json`
 
 | Script | Comando Real | Propósito |
 |---|---|---|
 | `dev` | `vite dev` | Servidor local con HMR en `http://localhost:5173`. |
-| `build` | `vite build` | Build de producción optimizado con SvelteKit. |
+| `build` | `vite build` | Build optimizado SSR + CSR de producción. |
 | `preview` | `vite preview` | Previsualización local del build de producción. |
 | `prepare` | `svelte-kit sync \|\| echo ''` | Genera tipos de rutas en `.svelte-kit/tsconfig.json`. |
 | `check` | `svelte-kit sync && svelte-check --tsconfig ./tsconfig.json` | Validación completa de tipos y A11y. |
-| `check:watch` | `svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch` | Validación continua durante el desarrollo. |
+| `check:watch` | `svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch` | Validación continua en desarrollo. |
+| `test` | `vitest run` | Suite unitaria e integración (`40` tests en `12` archivos). |
+| `lint` | `eslint .` | Verificación ESLint sobre todo el repositorio. |
+| `lint:fix` | `eslint . --fix` | Corrección automática de hallazgos ESLint. |
+| `format` | `prettier --write "src/**/*.{ts,svelte,css}" "tests/**/*.ts"` | Formateo uniforme de fuentes y tests. |
+| `format:check` | `prettier --check "src/**/*.{ts,svelte,css}" "tests/**/*.ts"` | Verificación de formato en CI. |
