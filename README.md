@@ -33,6 +33,7 @@
   <img src="https://img.shields.io/badge/typescript--eslint-8.76.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="typescript-eslint"/>
   <img src="https://img.shields.io/badge/Prettier-3.10.3-F7B93E?style=for-the-badge&logo=prettier&logoColor=black" alt="Prettier"/>
   <img src="https://img.shields.io/badge/prettier--plugin--svelte-4.2.0-F7B93E?style=for-the-badge&logo=prettier&logoColor=black" alt="prettier-plugin-svelte"/>
+  <img src="https://img.shields.io/badge/Sentry-11.29.0-362D59?style=for-the-badge&logo=sentry&logoColor=white" alt="Sentry"/>
   <img src="https://img.shields.io/badge/pnpm-Package%20Manager-F69220?style=for-the-badge&logo=pnpm&logoColor=white" alt="pnpm"/>
 </div>
 
@@ -114,17 +115,27 @@
       <td>✅ Completada</td>
     </tr>
     <tr>
-      <td><strong>Fase 14–16</strong></td>
-      <td>Hardening OWASP/CSP/Sentry, Suite E2E Playwright y Deploy Cloud en Producción</td>
+      <td><strong>Fase 14</strong></td>
+      <td>Hardening de seguridad (<code>kit.csp</code>, headers OWASP en <code>hooks.server.ts</code>) y observabilidad (<code>@sentry/sveltekit</code>)</td>
+      <td>✅ Completada</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 15–16</strong></td>
+      <td>Suite E2E Playwright y Deploy Cloud en Producción</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
       <td><strong>Fase 17</strong></td>
-      <td>Secciones exclusivas de <strong>Mundial de Básquet FIBA</strong> y <strong>JJOO</strong> (<code>/world-cup</code>, <code>/olympics</code>)</td>
+      <td>Monetización no invasiva con <strong>Google AdSense</strong> (<code>ads.txt</code>, <code>AdSlot</code> anti-CLS y CSP)</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
       <td><strong>Fase 18</strong></td>
+      <td>Secciones exclusivas de <strong>Mundial de Básquet FIBA</strong> y <strong>JJOO</strong> (<code>/world-cup</code>, <code>/olympics</code>)</td>
+      <td>⬜ Pendiente</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 19</strong></td>
       <td>Expansión multi-liga (solo partidos): <strong>Liga Nacional (LNB)</strong> y <strong>Eliminatorias Sudamericanas</strong> / ventanas FIBA</td>
       <td>⬜ Pendiente</td>
     </tr>
@@ -135,7 +146,7 @@
 
 <h2>📄 Funcionalidades Principales y Recorrido por Rutas</h2>
 
-<h3>Estado Actual (Fases 0–9 — Implementado)</h3>
+<h3>Estado Actual (Fases 0–14 — Implementado)</h3>
 <table>
   <thead>
     <tr>
@@ -156,31 +167,31 @@
       <td><code>/standings</code></td>
       <td><code>src/routes/standings/+page.svelte</code></td>
       <td>✅ Implementado</td>
-      <td>Tabla de posiciones por conferencia con divisiones integradas.</td>
+      <td>Tabla de posiciones, divisiones integradas y cuadro <strong>Playoff Bracket / Play-In</strong> automático.</td>
     </tr>
     <tr>
-      <td><code>/teams/[id]</code> · <code>/games</code></td>
-      <td><code>src/routes/teams/[id]/+page.svelte</code></td>
+      <td><code>/teams/[id]</code> · <code>/games</code> · <code>/teams/map</code></td>
+      <td><code>src/routes/teams/</code></td>
       <td>✅ Implementado</td>
-      <td>Ficha de franquicia, métricas, roster con fotos y pestaña <code>Historia</code> (mudanzas, escudos locales, dorsales y rivalidades).</td>
+      <td>Ficha de franquicia, calendario completo, historia (mudanzas, escudos, dorsales, rivalidades), Top 3 leyendas, equipos icónicos, estadio (OpenStreetMap) y mapa SVG interactivo.</td>
     </tr>
     <tr>
       <td><code>/players/[id]</code></td>
       <td><code>src/routes/players/[id]/+page.svelte</code></td>
       <td>✅ Implementado</td>
-      <td>Ficha de jugador, promedios (<code>Stocks</code>), vitrina histórica y fallback <code>onerror</code> a iniciales.</td>
+      <td>Ficha personal (<code>632</code> bios), promedios (<code>Stocks</code>), premios individuales, trayectoria y fallback a iniciales.</td>
     </tr>
     <tr>
       <td><code>/games/[id]</code> · <code>/stats</code> · <code>/news</code></td>
       <td><code>src/routes/games|stats|news/</code></td>
       <td>✅ Implementado</td>
-      <td>Boxscore completo (<em>No jugaron</em>), líderes NBA y portal de noticias RSS.</td>
+      <td>Boxscore completo (<em>No jugaron</em>), líderes (8 métricas), <strong>MVP Tracker</strong> y portal de noticias RSS.</td>
     </tr>
     <tr>
-      <td><code>/palmares</code></td>
-      <td><code>src/routes/palmares/+page.svelte</code></td>
+      <td><code>/palmares</code> · <code>/history/stories</code></td>
+      <td><code>src/routes/palmares/</code> · <code>history/stories/</code></td>
       <td>✅ Implementado</td>
-      <td>Campeones (<code>Por año</code>/<code>Ranking</code>), <code>MVP</code>, <code>Finals MVP</code>, <code>All-Star</code>, <code>All-NBA</code> y <code>All-Defensive</code>.</td>
+      <td>Campeones (<code>1947–2026</code>), <code>MVP</code>, <code>FMVP</code>, <code>All-Star</code>, <code>All-NBA</code>, <code>All-Defensive</code> y crónicas históricas NBA/ABA.</td>
     </tr>
   </tbody>
 </table>
@@ -230,7 +241,7 @@
       <td><strong>Adapter Deploy</strong></td>
       <td><code>@sveltejs/adapter-auto</code></td>
       <td><code>^7.0.1</code></td>
-      <td>Adaptador automático inicial (se fijará adapter de plataforma en Fase 4).</td>
+      <td>Adaptador automático inicial (se fijará adapter de plataforma en Fase 16).</td>
     </tr>
     <tr>
       <td><strong>Lenguaje</strong></td>
@@ -241,8 +252,14 @@
     <tr>
       <td><strong>Cliente HTTP Tipado</strong></td>
       <td><code>@elysiajs/eden</code></td>
-      <td><code>^1.4.0</code></td>
+      <td><code>^1.4.9</code></td>
       <td>Cliente <strong>Eden Treaty</strong> con type-safety end-to-end y <code>fetcher</code> compatible con SvelteKit <code>load()</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>Observabilidad</strong></td>
+      <td><code>@sentry/sveltekit</code></td>
+      <td><code>^11.29.0</code></td>
+      <td>Captura de excepciones SSR/CSR condicionada a <code>PUBLIC_SENTRY_DSN</code>.</td>
     </tr>
     <tr>
       <td><strong>Iconografía UI</strong></td>
@@ -269,8 +286,8 @@
 <ol>
   <li><strong>Routing &amp; Loaders (<code>src/routes/</code>):</strong> Páginas SvelteKit y <code>load</code> functions (<code>+page.ts</code>). Nunca hacer <code>fetch</code> directo en <code>onMount</code>.</li>
   <li><strong>API Transport (<code>src/lib/api/client.ts</code>):</strong> Cliente HTTP base leyendo <code>PUBLIC_API_URL</code> desde <code>.env</code>, timeouts y <code>ApiError</code>.</li>
-  <li><strong>Services Layer (<code>src/lib/services/</code>):</strong> Consumo tipado por dominio (<code>game</code>, <code>standing</code>, <code>team</code>, <code>player</code>).</li>
-  <li><strong>UI Components (<code>src/lib/components/</code>):</strong> Componentes Svelte 5 con CSS scoped (<code>common/</code>, <code>layout/</code>, <code>widgets/</code>).</li>
+  <li><strong>Services Layer (<code>src/lib/services/</code>):</strong> Consumo tipado por dominio (<code>game</code>, <code>standing</code>, <code>team</code>, <code>player</code>, <code>stats</code>, <code>news</code>, <code>history</code>).</li>
+  <li><strong>UI Components (<code>src/lib/components/</code>):</strong> 41 componentes Svelte 5 en 9 carpetas (<code>common/</code>, <code>layout/</code>, <code>widgets/</code>, <code>games/</code>, <code>standings/</code>, <code>stats/</code>, <code>teams/</code>, <code>players/</code>, <code>palmares/</code>).</li>
   <li><strong>Types &amp; Utils (<code>src/lib/types/</code>, <code>src/lib/utils/</code>):</strong> Contratos DTO compartidos y funciones puras de formateo NBA.</li>
 </ol>
 
@@ -287,7 +304,7 @@
 </p>
 <ul>
   <li><strong>URLs canónicas y representativas:</strong> Los partidos (<code>/games/[id]</code>), franquicias (<code>/teams/[id]</code>) y jugadores (<code>/players/[id]</code>) construyen slugs descriptivos (ej. <code>/teams/2-boston-celtics</code> o <code>/players/244-luka-doncic</code>) mediante utilidades dedicadas; si alguien accede con un ID numérico antiguo, el loader emite una redirección <code>302</code> hacia la URL canónica.</li>
-  <li><strong>Navegación principal unificada:</strong> <code>Navbar.svelte</code> centraliza las pestañas activas del portal (<code>Partidos</code>, <code>Posiciones</code>, <code>Líderes</code>, <code>Noticias</code>) con estado activo por ruta y menú adaptado a pantallas móviles y escritorio sin saturar la barra superior.</li>
+  <li><strong>Navegación principal unificada:</strong> <code>Navbar.svelte</code> centraliza las 5 pestañas activas del portal (<code>Partidos</code>, <code>Posiciones</code>, <code>Líderes</code>, <code>Noticias</code>, <code>Palmarés</code>) con estado activo por ruta y menú adaptado a móviles y escritorio.</li>
   <li><strong>Rutas de consulta unificadas:</strong> Los listados independientes de equipos y jugadores se consolidaron dentro de <code>/standings</code> (con acceso directo a cada franquicia) y <code>/stats</code>, manteniendo las fichas individuales como destinos profundos desde cualquier tabla o tarjeta.</li>
   <li><strong>Retorno contextual real:</strong> <code>BackLink.svelte</code> conserva el contexto de origen (por ejemplo, la fecha seleccionada en <code>/?date=...</code> o los filtros activos en <code>/stats</code>) para volver exactamente al punto previo en lugar de forzar un regreso genérico al inicio.</li>
   <li><strong>Manejo de errores por ruta:</strong> Cuando un recurso no existe (<code>404</code>) o la API falla, el loader invoca <code>error()</code> de <code>@sveltejs/kit</code> para renderizar <code>+error.svelte</code> con mensajes claros en español y enlace de recuperación.</li>
@@ -328,7 +345,7 @@
   Toda la interfaz se apoya en CSS scoped por componente, tokens visuales centralizados y tipado estricto en TypeScript compartido con la API REST, manteniendo cero dependencias de frameworks CSS externos y cumplimiento progresivo de WCAG 2.1.
 </p>
 <ul>
-  <li><strong>Tokens visuales y contraste:</strong> <code>src/app.css</code> define la paleta oscura (<code>#0a0f1a</code> de fondo base, <code>#111827</code> en superficies, bordes sutiles y acentos semánticos), asegurando jerarquía clara entre marcadores en vivo, finalizados y programados.</li>
+  <li><strong>Tokens visuales y contraste:</strong> <code>src/app.css</code> define la paleta oscura oficial (<code>--color-navy-base: #0a1931</code>, <code>--color-bg: #050b16</code>, <code>--color-surface: #091428</code>, bordes sutiles, utilidades <code>.ui-panel</code> / <code>.ui-segmented</code> y acentos semánticos), asegurando jerarquía clara entre marcadores en vivo, finalizados y programados.</li>
   <li><strong>Iconografía uniforme sin emojis:</strong> Toda la UI utiliza iconos vectoriales de <code>@lucide/svelte</code> con atributos <code>aria-hidden="true"</code> en iconos decorativos y etiquetas explícitas en controles interactivos.</li>
   <li><strong>Contratos DTO estrictos (<code>src/lib/types/</code>):</strong> Cada respuesta de <code>createApiClient</code> + <code>unwrapEdenResponse</code> se tipa sin <code>any</code>, reflejando los esquemas TypeBox del BackEnd y validando campos nulos de forma segura.</li>
   <li><strong>Utilidades puras testeadas (<code>src/lib/utils/</code>):</strong> Funciones deterministas para resolución de fechas NBA en zona horaria <code>America/Argentina/Buenos_Aires</code>, generación de slugs canónicos, construcción de parámetros con <code>SvelteURLSearchParams</code> y formateo de porcentajes/promedios.</li>
@@ -340,7 +357,7 @@
 <h2>🧪 Estrategia de Testing</h2>
 
 <blockquote>
-  <p><strong>Estado real actual (Fases 0–9 completadas):</strong> Vitest (<code>5.1.2</code>) configurado con tests unitarios 1:1 en <code>src/lib/api/tests/</code>, <code>src/lib/services/tests/</code> y <code>src/lib/utils/tests/</code>, más integración de <code>load()</code> en <code>tests/integration/</code>. Playwright se integra en <strong>Fase 14</strong>.</p>
+  <p><strong>Estado real actual (Fases 0–14 completadas):</strong> Vitest (<code>5.1.2</code>) configurado con tests unitarios 1:1 en <code>src/lib/api/tests/</code>, <code>src/lib/services/tests/</code> y <code>src/lib/utils/tests/</code>, más integración de <code>load()</code> en <code>tests/integration/</code>. Playwright se integra en <strong>Fase 15</strong>.</p>
 </blockquote>
 
 <table>
@@ -355,7 +372,7 @@
   <tbody>
     <tr>
       <td><strong>Unit Tests</strong></td>
-      <td><code>10</code> archivos / <code>33</code> tests</td>
+      <td><code>11</code> archivos / <code>35</code> tests</td>
       <td>Vitest (<code>vitest run</code>)</td>
       <td><strong>Obligatorio 1:1</strong> para <code>src/lib/api/</code>, <code>src/lib/services/</code> y <code>src/lib/utils/</code> dentro de <code>tests/</code>.</td>
     </tr>
@@ -368,7 +385,7 @@
     <tr>
       <td><strong>E2E Tests</strong></td>
       <td><code>0</code> archivos / <code>0</code> tests</td>
-      <td>Playwright CLI headless (Fase 14)</td>
+      <td>Playwright CLI headless (Fase 15)</td>
       <td>Flujos críticos completos en viewports móvil (<code>375px</code>) y desktop (<code>1280px</code>).</td>
     </tr>
   </tbody>
@@ -379,9 +396,10 @@
 pnpm check
 # Linter ESLint + plugin Svelte
 pnpm lint
-# Suite unitaria e integración (38 tests en 11 archivos)
+# Suite unitaria e integración (40 tests en 12 archivos)
 pnpm test
-# Build de producción
+# Auditoría de dependencias y build de producción
+pnpm audit --audit-level=high
 pnpm build
 </code></pre>
 
@@ -394,7 +412,7 @@ pnpm build
 <pre><code>Promiedos-NBA-FrontEnd/
 ├── .agent/
 │   ├── AGENTS.md                           # Guía operativa maestra para agentes IA y devs
-│   └── skills/                             # 24 skills normativas atómicas
+│   └── skills/                             # 25 skills normativas atómicas
 ├── .github/workflows/ci.yml                # CI base (check, lint, build)
 ├── docs/
 │   ├── code/                               # Arquitectura, módulos/dominio, seguridad, UI/rutas y ADRs
@@ -407,10 +425,12 @@ pnpm build
 │   │   ├── components/                     # UI Svelte 5 (common/, layout/, widgets/, games/, standings/, stats/, teams/, players/, palmares/)
 │   │   ├── services/                       # Servicios HTTP por dominio (+ tests/)
 │   │   ├── types/                          # DTOs compartidos con el BackEnd
-│   │   ├── utils/                          # Formateadores NBA, palmares-helpers, format-history (+ tests/)
+│   │   ├── utils/                          # Formateadores NBA, palmares-helpers, format-history, live-polling, sentry (+ tests/)
 │   │   └── index.ts
-│   ├── routes/                             # /, /standings, /teams, /teams/map, /teams/[id], /games/[id], /players, /players/[id], /stats, /news, /palmares, /history/stories
-│   ├── app.css                             # Design tokens, breakpoints y reset accesible
+│   ├── routes/                             # /, /standings, /teams/map, /teams/[id], /teams/[id]/games, /games/[id], /players/[id], /stats, /news, /palmares, /history/stories, /history/stories/[slug]
+│   ├── hooks.client.ts                     # Manejo de errores CSR + @sentry/sveltekit
+│   ├── hooks.server.ts                     # Headers OWASP SSR + handleError + @sentry/sveltekit
+│   ├── app.css                             # Design tokens, utilidades compartidas, breakpoints y reset accesible
 │   └── app.html                            # Template HTML base (lang="es")
 ├── tests/integration/                      # Tests de load() y propagación de errores SvelteKit
 ├── .env.example                            # Plantilla versionada de variables públicas
@@ -434,7 +454,7 @@ pnpm build
 <h3>Documentación para Agentes IA (<code>.agent/</code>)</h3>
 <ul>
   <li><a href="./.agent/AGENTS.md"><strong><code>.agent/AGENTS.md</code></strong></a> — Guía operativa maestra, reglas arquitectónicas y catálogo numerado de skills.</li>
-  <li><a href="./.agent/skills/global-skills/SKILL.md"><strong><code>.agent/skills/global-skills/SKILL.md</code></strong></a> — Índice central de las 22 skills normativas del FrontEnd.</li>
+  <li><a href="./.agent/skills/global-skills/SKILL.md"><strong><code>.agent/skills/global-skills/SKILL.md</code></strong></a> — Índice central de las 25 skills normativas del FrontEnd.</li>
 </ul>
 
 <h3>Documentación Técnica Profunda (<code>docs/</code>)</h3>
@@ -537,7 +557,7 @@ pnpm build
     </tr>
     <tr>
       <td><strong>Fase 8</strong></td>
-      <td>Archivo histórico (NBA/ABA, Palmarés, HoF, Dato del día) e historia del club (<code>009</code>–<code>010</code> + API BE ✅)</td>
+      <td>Archivo histórico (NBA/ABA, Palmarés, HoF, Dato del día) e historia del club (<code>009</code>–<code>010</code>)</td>
       <td>✅ Completada</td>
       <td><a href="./ROADMAP.md#fase-8--archivo-histórico-palmarés-y-hall-of-fame">Ver Fase 8</a></td>
     </tr>
@@ -563,13 +583,13 @@ pnpm build
       <td><strong>Fase 12</strong></td>
       <td>Equipos históricos icónicos, Top 3 leyendas, Playoff Bracket / Play-In y ScoreCard por fase</td>
       <td>✅ Completada</td>
-      <td><a href="./ROADMAP.md#fase-12--equipos-históricos-icónicos-y-top-3-leyendas-por-club">Ver Fase 12</a></td>
+      <td><a href="./ROADMAP.md#fase-12--equipos-históricos-icónicos-top-3-leyendas-y-cuadro-de-playoffs">Ver Fase 12</a></td>
     </tr>
     <tr>
       <td><strong>Fase 13</strong></td>
       <td>Auditoría de tamaño (500/700 líneas) y granularización en 41 componentes</td>
       <td>✅ Completada</td>
-      <td><a href="./ROADMAP.md#fase-13--auditoría-de-tamaño-y-modularización-500--700-líneas">Ver Fase 13</a></td>
+      <td><a href="./ROADMAP.md#fase-13--auditoría-de-tamaño-modularización-y-granularización-de-componentes">Ver Fase 13</a></td>
     </tr>
     <tr>
       <td><strong>Fase 14</strong></td>
@@ -614,9 +634,10 @@ pnpm build
 
 <h2>☁️ Deploy en Producción</h2>
 
-<h3>Arquitectura Cloud Objetivo (Fase 4)</h3>
+<h3>Arquitectura Cloud Objetivo (Fase 16)</h3>
 <ul>
   <li><strong>Hosting SSR / Edge:</strong> Vercel (recomendado), Cloudflare Pages o Netlify, fijando el adapter oficial correspondiente en <code>svelte.config.js</code> en reemplazo de <code>@sveltejs/adapter-auto</code>.</li>
+  <li><strong>Seguridad &amp; CSP:</strong> <code>kit.csp</code> activo en <code>svelte.config.js</code> y cabeceras OWASP en <code>src/hooks.server.ts</code>.</li>
   <li><strong>Comunicación API:</strong> HTTPS hacia <code>Promiedos-NBA-BackEnd</code> con origen exacto autorizado en <code>CORS_ORIGIN</code>.</li>
 </ul>
 
@@ -632,13 +653,13 @@ pnpm build
   <tbody>
     <tr>
       <td><code>PUBLIC_API_URL</code></td>
-      <td>✅ Sí (Fase 1+)</td>
+      <td>✅ Sí</td>
       <td><code>https://api.promiedos-nba.example.com</code> (sin barra final)</td>
     </tr>
     <tr>
       <td><code>PUBLIC_SENTRY_DSN</code></td>
-      <td>Opcional (Fase 4)</td>
-      <td>DSN público de Sentry para monitoreo de errores</td>
+      <td>Opcional (Fase 14)</td>
+      <td>DSN público de Sentry para monitoreo de errores SSR/CSR</td>
     </tr>
   </tbody>
 </table>
@@ -656,7 +677,7 @@ pnpm build
 <ul>
   <li><strong>Node.js</strong> <code>&gt;= 22.x</code></li>
   <li><strong>pnpm</strong> <code>&gt;= 9.x</code></li>
-  <li><code>Promiedos-NBA-BackEnd</code> corriendo en <code>http://localhost:3000</code> (a partir de Fase 1)</li>
+  <li><code>Promiedos-NBA-BackEnd</code> corriendo en <code>http://localhost:3000</code></li>
 </ul>
 
 <h3>2️⃣ Clonar e Instalar</h3>
@@ -665,8 +686,9 @@ cd Promiedos-NBA-FrontEnd
 pnpm install
 </code></pre>
 
-<h3>3️⃣ Configurar <code>.env</code> (desde Fase 1)</h3>
-<pre><code>PUBLIC_API_URL=http://localhost:3000
+<h3>3️⃣ Configurar <code>.env</code></h3>
+<pre><code>cp .env.example .env
+# Configurar PUBLIC_API_URL=http://localhost:3000 y opcionalmente PUBLIC_SENTRY_DSN
 </code></pre>
 
 <h3>4️⃣ Validar Tipos y Levantar Desarrollo</h3>
@@ -707,6 +729,26 @@ pnpm dev
     <tr>
       <td><code>pnpm check:watch</code></td>
       <td>Ejecuta <code>svelte-check</code> en modo observación continua.</td>
+    </tr>
+    <tr>
+      <td><code>pnpm test</code></td>
+      <td>Ejecuta la suite unitaria y de integración con Vitest (<code>vitest run</code>).</td>
+    </tr>
+    <tr>
+      <td><code>pnpm lint</code></td>
+      <td>Ejecuta ESLint + <code>eslint-plugin-svelte</code> sin modificar archivos.</td>
+    </tr>
+    <tr>
+      <td><code>pnpm lint:fix</code></td>
+      <td>Corrige automáticamente hallazgos de ESLint.</td>
+    </tr>
+    <tr>
+      <td><code>pnpm format</code></td>
+      <td>Formatea <code>src/</code> y <code>tests/</code> con Prettier.</td>
+    </tr>
+    <tr>
+      <td><code>pnpm format:check</code></td>
+      <td>Valida el formato Prettier sin modificar archivos.</td>
     </tr>
   </tbody>
 </table>
