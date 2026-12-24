@@ -19,7 +19,9 @@
 | **Fase 6** | `BoxscoreTable` (con `No jugaron`), `/players`, `/players/[id]`, `/stats` (líderes + `Stocks`) y `/teams/[id]/games` | ✅ Completada |
 | **Fase 7** | Tiempo real UI (`live-polling.ts`, `aria-live`), portal `/news` y skeletons | ✅ Completada |
 | **Fase 8–9** | Archivo histórico (`/palmares` NBA/ABA, quintetos `1947–2026`, `All-Defensive`), *Dato del día* en `/`, vitrina histórica en `/players/[id]`, pestaña `Historia` + escudos locales en `/teams/[id]` y `Navbar` de 5 pestañas (`Partidos`, `Posiciones`, `Líderes`, `Noticias`, `Palmarés`) | ✅ Completada |
-| **Fase 10–17** | Crónicas (`/history/stories`), trayectoria/MVP Tracker/mapa, equipos históricos, mundial/JJOO, E2E Playwright, hardening y producción | ⬜ Pendiente |
+| **Fase 10** | Crónicas, Mejores Historias y Datos Curiosos (`/history/stories`) | ✅ Completada |
+| **Fase 11** | Trayectoria de jugadores, **MVP Tracker** (`/stats?tab=mvp`), mapa interactivo (`/teams/map`) y pestaña `Estadio` | ✅ Completada |
+| **Fase 12–17** | Equipos históricos, Top 3 leyendas, cuadro Playoff, E2E Playwright, hardening, producción, Mundial/JJOO y partidos LNB/Eliminatorias | ⬜ Pendiente |
 
 ---
 
