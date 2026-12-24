@@ -1,3 +1,11 @@
+import type {
+  AwardEntryDto,
+  PlayerChampionshipAppearanceDto,
+  RetiredJerseyDto,
+} from './history';
+
+export type PlayerEra = 'NBA' | 'ABA' | 'BOTH';
+
 export interface ListPlayersFilters {
   teamId?: number;
   search?: string;
@@ -21,6 +29,19 @@ export interface PlayerDto {
   jerseyNumber: number | null;
   birthDate?: string | null;
   height?: string | null;
+  birthPlace?: string | null;
+  nationality?: string | null;
+  weight?: string | null;
+  wingspan?: string | null;
+  draftYear?: number | null;
+  draftRound?: number | null;
+  draftPick?: number | null;
+  draftTeam?: string | null;
+  college?: string | null;
+  experienceYears?: number | null;
+  shoots?: string | null;
+  isActive?: boolean;
+  era?: PlayerEra;
   photoUrl: string | null;
   team: PlayerTeamDto | null;
 }
@@ -33,4 +54,59 @@ export interface PaginatedPlayersDto {
     total: number;
     totalPages: number;
   };
+}
+
+export interface PlayerAwardCountDto {
+  awardType: AwardEntryDto['awardType'];
+  count: number;
+  years: number[];
+}
+
+export interface PlayerAwardsDto {
+  playerId: number;
+  totalAwards: number;
+  summary: PlayerAwardCountDto[];
+  awards: AwardEntryDto[];
+}
+
+export interface PlayerTenureDto {
+  teamId: number;
+  team: PlayerTeamDto;
+  jerseyNumber: number | null;
+  joinedAt: string;
+  leftAt: string | null;
+  isCurrent: boolean;
+}
+
+export interface PlayerSeasonTeamStatsDto {
+  seasonLabel: string;
+  team: PlayerTeamDto | null;
+  gamesPlayed: number;
+  ppg: number;
+  rpg: number;
+  apg: number;
+  spg: number;
+  bpg: number;
+  stocks: number;
+  fgPct: number;
+  fg3Pct: number;
+}
+
+export interface PlayerHistoricalStintDto {
+  team: PlayerTeamDto | null;
+  league: 'NBA' | 'ABA';
+  startYear: number;
+  endYear: number;
+  awardsCount: number;
+  championshipsCount: number;
+  highlights: string[];
+}
+
+export interface PlayerTrajectoryDto {
+  playerId: number;
+  tenures: PlayerTenureDto[];
+  seasonStats: PlayerSeasonTeamStatsDto[];
+  historicalStints: PlayerHistoricalStintDto[];
+  retiredJerseys: RetiredJerseyDto[];
+  championshipAppearances: PlayerChampionshipAppearanceDto[];
 }

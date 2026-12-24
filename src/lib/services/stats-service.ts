@@ -4,6 +4,7 @@ import {
   type ApiRequestOptions,
 } from '$lib/api/client';
 import type {
+  MvpTrackerDto,
   PlayerSeasonStatsDto,
   StatsLeaderDto,
   StatsMetric,
@@ -18,6 +19,17 @@ export async function fetchStatsLeaders(
   const api = createApiClient(options);
   const result = await api.api.stats.leaders.get({ query: { metric, limit } });
   return unwrapEdenResponse(result);
+}
+
+export async function fetchMvpTracker(
+  limit = 10,
+  options: ApiRequestOptions = {},
+): Promise<MvpTrackerDto> {
+  const api = createApiClient(options);
+  const result = await api.api.stats['mvp-tracker'].get({
+    query: { limit: String(limit) },
+  });
+  return unwrapEdenResponse(result) as MvpTrackerDto;
 }
 
 export async function fetchTeamStatsSummary(

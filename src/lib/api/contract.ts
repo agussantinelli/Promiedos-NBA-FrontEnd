@@ -13,9 +13,15 @@ import type {
   TeamHistoryDto,
 } from '$lib/types/history';
 import type { ListNewsFilters, NewsItemDto } from '$lib/types/news';
-import type { PaginatedPlayersDto, PlayerDto } from '$lib/types/player';
+import type {
+  PaginatedPlayersDto,
+  PlayerAwardsDto,
+  PlayerDto,
+  PlayerTrajectoryDto,
+} from '$lib/types/player';
 import type { StandingsDto } from '$lib/types/standing';
 import type {
+  MvpTrackerDto,
   PlayerSeasonStatsDto,
   StatsLeaderDto,
   StatsMetric,
@@ -207,6 +213,24 @@ export type PromiedosApi = Elysia<
               response: { 200: PlayerHistoryDto };
             };
           };
+          awards: {
+            get: {
+              body: unknown;
+              params: { id: number };
+              query: unknown;
+              headers: unknown;
+              response: { 200: PlayerAwardsDto };
+            };
+          };
+          trajectory: {
+            get: {
+              body: unknown;
+              params: { id: number };
+              query: unknown;
+              headers: unknown;
+              response: { 200: PlayerTrajectoryDto };
+            };
+          };
         }
       >;
       standings: {
@@ -226,6 +250,15 @@ export type PromiedosApi = Elysia<
             query: { metric?: StatsMetric; limit?: number };
             headers: unknown;
             response: { 200: StatsLeaderDto[] };
+          };
+        };
+        'mvp-tracker': {
+          get: {
+            body: unknown;
+            params: Record<never, string>;
+            query: { limit?: string; format?: 'json' | 'csv' };
+            headers: unknown;
+            response: { 200: MvpTrackerDto };
           };
         };
       };

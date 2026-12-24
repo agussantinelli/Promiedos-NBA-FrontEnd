@@ -3,7 +3,12 @@ import {
   unwrapEdenResponse,
   type ApiRequestOptions,
 } from '$lib/api/client';
-import type { PaginatedPlayersDto, PlayerDto } from '$lib/types/player';
+import type {
+  PaginatedPlayersDto,
+  PlayerAwardsDto,
+  PlayerDto,
+  PlayerTrajectoryDto,
+} from '$lib/types/player';
 
 export interface ListPlayersFilters {
   teamId?: number;
@@ -32,5 +37,23 @@ export async function fetchPlayerById(
 ): Promise<PlayerDto> {
   const api = createApiClient(options);
   const result = await api.api.players({ id }).get();
+  return unwrapEdenResponse(result);
+}
+
+export async function fetchPlayerAwards(
+  id: number,
+  options: ApiRequestOptions = {},
+): Promise<PlayerAwardsDto> {
+  const api = createApiClient(options);
+  const result = await api.api.players({ id }).awards.get();
+  return unwrapEdenResponse(result);
+}
+
+export async function fetchPlayerTrajectory(
+  id: number,
+  options: ApiRequestOptions = {},
+): Promise<PlayerTrajectoryDto> {
+  const api = createApiClient(options);
+  const result = await api.api.players({ id }).trajectory.get();
   return unwrapEdenResponse(result);
 }
