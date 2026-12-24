@@ -1231,14 +1231,17 @@
 
 <style>
   .player-tabs {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-2);
+    width: 100%;
   }
 
   .player-tab {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    width: 100%;
     gap: 0.4rem;
     min-height: 44px;
     padding: 0 0.9rem;
@@ -1249,6 +1252,12 @@
     font-size: 0.85rem;
     font-weight: 700;
     cursor: pointer;
+  }
+
+  @media (max-width: 640px) {
+    .player-tabs {
+      grid-template-columns: 1fr;
+    }
   }
 
   .player-tab--active {
