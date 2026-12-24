@@ -22,7 +22,7 @@
 | `svelte` | `^5.61.1` | Compilador UI reactivo sin Virtual DOM con **Runes mode** forzado. |
 | `vite` | `^7.3.8` | Dev server con HMR y bundler de producción. |
 | `@sveltejs/vite-plugin-svelte` | `^6.2.4` | Integración oficial de Svelte 5 con Vite 7. |
-| `@sveltejs/adapter-auto` | `^7.0.1` | Adaptador base (se fijará el adapter de plataforma en **Fase 16**). |
+| `@sveltejs/adapter-auto` | `^7.0.1` | Adaptador base de desarrollo (se reemplaza por `@sveltejs/adapter-cloudflare` en **Fase 16**). |
 | `elysia` | `^1.4.33` | Dependencia de tipos exclusivamente para `src/lib/api/contract.ts`. |
 | `vitest` | `^5.1.2` | Runner de tests unitarios e integración de `load()` (`40` tests en `12` archivos). |
 | `typescript` | `^5.9.3` | Tipado estático estricto (`strict: true`, `checkJs: true`, `moduleResolution: bundler`). |
@@ -37,7 +37,7 @@
 | Librería | Fase | Propósito |
 |---|---|---|
 | `@playwright/test` | Fase 15 | Suite E2E headless en móvil (`375×812`) y desktop (`1280×800`). |
-| Adapter específico (`@sveltejs/adapter-vercel` / `cloudflare` / `netlify`) | Fase 16 | Build determinista para la plataforma cloud productiva. |
+| `@sveltejs/adapter-cloudflare` | Fase 16 | Build productivo SSR/Edge para **Cloudflare Pages**. |
 
 ---
 

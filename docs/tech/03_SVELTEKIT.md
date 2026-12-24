@@ -12,7 +12,7 @@ En `Promiedos-NBA-FrontEnd`, **SvelteKit 2** cumple el rol de **framework de apl
 2. **Carga de datos desacoplada (`load`):** Ejecuta consultas a `Promiedos-NBA-BackEnd` vía `src/lib/services/` antes de renderizar, logrando SSR inicial rápido (SEO y primer paint) y navegación CSR instantánea.
 3. **Preloading inteligente:** Precarga datos al hacer hover/foco (`data-sveltekit-preload-data="hover"` en `src/app.html`).
 4. **Seguridad y Observabilidad integradas:** Configura **CSP automática (`kit.csp`)**, cabeceras OWASP en `src/hooks.server.ts`, error boundary raíz (`+error.svelte`) y captura de excepciones con `@sentry/sveltekit` en SSR y cliente.
-5. **Despliegue adaptable:** Permite cambiar el adapter de salida (`@sveltejs/adapter-auto` → Vercel/Cloudflare/Node en Fase 16) sin tocar el código de la aplicación.
+5. **Despliegue adaptable:** Permite fijar `@sveltejs/adapter-cloudflare` para **Cloudflare Pages** en Fase 16 sin tocar el código de la aplicación.
 
 ### Ventajas concretas frente a una SPA pura (Vite + React Router)
 
