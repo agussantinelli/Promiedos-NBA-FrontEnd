@@ -105,21 +105,26 @@
     </tr>
     <tr>
       <td><strong>Fase 12</strong></td>
-      <td>Equipos Históricos icónicos, Mejor Jugador + Top 3 por club, cuadro temporal Play-In/Playoffs y <code>ScoreCard</code> especial por fase</td>
+      <td>Equipos Históricos icónicos y Mejor Jugador + Top 3 en <code>/teams/[id]</code>, <strong>Playoff Bracket / Play-In</strong> automático en <code>/standings</code> y <code>ScoreCard</code> especial por fase</td>
+      <td>✅ Completada</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 13</strong></td>
+      <td>Auditoría de tamaño (límite blando <code>500</code> / duro <code>700</code> líneas) y granularización de rutas en componentes reutilizables</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
-      <td><strong>Fase 13–15</strong></td>
+      <td><strong>Fase 14–16</strong></td>
       <td>Suite E2E Playwright, Hardening OWASP/CSP/Sentry y Deploy Cloud en Producción</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
-      <td><strong>Fase 16</strong></td>
+      <td><strong>Fase 17</strong></td>
       <td>Secciones exclusivas de <strong>Mundial de Básquet FIBA</strong> y <strong>JJOO</strong> (<code>/world-cup</code>, <code>/olympics</code>)</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
-      <td><strong>Fase 17</strong></td>
+      <td><strong>Fase 18</strong></td>
       <td>Expansión multi-liga (solo partidos): <strong>Liga Nacional (LNB)</strong> y <strong>Eliminatorias Sudamericanas</strong> / ventanas FIBA</td>
       <td>⬜ Pendiente</td>
     </tr>
