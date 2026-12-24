@@ -110,8 +110,8 @@
     </tr>
     <tr>
       <td><strong>Fase 13</strong></td>
-      <td>Auditoría de tamaño (límite blando <code>500</code> / duro <code>700</code> líneas) y granularización de rutas en componentes reutilizables</td>
-      <td>⬜ Pendiente</td>
+      <td>Auditoría de tamaño (límite blando <code>500</code> / duro <code>700</code> líneas) y granularización de rutas en <code>41</code> componentes reutilizables (9 dominios)</td>
+      <td>✅ Completada</td>
     </tr>
     <tr>
       <td><strong>Fase 14–16</strong></td>
@@ -403,13 +403,13 @@ pnpm build
 ├── src/
 │   ├── lib/
 │   │   ├── api/                            # Cliente Eden Treaty (client.ts, contract.ts, tests/)
-│   │   ├── assets/                         # Favicon y variantes de logo de marca
-│   │   ├── components/                     # UI Svelte 5 (common/, layout/, widgets/)
+│   │   ├── assets/                         # Favicon, variantes de logo y escudos vintage PNG
+│   │   ├── components/                     # UI Svelte 5 (common/, layout/, widgets/, games/, standings/, stats/, teams/, players/, palmares/)
 │   │   ├── services/                       # Servicios HTTP por dominio (+ tests/)
 │   │   ├── types/                          # DTOs compartidos con el BackEnd
-│   │   ├── utils/                          # Formateadores de dominio NBA (+ tests/)
+│   │   ├── utils/                          # Formateadores NBA, palmares-helpers, format-history (+ tests/)
 │   │   └── index.ts
-│   ├── routes/                             # /, /standings, /teams/[id], /games/[id], /players/[id], /stats, /news, /palmares
+│   ├── routes/                             # /, /standings, /teams, /teams/map, /teams/[id], /games/[id], /players, /players/[id], /stats, /news, /palmares, /history/stories
 │   ├── app.css                             # Design tokens, breakpoints y reset accesible
 │   └── app.html                            # Template HTML base (lang="es")
 ├── tests/integration/                      # Tests de load() y propagación de errores SvelteKit
@@ -448,7 +448,8 @@ pnpm build
     <a href="./docs/code/05_DESIGN_DECISIONS.md"><code>05_DESIGN_DECISIONS.md</code></a> ·
     <a href="./docs/code/06_HOOKS.md"><code>06_HOOKS.md</code></a> ·
     <a href="./docs/code/07_LIVE_POLLING.md"><code>07_LIVE_POLLING.md</code></a> ·
-    <a href="./docs/code/08_ROUTES_CATALOG.md"><code>08_ROUTES_CATALOG.md</code></a>
+    <a href="./docs/code/08_ROUTES_CATALOG.md"><code>08_ROUTES_CATALOG.md</code></a> ·
+    <a href="./docs/code/09_COMPONENTS_CATALOG.md"><code>09_COMPONENTS_CATALOG.md</code></a>
   </li>
   <li>
     <strong>Tecnologías e Integraciones (<a href="./docs/tech/"><code>docs/tech/</code></a>):</strong>
@@ -537,50 +538,50 @@ pnpm build
     <tr>
       <td><strong>Fase 8</strong></td>
       <td>Archivo histórico (NBA/ABA, Palmarés, HoF, Dato del día) e historia del club (<code>009</code>–<code>010</code> + API BE ✅)</td>
-      <td>🟡 8.1 BE ✅ / 8.2 FE ⬜</td>
+      <td>✅ Completada</td>
       <td><a href="./ROADMAP.md#fase-8--archivo-histórico-palmarés-y-hall-of-fame">Ver Fase 8</a></td>
     </tr>
     <tr>
       <td><strong>Fase 9</strong></td>
       <td>Seeding histórico masivo (relocalizaciones, escudos, quintetos, FMVP, series, dorsales retirados)</td>
-      <td>🟡 Seed BE ✅</td>
+      <td>✅ Completada</td>
       <td><a href="./ROADMAP.md#fase-9--seeding-histórico-masivo-y-recapitulación-integral-nbaaba">Ver Fase 9</a></td>
     </tr>
     <tr>
       <td><strong>Fase 10</strong></td>
       <td>Crónicas, mejores historias y datos curiosos NBA/ABA (<code>/history/stories</code>)</td>
-      <td>🟡 Seed BE ✅</td>
+      <td>✅ Completada</td>
       <td><a href="./ROADMAP.md#fase-10--crónicas-mejores-historias-y-datos-curiosos-nbaaba">Ver Fase 10</a></td>
     </tr>
     <tr>
       <td><strong>Fase 11</strong></td>
       <td>Trayectoria de jugadores, <strong>MVP Tracker</strong>, mapa de estadios y auditoría WCAG 2.1</td>
-      <td>⬜ Pendiente</td>
+      <td>✅ Completada</td>
       <td><a href="./ROADMAP.md#fase-11--trayectoria-de-jugadores-mvp-tracker-y-mapa-de-estadios">Ver Fase 11</a></td>
     </tr>
     <tr>
       <td><strong>Fase 12</strong></td>
-      <td>Equipos históricos icónicos y Top 3 leyendas por club</td>
-      <td>⬜ Pendiente</td>
+      <td>Equipos históricos icónicos, Top 3 leyendas, Playoff Bracket / Play-In y ScoreCard por fase</td>
+      <td>✅ Completada</td>
       <td><a href="./ROADMAP.md#fase-12--equipos-históricos-icónicos-y-top-3-leyendas-por-club">Ver Fase 12</a></td>
     </tr>
     <tr>
       <td><strong>Fase 13</strong></td>
-      <td>Secciones exclusivas: Mundial de Básquet FIBA y JJOO (<code>/world-cup</code>, <code>/olympics</code>)</td>
-      <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-13--secciones-exclusivas-mundial-de-básquet-fiba-y-juegos-olímpicos-jjoo">Ver Fase 13</a></td>
+      <td>Auditoría de tamaño (500/700 líneas) y granularización en 41 componentes</td>
+      <td>✅ Completada</td>
+      <td><a href="./ROADMAP.md#fase-13--auditoría-de-tamaño-y-modularización-500--700-líneas">Ver Fase 13</a></td>
     </tr>
     <tr>
       <td><strong>Fase 14</strong></td>
-      <td>Suite E2E funcional con Playwright en móvil y desktop</td>
+      <td>Hardening de seguridad (CSP, OWASP, rate limit) y observabilidad (Sentry, logs JSON)</td>
       <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-14--suite-e2e-funcional-playwright-y-auditoría-de-regresión">Ver Fase 14</a></td>
+      <td><a href="./ROADMAP.md#fase-14--hardening-de-seguridad-y-observabilidad">Ver Fase 14</a></td>
     </tr>
     <tr>
       <td><strong>Fase 15</strong></td>
-      <td>Hardening de seguridad (CSP, OWASP, rate limit) y observabilidad (Sentry, logs JSON)</td>
+      <td>Suite E2E funcional con Playwright en móvil y desktop</td>
       <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-15--hardening-de-seguridad-y-observabilidad">Ver Fase 15</a></td>
+      <td><a href="./ROADMAP.md#fase-15--suite-e2e-funcional-playwright-y-auditoría-de-regresión">Ver Fase 15</a></td>
     </tr>
     <tr>
       <td><strong>Fase 16</strong></td>
@@ -590,9 +591,15 @@ pnpm build
     </tr>
     <tr>
       <td><strong>Fase 17</strong></td>
-      <td>Expansión multi-liga y Eliminatorias Sudamericanas / ventanas FIBA</td>
+      <td>Secciones exclusivas: Mundial de Básquet FIBA y JJOO (<code>/world-cup</code>, <code>/olympics</code>)</td>
       <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-17--expansión-multi-liga-y-eliminatorias-sudamericanas">Ver Fase 17</a></td>
+      <td><a href="./ROADMAP.md#fase-17--secciones-exclusivas-mundial-de-básquet-fiba-y-juegos-olímpicos-jjoo">Ver Fase 17</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 18</strong></td>
+      <td>Expansión multi-liga (solo partidos): Liga Nacional (LNB) y Eliminatorias Sudamericanas</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="./ROADMAP.md#fase-18--expansión-multi-liga-y-eliminatorias-sudamericanas">Ver Fase 18</a></td>
     </tr>
   </tbody>
 </table>
