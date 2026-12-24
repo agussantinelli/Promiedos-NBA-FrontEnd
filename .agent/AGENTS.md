@@ -23,7 +23,8 @@
 | **Fase 11** | Trayectoria de jugadores, **MVP Tracker** (`/stats?tab=mvp`), mapa interactivo (`/teams/map`) y pestaña `Estadio` | ✅ Completada |
 | **Fase 12** | Equipos Históricos icónicos y Top 3 leyendas en `/teams/[id]`, **Playoff Bracket / Play-In** automático en `/standings` y `ScoreCard` por fase | ✅ Completada |
 | **Fase 13** | Auditoría de Tamaño (`500`/`700` líneas) y Granularización de `+page.svelte` en 41 Componentes | ✅ Completada |
-| **Fase 14–18** | Hardening, E2E Playwright, producción, Mundial/JJOO y partidos LNB/Eliminatorias | ⬜ Pendiente |
+| **Fase 14** | Hardening de Seguridad (`kit.csp`, headers OWASP) y Observabilidad (`@sentry/sveltekit`) | ✅ Completada |
+| **Fase 15–19** | E2E Playwright, producción, Google AdSense, Mundial/JJOO y partidos LNB/Eliminatorias | ⬜ Pendiente |
 
 ---
 
