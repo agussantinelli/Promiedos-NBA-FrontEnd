@@ -9,11 +9,14 @@ import type {
   DailyFactDto,
   HistoricalStoryDto,
   HistoryLeagueFilter,
+  IconicSquadDto,
+  IconicSquadsFilter,
   PalmaresEntryDto,
   PlayerHistoryDto,
   StoriesFilter,
   TeamHallOfFameDto,
   TeamHistoryDto,
+  TeamLegendsResponseDto,
 } from '$lib/types/history';
 
 export async function fetchHistoryMvps(
@@ -124,5 +127,25 @@ export async function fetchHistoryStoryBySlug(
 ): Promise<HistoricalStoryDto> {
   const api = createApiClient(options);
   const result = await api.api.history.stories({ slug }).get();
+  return unwrapEdenResponse(result);
+}
+
+export async function fetchIconicSquads(
+  filters: IconicSquadsFilter = {},
+  options: ApiRequestOptions = {},
+): Promise<IconicSquadDto[]> {
+  const api = createApiClient(options);
+  const result = await api.api.history['iconic-squads'].get({
+    query: filters,
+  });
+  return unwrapEdenResponse(result);
+}
+
+export async function fetchTeamLegends(
+  teamId: number,
+  options: ApiRequestOptions = {},
+): Promise<TeamLegendsResponseDto> {
+  const api = createApiClient(options);
+  const result = await api.api.teams({ id: teamId }).legends.get();
   return unwrapEdenResponse(result);
 }

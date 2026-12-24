@@ -6,11 +6,14 @@ import type {
   DailyFactDto,
   HistoricalStoryDto,
   HistoryLeagueFilter,
+  IconicSquadDto,
+  IconicSquadsFilter,
   PalmaresEntryDto,
   PlayerHistoryDto,
   StoriesFilter,
   TeamHallOfFameDto,
   TeamHistoryDto,
+  TeamLegendsResponseDto,
 } from '$lib/types/history';
 import type { ListNewsFilters, NewsItemDto } from '$lib/types/news';
 import type {
@@ -19,7 +22,7 @@ import type {
   PlayerDto,
   PlayerTrajectoryDto,
 } from '$lib/types/player';
-import type { StandingsDto } from '$lib/types/standing';
+import type { PlayoffBracketDto, StandingsDto } from '$lib/types/standing';
 import type {
   MvpTrackerDto,
   PlayerSeasonStatsDto,
@@ -139,6 +142,15 @@ export type PromiedosApi = Elysia<
               response: { 200: TeamHistoryDto };
             };
           };
+          legends: {
+            get: {
+              body: unknown;
+              params: { id: number };
+              query: unknown;
+              headers: unknown;
+              response: { 200: TeamLegendsResponseDto };
+            };
+          };
         }
       >;
       games: {
@@ -240,6 +252,15 @@ export type PromiedosApi = Elysia<
           query: unknown;
           headers: unknown;
           response: { 200: StandingsDto };
+        };
+        playoffs: {
+          get: {
+            body: unknown;
+            params: Record<never, string>;
+            query: unknown;
+            headers: unknown;
+            response: { 200: PlayoffBracketDto };
+          };
         };
       };
       stats: {
@@ -364,6 +385,15 @@ export type PromiedosApi = Elysia<
             };
           }
         >;
+        'iconic-squads': {
+          get: {
+            body: unknown;
+            params: Record<never, string>;
+            query: IconicSquadsFilter;
+            headers: unknown;
+            response: { 200: IconicSquadDto[] };
+          };
+        };
       };
     };
   }

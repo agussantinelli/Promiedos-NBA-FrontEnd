@@ -1,6 +1,7 @@
 import type { GameBoxscoreDto } from './stats';
 
 export type GameStatus = 'scheduled' | 'live' | 'final';
+export type GamePhase = 'REGULAR' | 'PLAY_IN' | 'PLAYOFF';
 
 export interface QuarterScores {
   home: number[];
@@ -37,6 +38,11 @@ export interface GameDto {
   awayTeam: GameTeamDto;
   homeRecord?: string | null;
   awayRecord?: string | null;
+  phase?: GamePhase;
+  roundLabel?: string | null;
+  gameNumber?: number | null;
+  seriesStatus?: string | null;
+  isElimination?: boolean;
 }
 
 export interface TodayGamesDto {
