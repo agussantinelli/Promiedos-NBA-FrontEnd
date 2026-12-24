@@ -2,7 +2,11 @@ import { error, redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
 import { ApiError } from '$lib/api/client';
 import { fetchPlayerHistory } from '$lib/services/history-service';
-import { fetchPlayerById } from '$lib/services/player-service';
+import {
+  fetchPlayerAwards,
+  fetchPlayerById,
+  fetchPlayerTrajectory,
+} from '$lib/services/player-service';
 import { fetchPlayerStats } from '$lib/services/stats-service';
 import { buildPlayerSlug, parseNumericSlugId } from '$lib/utils/format-game';
 import type { PageLoad } from './$types';
@@ -16,11 +20,15 @@ export const load: PageLoad = async ({ fetch, params }) => {
   let player;
   let stats;
   let history;
+  let awards;
+  let trajectory;
   try {
-    [player, stats, history] = await Promise.all([
+    [player, stats, history, awards, trajectory] = await Promise.all([
       fetchPlayerById(id, { fetchFn: fetch }),
       fetchPlayerStats(id, { fetchFn: fetch }).catch(() => null),
       fetchPlayerHistory(id, { fetchFn: fetch }).catch(() => null),
+      fetchPlayerAwards(id, { fetchFn: fetch }).catch(() => null),
+      fetchPlayerTrajectory(id, { fetchFn: fetch }).catch(() => null),
     ]);
   } catch (err) {
     if (err instanceof ApiError) {
@@ -34,5 +42,5 @@ export const load: PageLoad = async ({ fetch, params }) => {
     redirect(302, resolve('/players/[id]', { id: canonicalSlug }));
   }
 
-  return { player, stats, history };
+  return { player, stats, history, awards, trajectory };
 };

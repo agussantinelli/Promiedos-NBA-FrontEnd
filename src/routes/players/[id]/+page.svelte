@@ -9,6 +9,7 @@
     Shield,
     Star,
     Trophy,
+    User,
   } from '@lucide/svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import { resolve } from '$app/paths';
@@ -19,8 +20,93 @@
   import { buildGameSlug, buildTeamSlug } from '$lib/utils/format-game';
   import type { PageData } from './$types';
 
+  const POSITION_LABELS: Record<string, string> = {
+    G: 'Guard',
+    F: 'Forward',
+    C: 'Center',
+    'G-F': 'Guard-Forward',
+    'F-G': 'Forward-Guard',
+    'F-C': 'Forward-Center',
+    'C-F': 'Center-Forward',
+    PG: 'Point Guard',
+    SG: 'Shooting Guard',
+    SF: 'Small Forward',
+    PF: 'Power Forward',
+  };
+
+  function formatPositionLabel(pos: string): string {
+    return POSITION_LABELS[pos.toUpperCase()] ?? pos;
+  }
+
   let { data }: { data: PageData } = $props();
   let failedPhotos = new SvelteSet<string>();
+  let activeTab = $state<'resumen' | 'premios' | 'trayectoria'>('resumen');
+
+  const AWARD_LABELS: Record<HistoryAwardType, string> = {
+    MVP: 'MVP de la Temporada',
+    FMVP: 'Finals MVP',
+    DPOY: 'Mejor Defensor (DPOY)',
+    ROY: 'Rookie del Año (ROY)',
+    '6MOY': '6.º Hombre del Año',
+    MIP: 'Jugador Más Mejorado',
+    ALL_NBA_1: 'All-NBA 1.º Equipo',
+    ALL_NBA_2: 'All-NBA 2.º Equipo',
+    ALL_NBA_3: 'All-NBA 3.º Equipo',
+    ALL_DEF_1: 'All-Defensive 1.º Equipo',
+    ALL_DEF_2: 'All-Defensive 2.º Equipo',
+    ALL_STAR: 'All-Star',
+    ALL_ROOKIE_1: 'All-Rookie 1.º Equipo',
+    ALL_ROOKIE_2: 'All-Rookie 2.º Equipo',
+    RING_NBA: 'Campeón NBA',
+    RING_ABA: 'Campeón ABA',
+    HOF: 'Hall of Fame',
+  };
+
+  function formatDraftLabel(): string | null {
+    if (!data.player.draftYear) return null;
+    const parts = [String(data.player.draftYear)];
+    if (data.player.draftRound && data.player.draftPick) {
+      parts.push(
+        `Ronda ${data.player.draftRound} · Pick #${data.player.draftPick}`,
+      );
+    } else if (data.player.draftPick) {
+      parts.push(`Pick #${data.player.draftPick}`);
+    }
+    if (data.player.draftTeam) {
+      parts.push(`(${data.player.draftTeam})`);
+    }
+    return parts.join(' · ');
+  }
+
+  const draftSummary = $derived(formatDraftLabel());
+  const hasExtendedBio = $derived(
+    Boolean(
+      data.player.birthPlace ||
+      data.player.nationality ||
+      data.player.weight ||
+      data.player.wingspan ||
+      data.player.shoots ||
+      data.player.college ||
+      data.player.experienceYears !== null ||
+      draftSummary,
+    ),
+  );
+  const draftDisplay = $derived(
+    draftSummary ?? (hasExtendedBio ? 'No drafteado' : null),
+  );
+  const hasAnyBio = $derived(
+    Boolean(data.player.birthDate || data.player.height || hasExtendedBio),
+  );
+
+  function formatShootsLabel(shoots: string | null | undefined): string | null {
+    if (!shoots) return null;
+    const normalized = shoots.trim().toUpperCase();
+    if (normalized === 'R' || normalized === 'DERECHA') return 'Diestro';
+    if (normalized === 'L' || normalized === 'IZQUIERDA') return 'Zurdo';
+    return shoots;
+  }
+
+  const shootsDisplay = $derived(formatShootsLabel(data.player.shoots));
 
   const isMichaelJordan = $derived(
     data.player.firstName === 'Michael' && data.player.lastName === 'Jordan',
@@ -229,13 +315,22 @@
 
         <div class="player-hero__meta">
           {#if data.player.position}
-            <Badge variant="action">{data.player.position}</Badge>
+            <Badge variant="neutral">
+              <Shield size={12} strokeWidth={2.2} aria-hidden="true" />
+              <span>{formatPositionLabel(data.player.position)}</span>
+            </Badge>
           {/if}
           {#if data.history && !data.history.isActive}
-            <Badge variant="live">Leyenda {data.history.era}</Badge>
+            <Badge variant="action">
+              <Crown size={12} strokeWidth={2.2} aria-hidden="true" />
+              <span>Leyenda {data.history.era}</span>
+            </Badge>
           {/if}
           {#if isHof}
-            <Badge variant="action">Hall of Fame</Badge>
+            <Badge variant="gold">
+              <Landmark size={12} strokeWidth={2.2} aria-hidden="true" />
+              <span>Hall of Fame</span>
+            </Badge>
           {/if}
           {#if data.player.team}
             <a
@@ -301,515 +396,1046 @@
             {/if}
           </div>
         {/if}
+      </div>
+    </div>
+  </header>
 
-        {#if data.player.birthDate || data.player.height}
-          <dl class="player-bio">
+  <div class="player-tabs" role="tablist" aria-label="Secciones del jugador">
+    <button
+      type="button"
+      role="tab"
+      class="player-tab"
+      class:player-tab--active={activeTab === 'resumen'}
+      aria-selected={activeTab === 'resumen'}
+      onclick={() => (activeTab = 'resumen')}
+    >
+      Resumen
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="player-tab"
+      class:player-tab--active={activeTab === 'premios'}
+      aria-selected={activeTab === 'premios'}
+      onclick={() => (activeTab = 'premios')}
+    >
+      <Award size={15} aria-hidden="true" />
+      <span>Premios Individuales</span>
+      {#if (data.awards?.totalAwards ?? 0) > 0}
+        <span class="player-tab__count tabular-nums">
+          {data.awards?.totalAwards}
+        </span>
+      {/if}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="player-tab"
+      class:player-tab--active={activeTab === 'trayectoria'}
+      aria-selected={activeTab === 'trayectoria'}
+      onclick={() => (activeTab = 'trayectoria')}
+    >
+      <Calendar size={15} aria-hidden="true" />
+      <span>Trayectoria</span>
+    </button>
+  </div>
+
+  {#if activeTab === 'premios'}
+    <section class="panel" aria-labelledby="awards-detail-heading">
+      <div class="panel__header">
+        <h2 id="awards-detail-heading" class="panel__title">
+          <Trophy size={16} aria-hidden="true" />
+          <span>Palmarés y Premios Individuales</span>
+        </h2>
+        <span class="panel__meta tabular-nums">
+          {data.awards?.totalAwards ?? 0} distinciones
+        </span>
+      </div>
+
+      {#if !data.awards || data.awards.totalAwards === 0}
+        <p class="empty-tab-msg">
+          Este jugador todavía no registra premios individuales históricos en la
+          base.
+        </p>
+      {:else}
+        <div class="awards-summary-grid">
+          {#each data.awards.summary as item (item.awardType)}
+            <div class="award-summary-card">
+              <div class="award-summary-card__top">
+                <span class="award-summary-card__count tabular-nums">
+                  {item.count}×
+                </span>
+                <span class="award-summary-card__label">
+                  {AWARD_LABELS[item.awardType] ?? item.awardType}
+                </span>
+              </div>
+              <p class="award-summary-card__years tabular-nums">
+                {formatYearRanges(item.years)}
+              </p>
+            </div>
+          {/each}
+        </div>
+
+        <div class="awards-chronology">
+          {#each data.awards.awards as entry (entry.id)}
+            <div class="award-row">
+              <span class="award-row__year tabular-nums">
+                {entry.inductionYear ?? entry.awardYear}
+              </span>
+              <span class="award-row__league">{entry.league}</span>
+              <span class="award-row__title">
+                {AWARD_LABELS[entry.awardType] ?? entry.awardType}
+              </span>
+              {#if entry.team}
+                <a
+                  class="award-row__team"
+                  href={resolve('/teams/[id]', {
+                    id: buildTeamSlug(entry.team),
+                  })}
+                >
+                  <TeamLogo
+                    src={entry.team.logoUrl}
+                    name={entry.team.name}
+                    size="sm"
+                    decorative={true}
+                  />
+                  <span>{entry.team.city} {entry.team.name}</span>
+                </a>
+              {/if}
+              {#if entry.notes && (!entry.team || entry.notes !== `${entry.team.city} ${entry.team.name}`)}
+                <span class="award-row__notes">{entry.notes}</span>
+              {/if}
+            </div>
+          {/each}
+        </div>
+      {/if}
+    </section>
+  {:else if activeTab === 'trayectoria'}
+    <section class="panel" aria-labelledby="trajectory-heading">
+      <div class="panel__header">
+        <h2 id="trajectory-heading" class="panel__title">
+          <Calendar size={16} aria-hidden="true" />
+          <span>Trayectoria por Franquicia y Temporada</span>
+        </h2>
+      </div>
+
+      {#if !data.trajectory || (data.trajectory.tenures.length === 0 && data.trajectory.seasonStats.length === 0 && data.trajectory.historicalStints.length === 0)}
+        <p class="empty-tab-msg">
+          Sin datos de trayectoria registrados para este jugador.
+        </p>
+      {:else}
+        {#if data.trajectory.tenures.length > 0}
+          <div class="trajectory-block">
+            <h3 class="trajectory-subtitle">Franquicias y Dorsales</h3>
+            <div class="tenures-timeline">
+              {#each data.trajectory.tenures as tenure (`${tenure.teamId}-${tenure.joinedAt}`)}
+                <a
+                  class="tenure-card"
+                  href={resolve('/teams/[id]', {
+                    id: buildTeamSlug(tenure.team),
+                  })}
+                >
+                  <TeamLogo
+                    src={tenure.team.logoUrl ?? null}
+                    name={tenure.team.name}
+                    size="md"
+                    decorative={true}
+                  />
+                  <div class="tenure-card__info">
+                    <span class="tenure-card__team">
+                      {tenure.team.city}
+                      {tenure.team.name}
+                    </span>
+                    <span class="tenure-card__meta tabular-nums">
+                      {#if tenure.jerseyNumber !== null}
+                        #{tenure.jerseyNumber} ·
+                      {/if}
+                      {tenure.isCurrent
+                        ? 'Etapa actual'
+                        : `Hasta ${formatShortDate(tenure.leftAt ?? tenure.joinedAt)}`}
+                    </span>
+                  </div>
+                </a>
+              {/each}
+            </div>
+          </div>
+        {/if}
+
+        {#if data.trajectory.seasonStats.length > 0}
+          <div class="trajectory-block">
+            <h3 class="trajectory-subtitle">
+              Estadísticas por Temporada / Club
+            </h3>
+            <div
+              class="table-wrap"
+              role="region"
+              aria-label="Estadísticas por etapa"
+            >
+              <table class="trajectory-table tabular-nums">
+                <thead>
+                  <tr>
+                    <th scope="col">Temp.</th>
+                    <th scope="col">Equipo</th>
+                    <th scope="col" class="num">PJ</th>
+                    <th scope="col" class="num">PPG</th>
+                    <th scope="col" class="num">RPG</th>
+                    <th scope="col" class="num">APG</th>
+                    <th scope="col" class="num">STK</th>
+                    <th scope="col" class="num">TC%</th>
+                    <th scope="col" class="num">3P%</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {#each data.trajectory.seasonStats as st (`${st.seasonLabel}-${st.team?.id ?? 'none'}`)}
+                    <tr>
+                      <td>{st.seasonLabel}</td>
+                      <td>{st.team?.abbreviation ?? '—'}</td>
+                      <td class="num">{st.gamesPlayed}</td>
+                      <td class="num">{st.ppg.toFixed(1)}</td>
+                      <td class="num">{st.rpg.toFixed(1)}</td>
+                      <td class="num">{st.apg.toFixed(1)}</td>
+                      <td class="num">{st.stocks.toFixed(1)}</td>
+                      <td class="num">{st.fgPct.toFixed(1)}%</td>
+                      <td class="num">{st.fg3Pct.toFixed(1)}%</td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        {/if}
+
+        {#if data.trajectory.historicalStints.length > 0}
+          <div class="trajectory-block">
+            <h3 class="trajectory-subtitle">Etapas Históricas</h3>
+            <div class="tenures-timeline">
+              {#each data.trajectory.historicalStints as stint (`${stint.team?.id ?? 'free'}-${stint.league}-${stint.startYear}`)}
+                <div class="tenure-card">
+                  {#if stint.team}
+                    <TeamLogo
+                      src={stint.team.logoUrl ?? null}
+                      name={stint.team.name}
+                      size="md"
+                      decorative={true}
+                    />
+                  {/if}
+                  <div class="tenure-card__info">
+                    <span class="tenure-card__team">
+                      {stint.team
+                        ? `${stint.team.city} ${stint.team.name}`
+                        : stint.league}
+                    </span>
+                    <span class="tenure-card__meta tabular-nums">
+                      {stint.startYear === stint.endYear
+                        ? stint.startYear
+                        : `${stint.startYear}–${stint.endYear}`}
+                      · {stint.league}
+                      {#if stint.championshipsCount > 0}
+                        · {stint.championshipsCount}× Campeón
+                      {/if}
+                    </span>
+                    {#if stint.highlights.length > 0}
+                      <div class="tenure-card__highlights">
+                        {#each stint.highlights as item (item)}
+                          <span class="tenure-card__highlight-item">
+                            {item}
+                          </span>
+                        {/each}
+                      </div>
+                    {/if}
+                  </div>
+                </div>
+              {/each}
+            </div>
+          </div>
+        {/if}
+      {/if}
+    </section>
+  {:else}
+    {#if hasAnyBio}
+      <section class="panel bio-panel" aria-labelledby="bio-heading">
+        <div class="panel__header">
+          <h2 id="bio-heading" class="panel__title panel__title--icon">
+            <User size={16} aria-hidden="true" />
+            <span>Ficha Personal</span>
+          </h2>
+          <span class="panel__meta">
+            {data.player.isActive
+              ? 'Jugador Activo'
+              : `Histórico ${data.player.era}`}
+          </span>
+        </div>
+
+        <div class="bio-panel__body">
+          <dl class="bio-grid">
+            {#if data.player.birthPlace}
+              <div class="bio-card">
+                <dt>Origen</dt>
+                <dd>{data.player.birthPlace}</dd>
+              </div>
+            {/if}
+            {#if data.player.nationality}
+              <div class="bio-card">
+                <dt>Nacionalidad</dt>
+                <dd>{data.player.nationality}</dd>
+              </div>
+            {/if}
             {#if data.player.birthDate}
-              <div class="player-bio__item">
+              <div class="bio-card">
                 <dt>Edad</dt>
                 <dd class="tabular-nums">
                   {computeAge(data.player.birthDate)}
                 </dd>
               </div>
-              <div class="player-bio__item">
-                <dt>Nacimiento</dt>
+              <div class="bio-card">
+                <dt>Fecha de Nacimiento</dt>
                 <dd class="tabular-nums">
                   {formatBirthDate(data.player.birthDate)}
                 </dd>
               </div>
             {/if}
             {#if data.player.height}
-              <div class="player-bio__item">
+              <div class="bio-card">
                 <dt>Altura</dt>
                 <dd class="tabular-nums">{data.player.height}</dd>
               </div>
             {/if}
+            {#if data.player.weight}
+              <div class="bio-card">
+                <dt>Peso</dt>
+                <dd class="tabular-nums">{data.player.weight}</dd>
+              </div>
+            {/if}
+            {#if data.player.wingspan}
+              <div class="bio-card">
+                <dt>Envergadura</dt>
+                <dd class="tabular-nums">{data.player.wingspan}</dd>
+              </div>
+            {/if}
+            {#if shootsDisplay}
+              <div class="bio-card">
+                <dt>Mano hábil</dt>
+                <dd>{shootsDisplay}</dd>
+              </div>
+            {/if}
+            {#if data.player.college}
+              <div class="bio-card">
+                <dt>Universidad / Procedencia</dt>
+                <dd>{data.player.college}</dd>
+              </div>
+            {/if}
+            {#if data.player.experienceYears !== null && data.player.experienceYears !== undefined}
+              <div class="bio-card">
+                <dt>Experiencia</dt>
+                <dd class="tabular-nums">
+                  {data.player.experienceYears === 0
+                    ? 'Rookie'
+                    : data.player.experienceYears === 1
+                      ? '1 temporada'
+                      : `${data.player.experienceYears} temporadas`}
+                </dd>
+              </div>
+            {/if}
+            {#if draftDisplay}
+              <div class="bio-card bio-card--wide">
+                <dt>Draft NBA</dt>
+                <dd class="tabular-nums">{draftDisplay}</dd>
+              </div>
+            {/if}
           </dl>
-        {/if}
-      </div>
-    </div>
-  </header>
-
-  {#if data.stats && data.stats.gamesPlayed > 0}
-    <section class="panel" aria-labelledby="season-stats-heading">
-      <div class="panel__header">
-        <h2 id="season-stats-heading" class="panel__title">
-          Temporada Regular
-        </h2>
-        <span class="panel__meta tabular-nums">
-          {data.stats.gamesPlayed} partidos jugados
-        </span>
-      </div>
-
-      <div class="stats-section">
-        <div class="stats-row tabular-nums">
-          <div class="stat-item">
-            <span class="stat-item__val stat-item__val--primary">
-              {data.stats.ppg.toFixed(1)}
-            </span><span class="stat-item__lbl">PPG</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-item__val">{data.stats.rpg.toFixed(1)}</span><span
-              class="stat-item__lbl"
-            >
-              RPG
-            </span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-item__val">{data.stats.apg.toFixed(1)}</span><span
-              class="stat-item__lbl"
-            >
-              APG
-            </span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-item__val">{data.stats.spg.toFixed(1)}</span><span
-              class="stat-item__lbl"
-            >
-              SPG
-            </span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-item__val">{data.stats.bpg.toFixed(1)}</span><span
-              class="stat-item__lbl"
-            >
-              BPG
-            </span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-item__val">
-              {data.stats.stocks.toFixed(1)}
-            </span><span class="stat-item__lbl">Stocks</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-item__val">{data.stats.mpg.toFixed(1)}</span><span
-              class="stat-item__lbl"
-            >
-              MPG
-            </span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-item__val">{data.stats.tpg.toFixed(1)}</span><span
-              class="stat-item__lbl"
-            >
-              PER
-            </span>
-          </div>
-        </div>
-
-        <div class="shooting-row tabular-nums">
-          <div class="shoot-pill">
-            <span class="shoot-pill__lbl">TC%</span>
-            <span class="shoot-pill__val">{data.stats.fgPct.toFixed(1)}%</span>
-          </div>
-          <div class="shoot-pill">
-            <span class="shoot-pill__lbl">3P%</span>
-            <span class="shoot-pill__val">{data.stats.fg3Pct.toFixed(1)}%</span>
-          </div>
-          <div class="shoot-pill">
-            <span class="shoot-pill__lbl">TL%</span>
-            <span class="shoot-pill__val">{data.stats.ftPct.toFixed(1)}%</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    {#if data.stats.recentGames.length > 0}
-      <section class="panel" aria-labelledby="player-games-heading">
-        <div class="panel__header">
-          <h2 id="player-games-heading" class="panel__title">
-            Últimos partidos registrados
-          </h2>
-        </div>
-
-        <div class="games-mobile">
-          {#each data.stats.recentGames as game (game.gameId || game.scheduledAt)}
-            {@const gameHref =
-              game.gameId > 0
-                ? resolve('/games/[id]', {
-                    id: buildGameSlug({
-                      id: game.gameId,
-                      awayTeam: game.isHome
-                        ? game.opponent
-                        : (data.player.team ?? game.opponent),
-                      homeTeam: game.isHome
-                        ? (data.player.team ?? game.opponent)
-                        : game.opponent,
-                      scheduledAt: game.scheduledAt,
-                    }),
-                  })
-                : game.opponent.id > 0
-                  ? resolve('/teams/[id]', { id: buildTeamSlug(game.opponent) })
-                  : undefined}
-            <a class="mobile-game" href={gameHref}>
-              <div class="mobile-game__top">
-                <div class="opponent-link">
-                  <TeamLogo
-                    src={game.opponent.logoUrl}
-                    name={game.opponent.name}
-                    size="sm"
-                    decorative={true}
-                  />
-                  <span>
-                    {game.isHome ? 'vs' : '@'}
-                    {game.opponent.city}
-                    {game.opponent.name}
-                  </span>
-                </div>
-                <span class="mobile-game__date tabular-nums">
-                  {formatShortDate(game.scheduledAt)} · {Math.round(
-                    game.minutes,
-                  )}m
-                </span>
-              </div>
-              <div class="mobile-game__stats tabular-nums">
-                <div class="m-stat">
-                  <span class="m-val stat-strong">{game.points}</span><span
-                    class="m-lbl"
-                  >
-                    PTS
-                  </span>
-                </div>
-                <div class="m-stat">
-                  <span class="m-val">{game.rebounds}</span><span class="m-lbl">
-                    REB
-                  </span>
-                </div>
-                <div class="m-stat">
-                  <span class="m-val">{game.assists}</span><span class="m-lbl">
-                    AST
-                  </span>
-                </div>
-                <div class="m-stat">
-                  <span class="m-val">{game.stocks}</span><span class="m-lbl">
-                    STK
-                  </span>
-                </div>
-                <div class="m-stat">
-                  <span
-                    class="m-val"
-                    class:pm-pos={game.gameId > 0 && game.plusMinus > 0}
-                    class:pm-neg={game.gameId > 0 && game.plusMinus < 0}
-                  >
-                    {game.gameId > 0 ? formatPlusMinus(game.plusMinus) : '—'}
-                  </span>
-                  <span class="m-lbl">+/-</span>
-                </div>
-              </div>
-            </a>
-          {/each}
-        </div>
-
-        <div class="table-wrap">
-          <table class="data-table tabular-nums">
-            <thead>
-              <tr>
-                <th scope="col">Día</th>
-                <th scope="col">Rival</th>
-                <th scope="col" class="num">MIN</th>
-                <th scope="col" class="num">PTS</th>
-                <th scope="col" class="num">REB</th>
-                <th scope="col" class="num">AST</th>
-                <th scope="col" class="num">ROB</th>
-                <th scope="col" class="num">TAP</th>
-                <th scope="col" class="num">STK</th>
-                <th scope="col" class="num">+/-</th>
-              </tr>
-            </thead>
-            <tbody>
-              {#each data.stats.recentGames as game (game.gameId || game.scheduledAt)}
-                {@const rowHref =
-                  game.gameId > 0
-                    ? resolve('/games/[id]', {
-                        id: buildGameSlug({
-                          id: game.gameId,
-                          awayTeam: game.isHome
-                            ? game.opponent
-                            : (data.player.team ?? game.opponent),
-                          homeTeam: game.isHome
-                            ? (data.player.team ?? game.opponent)
-                            : game.opponent,
-                          scheduledAt: game.scheduledAt,
-                        }),
-                      })
-                    : game.opponent.id > 0
-                      ? resolve('/teams/[id]', {
-                          id: buildTeamSlug(game.opponent),
-                        })
-                      : undefined}
-                <tr>
-                  <td>{formatShortDate(game.scheduledAt)}</td>
-                  <td>
-                    <a class="opponent-link" href={rowHref}>
-                      <TeamLogo
-                        src={game.opponent.logoUrl}
-                        name={game.opponent.name}
-                        size="sm"
-                        decorative={true}
-                      />
-                      <span>
-                        {game.isHome ? 'vs' : '@'}
-                        {game.opponent.city}
-                        {game.opponent.name}
-                      </span>
-                    </a>
-                  </td>
-                  <td class="num">{Math.round(game.minutes)}</td>
-                  <td class="num stat-strong">{game.points}</td>
-                  <td class="num">{game.rebounds}</td>
-                  <td class="num">{game.assists}</td>
-                  <td class="num">{game.steals}</td>
-                  <td class="num">{game.blocks}</td>
-                  <td class="num">{game.stocks}</td>
-                  <td
-                    class="num"
-                    class:pm-pos={game.gameId > 0 && game.plusMinus > 0}
-                    class:pm-neg={game.gameId > 0 && game.plusMinus < 0}
-                  >
-                    {game.gameId > 0 ? formatPlusMinus(game.plusMinus) : '—'}
-                  </td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
         </div>
       </section>
     {/if}
-  {:else if data.history?.isActive !== false && !hasHistoricalData}
-    <section class="panel">
-      <p class="panel__empty">
-        Sin estadísticas de temporada regular registradas todavía para este
-        jugador.
-      </p>
-    </section>
-  {/if}
 
-  {#if majorAwardGroups.length > 0}
-    <section class="panel" aria-labelledby="trophies-heading">
-      <div class="panel__header">
-        <h2 id="trophies-heading" class="panel__title">
-          <Trophy size={16} aria-hidden="true" />
-          <span>Vitrina de Trofeos y Premios Mayores</span>
-        </h2>
-      </div>
-      <div class="trophies-grid">
-        {#each majorAwardGroups as group (group.type)}
-          <div class="trophy-card" class:trophy-card--gold={group.highlight}>
-            <div class="trophy-card__head">
-              <span class="trophy-card__label">{group.label}</span>
-              <span class="trophy-card__count tabular-nums">
-                {group.entries.length}×
+    {#if data.stats && data.stats.gamesPlayed > 0}
+      <section class="panel" aria-labelledby="season-stats-heading">
+        <div class="panel__header">
+          <h2 id="season-stats-heading" class="panel__title">
+            Temporada Regular
+          </h2>
+          <span class="panel__meta tabular-nums">
+            {data.stats.gamesPlayed} partidos jugados
+          </span>
+        </div>
+
+        <div class="stats-section">
+          <div class="stats-row tabular-nums">
+            <div class="stat-item">
+              <span class="stat-item__val stat-item__val--primary">
+                {data.stats.ppg.toFixed(1)}
+              </span><span class="stat-item__lbl">PPG</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-item__val">
+                {data.stats.rpg.toFixed(1)}
+              </span><span class="stat-item__lbl"> RPG </span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-item__val">
+                {data.stats.apg.toFixed(1)}
+              </span><span class="stat-item__lbl"> APG </span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-item__val">
+                {data.stats.spg.toFixed(1)}
+              </span><span class="stat-item__lbl"> SPG </span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-item__val">
+                {data.stats.bpg.toFixed(1)}
+              </span><span class="stat-item__lbl"> BPG </span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-item__val">
+                {data.stats.stocks.toFixed(1)}
+              </span><span class="stat-item__lbl">Stocks</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-item__val">
+                {data.stats.mpg.toFixed(1)}
+              </span><span class="stat-item__lbl"> MPG </span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-item__val">
+                {data.stats.tpg.toFixed(1)}
+              </span><span class="stat-item__lbl"> PER </span>
+            </div>
+          </div>
+
+          <div class="shooting-row tabular-nums">
+            <div class="shoot-pill">
+              <span class="shoot-pill__lbl">TC%</span>
+              <span class="shoot-pill__val">
+                {data.stats.fgPct.toFixed(1)}%
               </span>
             </div>
-            <p class="trophy-card__years tabular-nums">
-              {group.entries.map(formatAwardYear).join(' · ')}
-            </p>
-          </div>
-        {/each}
-      </div>
-    </section>
-  {/if}
-
-  {#if allStarEntries.length > 0 || allNbaEntries.length > 0 || allDefEntries.length > 0}
-    <section class="panel" aria-labelledby="selections-heading">
-      <div class="panel__header">
-        <h2 id="selections-heading" class="panel__title">
-          <Medal size={16} aria-hidden="true" />
-          <span>Selecciones Históricas</span>
-        </h2>
-      </div>
-      <div class="selections-grid">
-        {#if allStarEntries.length > 0}
-          <div class="selection-card">
-            <div class="selection-card__head">
-              <span class="selection-card__title">
-                <Star size={14} aria-hidden="true" />
-                <span>All-Star</span>
+            <div class="shoot-pill">
+              <span class="shoot-pill__lbl">3P%</span>
+              <span class="shoot-pill__val">
+                {data.stats.fg3Pct.toFixed(1)}%
               </span>
-              <div class="selection-card__badges tabular-nums">
-                {#if allStarMvpCount > 0}
-                  <span class="mini-pill mini-pill--gold">
-                    {allStarMvpCount}× ASG MVP
+            </div>
+            <div class="shoot-pill">
+              <span class="shoot-pill__lbl">TL%</span>
+              <span class="shoot-pill__val">
+                {data.stats.ftPct.toFixed(1)}%
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {#if data.stats.recentGames.length > 0}
+        <section class="panel" aria-labelledby="player-games-heading">
+          <div class="panel__header">
+            <h2 id="player-games-heading" class="panel__title">
+              Últimos partidos registrados
+            </h2>
+          </div>
+
+          <div class="games-mobile">
+            {#each data.stats.recentGames as game (game.gameId || game.scheduledAt)}
+              {@const gameHref =
+                game.gameId > 0
+                  ? resolve('/games/[id]', {
+                      id: buildGameSlug({
+                        id: game.gameId,
+                        awayTeam: game.isHome
+                          ? game.opponent
+                          : (data.player.team ?? game.opponent),
+                        homeTeam: game.isHome
+                          ? (data.player.team ?? game.opponent)
+                          : game.opponent,
+                        scheduledAt: game.scheduledAt,
+                      }),
+                    })
+                  : game.opponent.id > 0
+                    ? resolve('/teams/[id]', {
+                        id: buildTeamSlug(game.opponent),
+                      })
+                    : undefined}
+              <a class="mobile-game" href={gameHref}>
+                <div class="mobile-game__top">
+                  <div class="opponent-link">
+                    <TeamLogo
+                      src={game.opponent.logoUrl}
+                      name={game.opponent.name}
+                      size="sm"
+                      decorative={true}
+                    />
+                    <span>
+                      {game.isHome ? 'vs' : '@'}
+                      {game.opponent.city}
+                      {game.opponent.name}
+                    </span>
+                  </div>
+                  <span class="mobile-game__date tabular-nums">
+                    {formatShortDate(game.scheduledAt)} · {Math.round(
+                      game.minutes,
+                    )}m
+                  </span>
+                </div>
+                <div class="mobile-game__stats tabular-nums">
+                  <div class="m-stat">
+                    <span class="m-val stat-strong">{game.points}</span><span
+                      class="m-lbl"
+                    >
+                      PTS
+                    </span>
+                  </div>
+                  <div class="m-stat">
+                    <span class="m-val">{game.rebounds}</span><span
+                      class="m-lbl"
+                    >
+                      REB
+                    </span>
+                  </div>
+                  <div class="m-stat">
+                    <span class="m-val">{game.assists}</span><span
+                      class="m-lbl"
+                    >
+                      AST
+                    </span>
+                  </div>
+                  <div class="m-stat">
+                    <span class="m-val">{game.stocks}</span><span class="m-lbl">
+                      STK
+                    </span>
+                  </div>
+                  <div class="m-stat">
+                    <span
+                      class="m-val"
+                      class:pm-pos={game.gameId > 0 && game.plusMinus > 0}
+                      class:pm-neg={game.gameId > 0 && game.plusMinus < 0}
+                    >
+                      {game.gameId > 0 ? formatPlusMinus(game.plusMinus) : '—'}
+                    </span>
+                    <span class="m-lbl">+/-</span>
+                  </div>
+                </div>
+              </a>
+            {/each}
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table tabular-nums">
+              <thead>
+                <tr>
+                  <th scope="col">Día</th>
+                  <th scope="col">Rival</th>
+                  <th scope="col" class="num">MIN</th>
+                  <th scope="col" class="num">PTS</th>
+                  <th scope="col" class="num">REB</th>
+                  <th scope="col" class="num">AST</th>
+                  <th scope="col" class="num">ROB</th>
+                  <th scope="col" class="num">TAP</th>
+                  <th scope="col" class="num">STK</th>
+                  <th scope="col" class="num">+/-</th>
+                </tr>
+              </thead>
+              <tbody>
+                {#each data.stats.recentGames as game (game.gameId || game.scheduledAt)}
+                  {@const rowHref =
+                    game.gameId > 0
+                      ? resolve('/games/[id]', {
+                          id: buildGameSlug({
+                            id: game.gameId,
+                            awayTeam: game.isHome
+                              ? game.opponent
+                              : (data.player.team ?? game.opponent),
+                            homeTeam: game.isHome
+                              ? (data.player.team ?? game.opponent)
+                              : game.opponent,
+                            scheduledAt: game.scheduledAt,
+                          }),
+                        })
+                      : game.opponent.id > 0
+                        ? resolve('/teams/[id]', {
+                            id: buildTeamSlug(game.opponent),
+                          })
+                        : undefined}
+                  <tr>
+                    <td>{formatShortDate(game.scheduledAt)}</td>
+                    <td>
+                      <a class="opponent-link" href={rowHref}>
+                        <TeamLogo
+                          src={game.opponent.logoUrl}
+                          name={game.opponent.name}
+                          size="sm"
+                          decorative={true}
+                        />
+                        <span>
+                          {game.isHome ? 'vs' : '@'}
+                          {game.opponent.city}
+                          {game.opponent.name}
+                        </span>
+                      </a>
+                    </td>
+                    <td class="num">{Math.round(game.minutes)}</td>
+                    <td class="num stat-strong">{game.points}</td>
+                    <td class="num">{game.rebounds}</td>
+                    <td class="num">{game.assists}</td>
+                    <td class="num">{game.steals}</td>
+                    <td class="num">{game.blocks}</td>
+                    <td class="num">{game.stocks}</td>
+                    <td
+                      class="num"
+                      class:pm-pos={game.gameId > 0 && game.plusMinus > 0}
+                      class:pm-neg={game.gameId > 0 && game.plusMinus < 0}
+                    >
+                      {game.gameId > 0 ? formatPlusMinus(game.plusMinus) : '—'}
+                    </td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      {/if}
+    {:else if data.history?.isActive !== false && !hasHistoricalData}
+      <section class="panel">
+        <p class="panel__empty">
+          Sin estadísticas de temporada regular registradas todavía para este
+          jugador.
+        </p>
+      </section>
+    {/if}
+
+    {#if majorAwardGroups.length > 0}
+      <section class="panel" aria-labelledby="trophies-heading">
+        <div class="panel__header">
+          <h2 id="trophies-heading" class="panel__title">
+            <Trophy size={16} aria-hidden="true" />
+            <span>Vitrina de Trofeos y Premios Mayores</span>
+          </h2>
+        </div>
+        <div class="trophies-grid">
+          {#each majorAwardGroups as group (group.type)}
+            <div class="trophy-card" class:trophy-card--gold={group.highlight}>
+              <div class="trophy-card__head">
+                <span class="trophy-card__label">{group.label}</span>
+                <span class="trophy-card__count tabular-nums">
+                  {group.entries.length}×
+                </span>
+              </div>
+              <p class="trophy-card__years tabular-nums">
+                {group.entries.map(formatAwardYear).join(' · ')}
+              </p>
+            </div>
+          {/each}
+        </div>
+      </section>
+    {/if}
+
+    {#if allStarEntries.length > 0 || allNbaEntries.length > 0 || allDefEntries.length > 0}
+      <section class="panel" aria-labelledby="selections-heading">
+        <div class="panel__header">
+          <h2 id="selections-heading" class="panel__title">
+            <Medal size={16} aria-hidden="true" />
+            <span>Selecciones Históricas</span>
+          </h2>
+        </div>
+        <div class="selections-grid">
+          {#if allStarEntries.length > 0}
+            <div class="selection-card">
+              <div class="selection-card__head">
+                <span class="selection-card__title">
+                  <Star size={14} aria-hidden="true" />
+                  <span>All-Star</span>
+                </span>
+                <div class="selection-card__badges tabular-nums">
+                  {#if allStarMvpCount > 0}
+                    <span class="mini-pill mini-pill--gold">
+                      {allStarMvpCount}× ASG MVP
+                    </span>
+                  {/if}
+                  <span class="mini-pill">{allStarEntries.length}×</span>
+                </div>
+              </div>
+              <p class="selection-card__years tabular-nums">
+                <Calendar size={13} aria-hidden="true" />
+                <span>
+                  {formatYearRanges(allStarEntries.map((a) => a.awardYear))}
+                </span>
+              </p>
+            </div>
+          {/if}
+
+          {#if allNbaEntries.length > 0}
+            <div class="selection-card">
+              <div class="selection-card__head">
+                <span class="selection-card__title">
+                  <Medal size={14} aria-hidden="true" />
+                  <span>All-NBA / All-ABA</span>
+                </span>
+                <span class="mini-pill tabular-nums">
+                  {allNbaEntries.length}×
+                </span>
+              </div>
+              <div class="tier-row tabular-nums">
+                <span class="tier-pill tier-pill--gold">
+                  {allNbaTiers.t1}× 1.º
+                </span>
+                <span class="tier-pill tier-pill--silver">
+                  {allNbaTiers.t2}× 2.º
+                </span>
+                <span class="tier-pill tier-pill--bronze">
+                  {allNbaTiers.t3}× 3.º
+                </span>
+              </div>
+              <p class="selection-card__years tabular-nums">
+                <Calendar size={13} aria-hidden="true" />
+                <span>
+                  {formatYearRanges(allNbaEntries.map((a) => a.awardYear))}
+                </span>
+              </p>
+            </div>
+          {/if}
+
+          {#if allDefEntries.length > 0}
+            <div class="selection-card">
+              <div class="selection-card__head">
+                <span class="selection-card__title">
+                  <Shield size={14} aria-hidden="true" />
+                  <span>All-Defensive</span>
+                </span>
+                <span class="mini-pill tabular-nums">
+                  {allDefEntries.length}×
+                </span>
+              </div>
+              <div class="tier-row tabular-nums">
+                <span class="tier-pill tier-pill--gold">
+                  {allDefTiers.t1}× 1.º
+                </span>
+                <span class="tier-pill tier-pill--silver">
+                  {allDefTiers.t2}× 2.º
+                </span>
+              </div>
+              <p class="selection-card__years tabular-nums">
+                <Calendar size={13} aria-hidden="true" />
+                <span>
+                  {formatYearRanges(allDefEntries.map((a) => a.awardYear))}
+                </span>
+              </p>
+            </div>
+          {/if}
+        </div>
+      </section>
+    {/if}
+
+    {#if (data.history?.records.length ?? 0) > 0 || (data.history?.retiredJerseys.length ?? 0) > 0}
+      <section class="panel" aria-labelledby="records-jerseys-heading">
+        <div class="panel__header">
+          <h2 id="records-jerseys-heading" class="panel__title">
+            <Landmark size={16} aria-hidden="true" />
+            <span>Récords Históricos y Dorsales Retirados</span>
+          </h2>
+        </div>
+        <div class="records-grid">
+          {#each data.history?.records ?? [] as record (record.id)}
+            <article class="record-card">
+              <div class="record-card__top">
+                <span class="record-card__cat">{record.category}</span>
+                {#if record.recordYear}
+                  <span class="record-card__year tabular-nums">
+                    {record.recordYear}
                   </span>
                 {/if}
-                <span class="mini-pill">{allStarEntries.length}×</span>
               </div>
-            </div>
-            <p class="selection-card__years tabular-nums">
-              <Calendar size={13} aria-hidden="true" />
-              <span>
-                {formatYearRanges(allStarEntries.map((a) => a.awardYear))}
-              </span>
-            </p>
-          </div>
-        {/if}
-
-        {#if allNbaEntries.length > 0}
-          <div class="selection-card">
-            <div class="selection-card__head">
-              <span class="selection-card__title">
-                <Medal size={14} aria-hidden="true" />
-                <span>All-NBA / All-ABA</span>
-              </span>
-              <span class="mini-pill tabular-nums">
-                {allNbaEntries.length}×
-              </span>
-            </div>
-            <div class="tier-row tabular-nums">
-              <span class="tier-pill tier-pill--gold">
-                {allNbaTiers.t1}× 1.º
-              </span>
-              <span class="tier-pill tier-pill--silver">
-                {allNbaTiers.t2}× 2.º
-              </span>
-              <span class="tier-pill tier-pill--bronze">
-                {allNbaTiers.t3}× 3.º
-              </span>
-            </div>
-            <p class="selection-card__years tabular-nums">
-              <Calendar size={13} aria-hidden="true" />
-              <span>
-                {formatYearRanges(allNbaEntries.map((a) => a.awardYear))}
-              </span>
-            </p>
-          </div>
-        {/if}
-
-        {#if allDefEntries.length > 0}
-          <div class="selection-card">
-            <div class="selection-card__head">
-              <span class="selection-card__title">
-                <Shield size={14} aria-hidden="true" />
-                <span>All-Defensive</span>
-              </span>
-              <span class="mini-pill tabular-nums">
-                {allDefEntries.length}×
-              </span>
-            </div>
-            <div class="tier-row tabular-nums">
-              <span class="tier-pill tier-pill--gold">
-                {allDefTiers.t1}× 1.º
-              </span>
-              <span class="tier-pill tier-pill--silver">
-                {allDefTiers.t2}× 2.º
-              </span>
-            </div>
-            <p class="selection-card__years tabular-nums">
-              <Calendar size={13} aria-hidden="true" />
-              <span>
-                {formatYearRanges(allDefEntries.map((a) => a.awardYear))}
-              </span>
-            </p>
-          </div>
-        {/if}
-      </div>
-    </section>
-  {/if}
-
-  {#if (data.history?.records.length ?? 0) > 0 || (data.history?.retiredJerseys.length ?? 0) > 0}
-    <section class="panel" aria-labelledby="records-jerseys-heading">
-      <div class="panel__header">
-        <h2 id="records-jerseys-heading" class="panel__title">
-          <Landmark size={16} aria-hidden="true" />
-          <span>Récords Históricos y Dorsales Retirados</span>
-        </h2>
-      </div>
-      <div class="records-grid">
-        {#each data.history?.records ?? [] as record (record.id)}
-          <article class="record-card">
-            <div class="record-card__top">
-              <span class="record-card__cat">{record.category}</span>
-              {#if record.recordYear}
-                <span class="record-card__year tabular-nums">
-                  {record.recordYear}
-                </span>
-              {/if}
-            </div>
-            <h3 class="record-card__title">{record.title}</h3>
-            {#if record.recordValue}
-              <p class="record-card__val tabular-nums">{record.recordValue}</p>
-            {/if}
-            <p class="record-card__desc">{record.description}</p>
-          </article>
-        {/each}
-
-        {#each data.history?.retiredJerseys ?? [] as jersey (jersey.id)}
-          <article class="record-card record-card--jersey">
-            <div class="record-card__top">
-              <span class="jersey-num tabular-nums">
-                #{jersey.jerseyNumber}
-              </span>
-              {#if jersey.retiredYear}
-                <span class="record-card__year tabular-nums">
-                  Retirado en {jersey.retiredYear}
-                </span>
-              {/if}
-            </div>
-            <h3 class="record-card__title">
-              {#if jersey.team}
-                {jersey.team.city} {jersey.team.name}
-              {:else}
-                Retiro histórico
-              {/if}
-            </h3>
-            {#if jersey.notes}
-              <p class="record-card__desc">{jersey.notes}</p>
-            {/if}
-          </article>
-        {/each}
-      </div>
-    </section>
-  {/if}
-
-  {#if (data.history?.championshipAppearances.length ?? 0) > 0}
-    <section class="panel" aria-labelledby="finals-heading">
-      <div class="panel__header">
-        <h2 id="finals-heading" class="panel__title">
-          <Crown size={16} aria-hidden="true" />
-          <span>Finales Ganadas en Plantel / Quinteto</span>
-        </h2>
-      </div>
-      <div class="finals-list">
-        {#each data.history?.championshipAppearances ?? [] as appearance (appearance.championshipId)}
-          <div class="final-row">
-            <div class="final-row__left">
-              <span class="final-row__year tabular-nums">
-                {appearance.year}
-                {appearance.league}
-              </span>
-              {#if appearance.franchiseLogoUrl}
-                <TeamLogo
-                  src={appearance.franchiseLogoUrl}
-                  name={appearance.teamNameAtTime}
-                  size="sm"
-                  decorative={true}
-                />
-              {/if}
-              <div>
-                <p class="final-row__team">{appearance.teamNameAtTime}</p>
-                <p class="final-row__sub">
-                  vs. {appearance.runnerUpName} ({appearance.seriesScore})
+              <h3 class="record-card__title">{record.title}</h3>
+              {#if record.recordValue}
+                <p class="record-card__val tabular-nums">
+                  {record.recordValue}
                 </p>
+              {/if}
+              <p class="record-card__desc">{record.description}</p>
+            </article>
+          {/each}
+
+          {#each data.history?.retiredJerseys ?? [] as jersey (jersey.id)}
+            <article class="record-card record-card--jersey">
+              <div class="record-card__top">
+                <span class="jersey-num tabular-nums">
+                  #{jersey.jerseyNumber}
+                </span>
+                {#if jersey.retiredYear}
+                  <span class="record-card__year tabular-nums">
+                    Retirado en {jersey.retiredYear}
+                  </span>
+                {/if}
+              </div>
+              <h3 class="record-card__title">
+                {#if jersey.team}
+                  {jersey.team.city} {jersey.team.name}
+                {:else}
+                  Retiro histórico
+                {/if}
+              </h3>
+              {#if jersey.notes}
+                <p class="record-card__desc">{jersey.notes}</p>
+              {/if}
+            </article>
+          {/each}
+        </div>
+      </section>
+    {/if}
+
+    {#if (data.history?.championshipAppearances.length ?? 0) > 0}
+      <section class="panel" aria-labelledby="finals-heading">
+        <div class="panel__header">
+          <h2 id="finals-heading" class="panel__title">
+            <Crown size={16} aria-hidden="true" />
+            <span>Finales Ganadas en Plantel / Quinteto</span>
+          </h2>
+        </div>
+        <div class="finals-list">
+          {#each data.history?.championshipAppearances ?? [] as appearance (appearance.championshipId)}
+            <div class="final-row">
+              <div class="final-row__left">
+                <span class="final-row__year tabular-nums">
+                  {appearance.year}
+                  {appearance.league}
+                </span>
+                {#if appearance.franchiseLogoUrl}
+                  <TeamLogo
+                    src={appearance.franchiseLogoUrl}
+                    name={appearance.teamNameAtTime}
+                    size="sm"
+                    decorative={true}
+                  />
+                {/if}
+                <div>
+                  <p class="final-row__team">{appearance.teamNameAtTime}</p>
+                  <p class="final-row__sub">
+                    vs. {appearance.runnerUpName} ({appearance.seriesScore})
+                  </p>
+                </div>
+              </div>
+              <div class="final-row__badges">
+                <span class="mini-pill">
+                  {appearance.role === 'SIXTH_MAN'
+                    ? '6.º Hombre'
+                    : `Titular${appearance.position ? ` · ${appearance.position}` : ''}`}
+                </span>
+                {#if appearance.isFinalsMvp}
+                  <span class="mini-pill mini-pill--gold">Finals MVP</span>
+                {/if}
               </div>
             </div>
-            <div class="final-row__badges">
-              <span class="mini-pill">
-                {appearance.role === 'SIXTH_MAN'
-                  ? '6.º Hombre'
-                  : `Titular${appearance.position ? ` · ${appearance.position}` : ''}`}
-              </span>
-              {#if appearance.isFinalsMvp}
-                <span class="mini-pill mini-pill--gold">Finals MVP</span>
-              {/if}
-            </div>
-          </div>
-        {/each}
-      </div>
-    </section>
+          {/each}
+        </div>
+      </section>
+    {/if}
   {/if}
 </article>
 
 <style>
+  .player-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .player-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0 0.9rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .player-tab--active {
+    background-color: var(--color-surface-elevated);
+    border-color: var(--color-highlight);
+    color: var(--color-highlight);
+  }
+
+  .player-tab__count {
+    padding: 0.1rem 0.45rem;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.08);
+    font-size: 0.72rem;
+  }
+
+  .empty-tab-msg {
+    padding: var(--space-4);
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+  }
+
+  .awards-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .award-summary-card {
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background-color: rgba(6, 14, 29, 0.55);
+  }
+
+  .award-summary-card__top {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+  }
+
+  .award-summary-card__count {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--color-highlight);
+  }
+
+  .award-summary-card__label {
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .award-summary-card__years {
+    margin: 0.35rem 0 0;
+    font-size: 0.78rem;
+    color: var(--color-muted);
+  }
+
+  .awards-chronology {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .award-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    font-size: 0.84rem;
+  }
+
+  .award-row__year {
+    font-weight: 800;
+    min-width: 3rem;
+  }
+
+  .award-row__league {
+    padding: 0.1rem 0.4rem;
+    border-radius: 9999px;
+    border: 1px solid var(--color-border);
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .award-row__title {
+    font-weight: 700;
+  }
+
+  .award-row__team {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--color-muted);
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .award-row__notes {
+    color: var(--color-muted);
+    font-size: 0.78rem;
+  }
+
+  .trajectory-block {
+    padding: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .trajectory-block:first-of-type {
+    border-top: 0;
+  }
+
+  .trajectory-subtitle {
+    margin: 0 0 var(--space-3);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+  }
+
+  .tenures-timeline {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: var(--space-3);
+  }
+
+  .tenure-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background-color: rgba(6, 14, 29, 0.55);
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .tenure-card__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .tenure-card__team {
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .tenure-card__meta {
+    font-size: 0.78rem;
+    color: var(--color-muted);
+  }
+
+  .tenure-card__highlights {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin-top: 0.2rem;
+    font-size: 0.74rem;
+    color: var(--color-highlight);
+  }
+
+  .tenure-card__highlight-item {
+    line-height: 1.3;
+  }
+
+  .trajectory-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+  }
+
+  .trajectory-table th,
+  .trajectory-table td {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+  }
+
+  .trajectory-table .num {
+    text-align: right;
+  }
   .player-detail {
     display: flex;
     flex-direction: column;
@@ -936,27 +1562,53 @@
     color: var(--color-highlight);
   }
 
-  .player-bio {
+  .bio-panel__body {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: var(--space-4);
-    margin: 0.25rem 0 0;
+    padding: var(--space-4);
   }
 
-  .player-bio__item {
+  .bio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .bio-card {
     display: flex;
-    gap: 0.35rem;
-    font-size: 0.8rem;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: rgba(6, 14, 29, 0.35);
   }
 
-  .player-bio__item dt {
+  .bio-card--wide {
+    grid-column: span 2;
+  }
+
+  .bio-card dt {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     color: var(--color-muted);
   }
 
-  .player-bio__item dd {
+  .bio-card dd {
     margin: 0;
+    font-size: 0.9rem;
     font-weight: 700;
     color: var(--color-text);
+  }
+
+  @media (max-width: 640px) {
+    .bio-card--wide {
+      grid-column: span 1;
+    }
   }
 
   .panel {
