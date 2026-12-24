@@ -95,7 +95,7 @@
                   })}
                 >
                   <Crown size={12} strokeWidth={2} aria-hidden="true" />
-                  <span>
+                  <span class="fmvp-pill__name">
                     {item.finalsMvp.firstName}
                     {item.finalsMvp.lastName}
                   </span>
@@ -342,6 +342,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.35rem;
+    width: 216px;
     min-height: 30px;
     max-width: 100%;
     padding: 0.22rem 0.75rem;
@@ -356,6 +357,17 @@
     font-size: 0.75rem;
     font-weight: 700;
     text-decoration: none;
+  }
+
+  .fmvp-pill :global(svg) {
+    flex-shrink: 0;
+  }
+
+  .fmvp-pill__name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .final-btn {
@@ -481,6 +493,7 @@
 
     .fmvp-pill {
       flex: 1 1 100%;
+      width: 100%;
       min-height: 36px;
     }
 

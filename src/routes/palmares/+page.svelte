@@ -478,12 +478,6 @@
     text-decoration: none;
   }
 
-  @media (min-width: 640px) {
-    .stories-shortcut {
-      width: auto;
-    }
-  }
-
   .stories-shortcut:hover {
     background-color: rgba(37, 99, 235, 0.28);
   }
