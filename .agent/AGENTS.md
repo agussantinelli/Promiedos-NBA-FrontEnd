@@ -21,7 +21,9 @@
 | **Fase 8–9** | Archivo histórico (`/palmares` NBA/ABA, quintetos `1947–2026`, `All-Defensive`), *Dato del día* en `/`, vitrina histórica en `/players/[id]`, pestaña `Historia` + escudos locales en `/teams/[id]` y `Navbar` de 5 pestañas (`Partidos`, `Posiciones`, `Líderes`, `Noticias`, `Palmarés`) | ✅ Completada |
 | **Fase 10** | Crónicas, Mejores Historias y Datos Curiosos (`/history/stories`) | ✅ Completada |
 | **Fase 11** | Trayectoria de jugadores, **MVP Tracker** (`/stats?tab=mvp`), mapa interactivo (`/teams/map`) y pestaña `Estadio` | ✅ Completada |
-| **Fase 12–17** | Equipos históricos, Top 3 leyendas, cuadro Playoff, E2E Playwright, hardening, producción, Mundial/JJOO y partidos LNB/Eliminatorias | ⬜ Pendiente |
+| **Fase 12** | Equipos Históricos icónicos y Top 3 leyendas en `/teams/[id]`, **Playoff Bracket / Play-In** automático en `/standings` y `ScoreCard` por fase | ✅ Completada |
+| **Fase 13** | Auditoría de Tamaño (`500`/`700` líneas) y Granularización de `+page.svelte` en Componentes | ⬜ Pendiente |
+| **Fase 14–18** | E2E Playwright, hardening, producción, Mundial/JJOO y partidos LNB/Eliminatorias | ⬜ Pendiente |
 
 ---
 
@@ -159,3 +161,4 @@ Promiedos-NBA-FrontEnd/
 | 22 | `eden-treaty` | Uso obligatorio de `createApiClient` + `unwrapEdenResponse` en cada llamada HTTP | [SKILL.md](./skills/eden-treaty/SKILL.md) |
 | 23 | `canonical-urls` | Slugs canónicos, redirección `302` y navegación de retorno real con `BackLink` | [SKILL.md](./skills/canonical-urls/SKILL.md) |
 | 24 | `live-polling` | Polling adaptativo con `document.visibilityState`, `aria-live`, skeletons y reintentos | [SKILL.md](./skills/live-polling/SKILL.md) |
+| 25 | `file-size-and-modularization` | Límite blando `500` / duro `700` líneas y granularización en componentes | [SKILL.md](./skills/file-size-and-modularization/SKILL.md) |
