@@ -341,97 +341,124 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 - [x] Seedear (`src/db/seed-history.ts`, `bun run db:seed-history`) ambos catálogos:
   - [x] **Mejor jugador histórico y Top 3 mejores jugadores de cada una de las 30 franquicias** (`franchise_legends`), con sus logros, promedios y años en el club (`src/db/history/franchise-legends.ts`).
   - [x] **Equipos históricos icónicos (`iconic_squads`):** `25` planteles legendarios (`src/db/history/iconic-squads.ts`): *GSW '07/'08 ("We Believe")*, *GSW 73-9 ('16)*, *GSW '18*, *Miami Heat de LeBron ('13)*, *San Antonio Spurs '99 / '14*, *Boston Celtics '08 / '86 / '63*, *Chicago Bulls de Jordan ('92 / '96)*, *Detroit Pistons "Bad Boys" ('89)*, *Showtime Lakers ('87)*, entre otros.
-- [ ] Exponer `GET /api/history/iconic-squads` y `GET /api/teams/:id/legends`.
-- [ ] Exponer cuadro temporal de **Play-In y Playoffs** (proyección "si la temporada terminara hoy" a partir de `standings` + cruces reales al iniciar postemporada) y flag automático que active el modo **Playoffs como default** al completarse los **82 partidos** de temporada regular (cierre oficial ~**11 de abril**).
-- [ ] Enriquecer `GET /api/games` con metadata de fase del partido (`REGULAR`, `PLAY_IN`, `PLAYOFF`), ronda, número de juego y estado de la serie para diferenciar tarjetas de partido según etapa.
+- [x] Exponer `GET /api/history/iconic-squads` y `GET /api/teams/:id/legends`.
+- [x] Exponer cuadro temporal de **Play-In y Playoffs** (`GET /api/standings/playoffs`, proyección "si la temporada terminara hoy" + flag automático `isPlayoffsDefault` al completarse los **82 partidos** / ~**11 de abril**).
+- [x] Enriquecer `GET /api/games` con metadata de fase del partido (`REGULAR`, `PLAY_IN`, `PLAYOFF`), ronda y estado de eliminación para diferenciar tarjetas de partido según etapa.
 
 #### 12.2 FrontEnd — Equipos Históricos, Podio, Cuadro Playoff y Cards por Fase (`Promiedos-NBA-FrontEnd`)
-- [ ] Incorporar la pestaña **Equipos Históricos** en `/palmares` (o `/history/iconic-teams`) para recorrer planteles legendarios por era, quinteto, récord y legado.
-- [ ] Agregar en `/teams/[id]` el bloque destacado de **Mejor Jugador Histórico y Top 3 del Club**.
-- [ ] Construir el **cuadro temporal del Playoff / Play-In** ("si terminara hoy" durante temporada regular y activación automática como vista por defecto al completarse los **82 partidos** el **11 de abril**).
-- [ ] Adaptar `ScoreCard.svelte` según la fase del partido, con diseño **especial para Playoffs** (badge de ronda, marcador de serie, seeds `#1–#8` y destaque en partidos de eliminación).
+- [x] Incorporar **Equipos Históricos Icónicos**, **Mejor Jugador Histórico y Top 3 del Club** dentro de la pestaña `Historia y Hall of Fame` en `/teams/[id]` (quintetos titulares, 6.º hombre, récord, DT, legado y momento clave).
+- [x] Construir el **Playoff Bracket / Play-In** en `/standings` (árbol simétrico de 7 columnas + Play-In "si terminara hoy" y activación automática como vista por defecto al completarse los **82 partidos** el **11 de abril**).
+- [x] Adaptar `ScoreCard.svelte` según la fase del partido, con diseño **especial para Playoffs** (badge de ronda, marcador de serie y destaque en partidos de eliminación).
 
 > **Criterio de verificación (Cierre Fase 12):**
 > Cada franquicia exhibe su Mejor Jugador Histórico y Top 3 en `/teams/[id]`, **Equipos Históricos** permite explorar todos los planteles icónicos, el cuadro de Play-In/Playoffs proyecta los cruces en vivo (pasando a default automáticamente tras los 82 partidos) y las cards de partido se adaptan visualmente en Playoffs.
 
 ---
 
-### Fase 13 — Suite E2E Funcional (Playwright) y Auditoría de Regresión
+### Fase 13 — Auditoría de Tamaño, Modularización y Granularización de Componentes
 
-#### 13.1 Testing E2E Playwright (`Promiedos-NBA-FrontEnd`)
+> **Regla normativa (`file-size-and-modularization`):** Límite **blando de `500` líneas** y límite **duro de `700` líneas** por archivo de lógica o UI en ambos repositorios.
+
+#### 13.1 FrontEnd — Granularización de Rutas en Componentes (`Promiedos-NBA-FrontEnd`)
+- [ ] Auditar y dividir las rutas/componentes que superan el límite duro (`700`) o blando (`500`) para que cada `+page.svelte` sea una orquestadora limpia (`<= 450` líneas):
+  - [ ] `src/routes/teams/[id]/+page.svelte` (`3.118` → `< 450` líneas) → extraer `TeamHero.svelte`, `TeamRosterPanel.svelte`, `TeamRecentGamesPanel.svelte`, `TeamHistoryTab.svelte`, `TeamLegendsPodium.svelte`, `TeamIconicSquads.svelte` y `TeamArenaTab.svelte`.
+  - [ ] `src/routes/standings/+page.svelte` (`2.389` → `< 450` líneas) → extraer `StandingsTable.svelte`, `StandingsDivisionsGrid.svelte`, `PlayoffBracketDesktop.svelte` y `PlayoffBracketMobile.svelte`.
+  - [ ] `src/routes/palmares/+page.svelte` (`2.294` → `< 450` líneas) → extraer `ChampionsView.svelte`, `AwardRankingList.svelte`, `AllStarView.svelte` y `AllTeamView.svelte`.
+  - [ ] `src/routes/players/[id]/+page.svelte` (`2.110` → `< 450` líneas) → extraer `PlayerHero.svelte`, `PlayerBioCard.svelte`, `PlayerStatsPanel.svelte`, `PlayerAwardsTab.svelte`, `PlayerTrajectoryTab.svelte` y `PlayerHistoryShowcase.svelte`.
+  - [ ] `src/routes/games/[id]/+page.svelte` (`1.276` → `< 450` líneas) → extraer `GameMatchupHeader.svelte`, `GameTeamComparison.svelte` y `GamePreviewPanel.svelte`.
+  - [ ] `src/routes/stats/+page.svelte` (`948` → `< 450` líneas) → extraer `StatsLeadersPanel.svelte` y `MvpTrackerPanel.svelte`.
+  - [ ] `src/lib/components/widgets/BoxscoreTable.svelte` (`734` → `<= 500` líneas) y `src/routes/teams/map/+page.svelte` (`544` → `<= 500` líneas, extraer datos de mapa SVG a módulo `.ts`).
+- [ ] Unificar CSS compartido (tabs, segmented controls, cards y paneles) evitando duplicación de estilos entre rutas.
+
+#### 13.2 BackEnd — División Modular de Lógica Extensa (`Promiedos-NBA-BackEnd`)
+- [ ] Auditar y dividir los archivos de lógica que superan el límite duro (`700`) o blando (`500`) (excluyendo catálogos declarativos puros en `src/db/history/*.ts`):
+  - [ ] `src/providers/espn-nba-provider.ts` (`1.159` → `<= 500` líneas) → extraer esquemas TypeBox (`espn-schemas.ts`) y mappers puros (`espn-mappers.ts`).
+  - [ ] `src/repositories/history-repository.ts` (`1.081` → `<= 500` líneas) → dividir por subdominio (`history-awards-repository.ts`, `history-franchises-repository.ts`, `history-stories-repository.ts`).
+  - [ ] `src/services/stats-service.ts` (`918` → `<= 500` líneas) → extraer lógica de carrera por el MVP (`mvp-tracker-service.ts` + su test 1:1).
+  - [ ] `src/db/seed-history.ts` (`818` → `<= 500` líneas) → modularizar pasos transaccionales manteniendo `db:seed-history` como entrypoint único.
+  - [ ] `src/repositories/stats-repository.ts` (`535` → `<= 500` líneas).
+
+> **Criterio de verificación (Cierre Fase 13):**
+> Cero archivos de código/UI superan las `700` líneas (y las rutas principales quedan por debajo de `500`), con `pnpm check`, `bun run typecheck`, linters y todas las suites unit/integration en verde sin regresiones visuales ni funcionales.
+
+---
+
+### Fase 14 — Suite E2E Funcional (Playwright) y Auditoría de Regresión
+
+#### 14.1 Testing E2E Playwright (`Promiedos-NBA-FrontEnd`)
 - [ ] Instalar `@playwright/test` y crear `tests/e2e/` ejecutables por CLI (`pnpm test:e2e`, respetando `no-browser`).
 - [ ] Validar flujos críticos en móvil (`375×812`) y desktop (`1280×800`): Home `/` → `/standings` (incluyendo cuadro Playoff) → `/games/[id]` → `/teams/[id]` → `/players/[id]` → `/stats` → `/palmares` → `/history/stories` → `/news` con `0` overflow horizontal.
 
-> **Criterio de verificación (Cierre Fase 13):**
+> **Criterio de verificación (Cierre Fase 14):**
 > Toda la funcionalidad del ecosistema NBA (partidos, cuadro playoff, historia, crónicas y estadísticas) queda verificada de extremo a extremo (UI + API + DB) en móvil y desktop mediante Playwright CLI en verde.
 
 ---
 
-### Fase 14 — Hardening de Seguridad y Observabilidad
+### Fase 15 — Hardening de Seguridad y Observabilidad
 
-#### 14.1 Hardening BackEnd (`Promiedos-NBA-BackEnd`)
+#### 15.1 Hardening BackEnd (`Promiedos-NBA-BackEnd`)
 - [ ] Validar `CORS_ORIGIN` al arranque en `NODE_ENV=production` (prohibir `*` y exigir lista blanca exacta).
 - [ ] Inyectar cabeceras OWASP en `.onAfterHandle(...)` (`X-Content-Type-Options`, `X-Frame-Options`, `Strict-Transport-Security`, `Referrer-Policy`).
 - [ ] Integrar rate limiting por IP (`elysia-rate-limit` o equivalente) devolviendo `429` + `Retry-After`.
 
-#### 14.2 Hardening FrontEnd (`Promiedos-NBA-FrontEnd`)
+#### 15.2 Hardening FrontEnd (`Promiedos-NBA-FrontEnd`)
 - [ ] Configurar CSP (`kit.csp` en `svelte.config.js`) y cabeceras de seguridad en `src/hooks.server.ts`.
 - [ ] Verificar `rel="noopener noreferrer"` en links externos y cero `{@html}` sin sanitizar.
 
-#### 14.3 Observabilidad y Auditoría de Dependencias (Ambos Repos)
+#### 15.3 Observabilidad y Auditoría de Dependencias (Ambos Repos)
 - [ ] **BackEnd:** Integrar logger estructurado JSON (`pino` o `@bogeychan/elysia-logger`) con redacción de cabeceras sensibles, endpoint `GET /health/ready` (`SELECT 1` contra PostgreSQL) y `@sentry/bun` en `.onError(...)` para `5xx`.
 - [ ] **FrontEnd:** Configurar `handleError` en `src/hooks.client.ts` y `src/hooks.server.ts` con `@sentry/sveltekit` condicionado a `PUBLIC_SENTRY_DSN`.
 - [ ] Ejecutar auditoría de dependencias en ambos repos (`pnpm audit` en FrontEnd y revisión de `bun.lock` en BackEnd) sin vulnerabilidades `high`/`critical`.
 
-> **Criterio de verificación (Cierre Fase 14):**
+> **Criterio de verificación (Cierre Fase 15):**
 > Ambos repositorios pasan auditorías de seguridad, CSP, rate limiting, cabeceras OWASP, logs JSON estructurados, `/health/ready` y captura de errores sin vulnerabilidades `high`/`critical`.
 
 ---
 
-### Fase 15 — Infraestructura Cloud y Lanzamiento a Producción
+### Fase 16 — Infraestructura Cloud y Lanzamiento a Producción
 
-#### 15.1 Base de Datos Gestionada y Deploy Cloud (Ambos Repos)
+#### 16.1 Base de Datos Gestionada y Deploy Cloud (Ambos Repos)
 - [ ] Provisionar PostgreSQL gestionado (Neon / Supabase) con TLS (`sslmode=require`) y backups automáticos.
 - [ ] Desplegar `Promiedos-NBA-BackEnd` con imagen oficial `oven/bun` (Railway / Render / Fly.io), correr `bun run db:migrate` y verificar `GET /health` + `/health/ready`.
 - [ ] Fijar adapter productivo explícito en `Promiedos-NBA-FrontEnd/svelte.config.js` (`@sveltejs/adapter-vercel` / `cloudflare` / `netlify`), configurar `PUBLIC_API_URL` y desplegar sobre HTTPS.
 - [ ] Validar `CORS_ORIGIN` real, flujo completo en producción y Runbooks (`05_TROUBLESHOOTING_RUNBOOK.md` / `06_TROUBLESHOOTING_RUNBOOK.md`).
 
-> **Criterio de verificación (Cierre Fase 15 — Producción Live):**
+> **Criterio de verificación (Cierre Fase 16 — Producción Live):**
 > Ambos repositorios corren en producción sobre HTTPS, CI/CD + Unit + Integration + E2E están en verde, `/health/ready` responde `200 OK` y la experiencia móvil/desktop está validada en producción.
 
 ---
 
-### Fase 16 — Secciones Exclusivas: Mundial de Básquet (FIBA) y Juegos Olímpicos (JJOO)
+### Fase 17 — Secciones Exclusivas: Mundial de Básquet (FIBA) y Juegos Olímpicos (JJOO)
 
-#### 16.1 BackEnd — Modelo de Selecciones, Grupos y Llaves FIBA (`Promiedos-NBA-BackEnd`)
+#### 17.1 BackEnd — Modelo de Selecciones, Grupos y Llaves FIBA (`Promiedos-NBA-BackEnd`)
 - [ ] Crear migración `015_fiba_world_cup_and_olympics.ts` para `tournaments` (Mundial FIBA y JJOO), `national_teams`, `tournament_groups`, `tournament_brackets` y `olympic_world_medalists` (reglas FIBA de `10` minutos por cuarto).
 - [ ] Exponer rutas `/api/tournaments/world-cup` y `/api/tournaments/olympics` (ediciones, fase de grupos, cruces de eliminación directa, líderes, MVPs y medallero histórico).
 - [ ] Seedear historial completo de campeones olímpicos y mundialistas (incluyendo Atenas 2004, Dream Team 1992, España 2006/2019, Alemania 2023, etc.).
 
-#### 16.2 FrontEnd — Vistas Dedicadas `/world-cup` y `/olympics` (`Promiedos-NBA-FrontEnd`)
+#### 17.2 FrontEnd — Vistas Dedicadas `/world-cup` y `/olympics` (`Promiedos-NBA-FrontEnd`)
 - [ ] Implementar secciones exclusivas `/world-cup` (Mundial de Básquet FIBA) y `/olympics` (Juegos Olímpicos) accesibles desde `Navbar.svelte`.
 - [ ] Mostrar tablas de fase de grupos, cuadro interactivo de cuartos/semis/final, medallero histórico, MVPs y ficha por selección nacional.
 - [ ] Ampliar la suite E2E Playwright para cubrir `/world-cup` y `/olympics`.
 
-> **Criterio de verificación (Cierre Fase 16):**
+> **Criterio de verificación (Cierre Fase 17):**
 > El Mundial de Básquet y los Juegos Olímpicos cuentan con secciones exclusivas navegables de punta a punta con sus grupos, llaves, medallero y reglas FIBA en español.
 
 ---
 
-### Fase 17 — Expansión Multi-Liga (Solo Partidos): Liga Nacional y Eliminatorias Sudamericanas
+### Fase 18 — Expansión Multi-Liga (Solo Partidos): Liga Nacional y Eliminatorias Sudamericanas
 
-#### 17.1 BackEnd — Adaptadores de Partidos para LNB y Eliminatorias Sudamericanas (`Promiedos-NBA-BackEnd`)
+#### 18.1 BackEnd — Adaptadores de Partidos para LNB y Eliminatorias Sudamericanas (`Promiedos-NBA-BackEnd`)
 - [ ] Activar rutas parametrizadas por competición enfocadas únicamente en partidos (`/api/leagues`, `/api/leagues/:slug/games`, `/api/games/:id`).
 - [ ] Parametrizar reglas básicas de partido por competición en `leagues` (duración de cuartos FIBA `10` min vs NBA `12` min).
 - [ ] Implementar adaptadores en `src/providers/` para **Liga Nacional Argentina (LNB)** y **Eliminatorias Sudamericanas / Ventanas FIBA** cubriendo únicamente **fixture, partidos en vivo y resultados** (sin tablas de posiciones ni otras ligas).
 
-#### 17.2 FrontEnd — Partidos de Liga Nacional y Eliminatorias Sudamericanas (`Promiedos-NBA-FrontEnd`)
+#### 18.2 FrontEnd — Partidos de Liga Nacional y Eliminatorias Sudamericanas (`Promiedos-NBA-FrontEnd`)
 - [ ] Incorporar selector de competición en `Navbar.svelte` / `/` para alternar entre **NBA**, **Liga Nacional (LNB)** y **Eliminatorias Sudamericanas** mostrando exclusivamente la agenda y resultados de partidos.
 - [ ] Reutilizar `ScoreCard.svelte` y el detalle de partido parametrizados por competición sin duplicación.
 
-> **Criterio de verificación (Cierre Fase 17):**
+> **Criterio de verificación (Cierre Fase 18):**
 > Los partidos de la **Liga Nacional (LNB)** y las **Eliminatorias Sudamericanas** conviven con la NBA compartiendo el mismo modelo de partidos y `ScoreCard` sin regresiones en las suites existentes.
 
 ---
 
-_Última actualización: Fases 0–10 completadas; Fase 11 en trayectoria, MVP Tracker y mapa; Fase 12 en equipos históricos, Top 3 leyendas, cuadro temporal Playoff (default automático tras 82 PJ / 11 de abril) y cards por fase; Fase 13 en E2E Playwright; Fase 14 en hardening y observabilidad; Fase 15 en producción; Fase 16 en Mundial de Básquet y JJOO; Fase 17 en partidos de Liga Nacional (LNB) y Eliminatorias Sudamericanas._
+_Última actualización: Fases 0–12 completadas; Fase 13 en auditoría de tamaño (`500`/`700` líneas) y granularización en componentes; Fase 14 en E2E Playwright; Fase 15 en hardening y observabilidad; Fase 16 en producción; Fase 17 en Mundial de Básquet y JJOO; Fase 18 en partidos de Liga Nacional (LNB) y Eliminatorias Sudamericanas._
