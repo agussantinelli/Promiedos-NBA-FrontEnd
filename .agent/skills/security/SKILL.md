@@ -13,7 +13,7 @@ Estándares de seguridad del lado cliente y servidor SSR en SvelteKit.
 2. **Separación de Variables de Entorno:**
    - Solo exponer variables no sensibles con prefijo `PUBLIC_` (`$env/static/public` o `$env/dynamic/public`), como `PUBLIC_API_URL`.
    - Cualquier token o clave privada debe importarse exclusivamente en código servidor (`+page.server.ts`, `hooks.server.ts`) desde `$env/static/private` o `$env/dynamic/private`.
-3. **Headers de Seguridad y CSP (Fase 15):** Configurar cabeceras OWASP (`Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options`) en `src/hooks.server.ts` o en la configuración de SvelteKit (`kit.csp`).
-4. **Validación de Respuestas HTTP:** Verificar `response.ok` y estructura esperada en `src/lib/services/` antes de exponer datos a la UI; nunca confiar ciegamente en `as any`.
+3. **Headers de Seguridad y CSP (Fase 14 ✅):** Configurar `kit.csp` en `svelte.config.js` y cabeceras OWASP (`X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, `Strict-Transport-Security`) en `src/hooks.server.ts`.
+4. **Validación de Respuestas HTTP:** Centralizar la validación y errores en `src/lib/api/client.ts` (`unwrapEdenResponse`, `AbortSignal.timeout`) antes de exponer datos a la UI; nunca confiar ciegamente en `as any`.
 5. **Links Externos Seguros:** Todo `<a target="_blank">` debe incluir `rel="noopener noreferrer"`.
 6. **Auditoría:** Ejecutar `pnpm audit` antes de cada release productivo.

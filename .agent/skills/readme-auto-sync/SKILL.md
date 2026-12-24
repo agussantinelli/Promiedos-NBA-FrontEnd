@@ -5,7 +5,7 @@ description: Reglas para mantener sincronizados README.md, MANIFEST.md, ROADMAP.
 
 # 🔄 Promiedos-NBA FrontEnd — README & Docs Auto-Sync
 
-Directrices obligatorias para mantener la documentación del FrontEnd alineada con el código real y con los documentos estratégicos centralizados en `Promiedos-NBA-BackEnd`.
+Directrices obligatorias para mantener la documentación del FrontEnd alineada con el código real y con los documentos estratégicos centralizados en este repositorio (`MANIFEST.md` y `ROADMAP.md`, válidos para FrontEnd y BackEnd).
 
 ## 📏 Reglas de Sincronización
 

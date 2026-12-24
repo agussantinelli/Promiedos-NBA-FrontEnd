@@ -9,8 +9,8 @@ Directrices para construir y desplegar la aplicación SvelteKit en producción s
 
 ## 📏 Reglas Obligatorias
 
-1. **Verificación Pre-Deploy:** Deben pasar en verde `pnpm check`, `pnpm build`, tests unitarios/integración (Fase 1+), E2E (Fase 4) y `pnpm audit --prod`.
-2. **Adapter Explícito en Producción:** Reemplazar `@sveltejs/adapter-auto` en Fase 4 por el adapter oficial de la plataforma elegida (`@sveltejs/adapter-vercel`, `@sveltejs/adapter-cloudflare`, `@sveltejs/adapter-netlify` o `@sveltejs/adapter-node`) para evitar comportamientos implícitos.
+1. **Verificación Pre-Deploy:** Deben pasar en verde `pnpm check`, `pnpm lint`, `pnpm build`, `pnpm test` (`vitest`), `pnpm test:e2e` (Playwright) y `pnpm audit --audit-level=high`.
+2. **Adapter Explícito en Producción (Fase 16):** Reemplazar `@sveltejs/adapter-auto` por **`@sveltejs/adapter-cloudflare`** (plataforma elegida: **Cloudflare Pages**) para evitar comportamientos implícitos.
 3. **Variable `PUBLIC_API_URL`:** Apuntar a la URL HTTPS productiva de `Promiedos-NBA-BackEnd` sin barra final y confirmar que dicho origen está autorizado en `CORS_ORIGIN` del BackEnd.
 4. **Preview Local Obligatorio:** Validar cambios de configuración/routing con `pnpm build && pnpm preview` antes de liberar.
 5. **Sin Secretos en Bundle Cliente:** Confirmar que ninguna clave privada usa el prefijo `PUBLIC_`.

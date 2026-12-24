@@ -15,4 +15,4 @@ Directrices para ofrecer degradación elegante al usuario y visibilidad de fallo
    - `handleError` en ambos hooks genera `errorId` (`crypto.randomUUID()`), muestra formato legible con ubicación exacta (`src/...`) en `dev` y JSON estructurado en producción, sin exponer stack traces al usuario.
 3. **Sin `console.log` en Producción:** Evitar logs residuales en componentes o servicios; registrar errores reales únicamente mediante los hooks centralizados / Sentry.
 4. **Estados de UI Explícitos:** Toda vista dependiente de datos debe manejar explícitamente estados *cargando*, *vacío* (ej.: "Sin partidos para esta fecha") y *error* con anuncios accesibles (`aria-live`).
-5. **Sentry (Fase 15):** Activar captura cliente/servidor solo cuando `PUBLIC_SENTRY_DSN` esté configurado.
+5. **Sentry (Fase 14 ✅):** Activar captura cliente/servidor con `@sentry/sveltekit` solo cuando `PUBLIC_SENTRY_DSN` esté configurado (`src/lib/utils/sentry.ts`).
