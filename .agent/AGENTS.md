@@ -24,7 +24,8 @@
 | **Fase 12** | Equipos Históricos icónicos y Top 3 leyendas en `/teams/[id]`, **Playoff Bracket / Play-In** automático en `/standings` y `ScoreCard` por fase | ✅ Completada |
 | **Fase 13** | Auditoría de Tamaño (`500`/`700` líneas) y Granularización de `+page.svelte` en 41 Componentes | ✅ Completada |
 | **Fase 14** | Hardening de Seguridad (`kit.csp`, headers OWASP) y Observabilidad (`@sentry/sveltekit`) | ✅ Completada |
-| **Fase 15–19** | E2E Playwright, producción, Google AdSense, Mundial/JJOO y partidos LNB/Eliminatorias | ⬜ Pendiente |
+| **Fase 15** | Suite E2E Funcional Playwright (`11` flujos en móvil/desktop, `22` tests) | ✅ Completada |
+| **Fase 16–19** | Producción, Google AdSense, Mundial/JJOO y partidos LNB/Eliminatorias | ⬜ Pendiente |
 
 ---
 
@@ -35,7 +36,7 @@
 | **SvelteKit** | `@sveltejs/kit ^2.70.4` | Framework full-stack web: file-based routing, SSR, `load` functions y error boundaries. |
 | **Svelte 5** | `svelte ^5.61.1` | Compilador UI reactivo sin Virtual DOM con **Runes mode obligatorio** (`svelte.config.js`). |
 | **Vite** | `vite ^7.3.8` | Dev server con HMR y bundler de producción. |
-| **Adapter Auto** | `@sveltejs/adapter-auto ^7.0.1` | Adaptador automático de despliegue (se fijará por plataforma en Fase 9). |
+| **Adapter Auto** | `@sveltejs/adapter-auto ^7.0.1` | Adaptador automático de desarrollo (se fijará `@sveltejs/adapter-cloudflare` para Cloudflare Pages en Fase 16). |
 | **Vite Plugin Svelte** | `@sveltejs/vite-plugin-svelte ^6.2.4` | Integración oficial de compilación Svelte en Vite. |
 | **Lucide Svelte** | `@lucide/svelte ^1.94.0` | Iconografía SVG accesible (regla `no-emojis`). |
 | **Eden Treaty** | `@elysiajs/eden ^1.4.0` | Cliente HTTP tipado end-to-end contra `Promiedos-NBA-BackEnd`. |
