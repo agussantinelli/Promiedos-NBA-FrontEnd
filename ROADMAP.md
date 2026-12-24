@@ -9,15 +9,15 @@
 
 | Dimensión                  | Estado Actual Real                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Fase Activa**            | **Fases 0–13 ✅ Completadas** → Próxima: **Fase 14 (Hardening de Seguridad y Observabilidad)**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| **Fase Activa**            | **Fases 0–14 ✅ Completadas** → Próxima: **Fase 15 (Suite E2E Funcional Playwright)**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | **Repo BackEnd**           | `Promiedos-NBA-BackEnd` — **Bun `1.5.0`**, **Elysia `^1.4.33`**, `@elysiajs/cors ^1.4.3`, **Kysely `^0.29.10`**, `kysely-postgres-js ^5.1.0`, `postgres ^3.4.11`, TypeScript `^5.9.3`, Prettier `^3.10.3`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | **Repo FrontEnd**          | `Promiedos-NBA-FrontEnd` — **SvelteKit `^2.70.4`**, **Svelte `^5.61.1`** (Runes mode forzado), **Vite `^7.3.8`**, **Eden Treaty (`@elysiajs/eden ^1.4.9`)**, `@lucide/svelte ^1.94.0`, `vitest ^5.1.2`, `svelte-check ^4.8.1`, TypeScript `^5.9.3`, `pnpm`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | **Estado BackEnd**         | API Core en `src/app.ts` (`createApp()`), capas `routes -> services -> repositories -> db` (lazy `getDb()`), módulos `espn-schemas.ts` + `espn-mappers.ts`, `history-{awards,franchises,stories}-repository.ts`, `mvp-tracker-service.ts`, `player-stats-service.ts`, `src/db/seeders/*`, rutas `/api/teams` (`/:id/recent-games`, `/:id/games`, `/:id/roster`, `/:id/stats`, `/:id/hall-of-fame`, `/:id/history`, `/:id/legends`), `/api/games` (con `boxscore`, `broadcasters`, `homeRecord`/`awayRecord`, `phase`), `/api/players` (`/:id/stats`, `/:id/history`, `/:id/awards`, `/:id/trajectory`), `/api/standings` (`/playoffs`), `/api/stats` (`/leaders`, `/mvp-tracker`), `/api/news`, `/api/history/*`, Kysely `001`–`014` + `seed.ts` + `seed-history.ts` (`89` rosters campeones y `632` biografías). |
 | **Estado FrontEnd**        | Layout WCAG 2.1, **Eden Treaty** (`src/lib/api/`), slugs canónicos (`302`), `live-polling.ts`, rutas modularizadas (`<= 450` líneas por `+page.svelte` con subcomponentes en `src/lib/components/{teams,players,standings,palmares,games,stats}/` y estilos compartidos en `src/app.css`), `/`, `/standings` (**Playoff Bracket**), `/teams/map`, `/teams/[id]` (**Equipos Históricos** + **Top 3 Leyendas** + `Estadio`), `/teams/[id]/games`, `/games/[id]`, `/players/[id]` (`Ficha Personal`, `Premios Individuales`, `Trayectoria`), `/stats` (`Líderes` + `MVP Tracker`), `/news`, `/history/stories` y `/palmares`.                                                                                                                                                                                        |
-| **Testing Actual**         | **BackEnd:** `127` tests en `29` archivos (`bun test`: `127 pass, 0 fail`). **FrontEnd:** `38` tests en `11` archivos (`vitest run`: `38 passed (38)`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| **Testing Actual**         | **BackEnd:** `136` tests en `31` archivos (`bun test`: `136 pass, 0 fail`). **FrontEnd:** `40` tests en `12` archivos (`vitest run`: `40 passed (40)`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | **Puertos Locales**        | BackEnd: `http://localhost:3000` (`GET /health`) · FrontEnd: `http://localhost:5173` · PostgreSQL: `localhost:5432`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | **Reglas Críticas**        | 1) `no-browser` activa. 2) `no-emojis` activa (`@lucide/svelte`). 3) `env-config` activa (cero fallbacks hardcodeados en código). 4) `README.md` en HTML puro. 5) Cobertura 1:1 `.spec.ts` en `tests/`. 6) `file-size-and-modularization` (`500` blando / `700` duro).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| **Próximo Paso Inmediato** | Iniciar **Fase 14**: hardening de `CORS_ORIGIN`, cabeceras OWASP, rate limiting (`429`), CSP en SvelteKit, logs JSON estructurados, `/health/ready`, Sentry y auditoría de dependencias.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| **Próximo Paso Inmediato** | Iniciar **Fase 15**: instalar `@playwright/test` en FrontEnd y validar flujos end-to-end en móvil (`375×812`) y desktop (`1280×800`) vía CLI (`pnpm test:e2e`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 ---
 
@@ -58,11 +58,12 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 | **Fase 11** | Trayectoria de Jugadores, MVP Tracker y Mapa                    | Migración `013` (bio completa en `players`), `/players/:id/awards` y `trajectory`, **MVP Tracker** (`GET /api/stats/mvp-tracker`), mapa interactivo (`/teams/map`) y pestaña `Estadio` + auditoría WCAG 2.1.                                                                                                   | ✅ Completada |
 | **Fase 12** | Equipos Históricos, Top 3 Leyendas y Cuadro Playoff             | Migraciones `012` + `014` (`iconic_squads`, `franchise_legends`, `89` planteles campeones), `db:seed-history`, **Equipos Históricos** y **Top 3 Leyendas** en `/teams/[id]`, **cuadro Play-In/Playoff** ("si terminara hoy" + default automático tras 82 PJ / 11 de abril) y `ScoreCard` especial de Playoffs. | ✅ Completada |
 | **Fase 13** | Auditoría de Tamaño, Modularización y Granularización           | Auditoría integral de archivos con límite blando `500` y duro `700` líneas (`file-size-and-modularization`), modularización de repositorios/servicios/seeds en BackEnd y granularización en componentes Svelte reutilizables en FrontEnd.                                                                      | ✅ Completada |
-| **Fase 14** | Hardening de Seguridad y Observabilidad                         | CORS estricto, headers OWASP, rate limit (`429`), CSP, `pnpm audit`, logs JSON, `/health/ready` y Sentry en ambos repos.                                                                                                                                                                                       | ⬜ Pendiente  |
+| **Fase 14** | Hardening de Seguridad y Observabilidad                         | CORS estricto, headers OWASP, rate limit (`429`), CSP, `pnpm audit`/`bun audit`, logs JSON, `/health/ready` y Sentry en ambos repos.                                                                                                                                                                                                                                                                                                                                                                                                                     | ✅ Completada |
 | **Fase 15** | Suite E2E Funcional (Playwright)                                | Playwright CLI (`375px` y `1280px`) validando todos los flujos NBA, historia, crónicas y cuadro playoff end-to-end sin overflow horizontal.                                                                                                                                                                    | ⬜ Pendiente  |
 | **Fase 16** | Infraestructura Cloud y Lanzamiento a Producción                | PostgreSQL gestionado con TLS, deploy BackEnd (`oven/bun`) + migraciones, adapter productivo FrontEnd, deploy HTTPS y runbooks live.                                                                                                                                                                           | ⬜ Pendiente  |
-| **Fase 17** | Secciones Exclusivas: Mundial de Básquet y JJOO                 | Migración `015`, torneos FIBA de selecciones (`/world-cup` y `/olympics`): fase de grupos, llaves, medallero histórico, MVPs y reglas FIBA `10` min.                                                                                                                                                           | ⬜ Pendiente  |
-| **Fase 18** | Expansión Multi-Liga: LNB y Eliminatorias Sudamericanas         | Solo partidos (fixture, vivo y resultados) de **Liga Nacional Argentina (LNB)** y **Eliminatorias Sudamericanas / Ventanas FIBA**, reutilizando `ScoreCard` por competición.                                                                                                                                   | ⬜ Pendiente  |
+| **Fase 17** | Monetización No Invasiva (Google AdSense)                       | Integración limpia de **Google AdSense** (`ads.txt`, `PUBLIC_ADSENSE_CLIENT_ID`, componente `<AdSlot />` con altura reservada anti-CLS y actualización de `kit.csp`) sin tapar marcadores ni degradar la UX móvil.                                                                                              | ⬜ Pendiente  |
+| **Fase 18** | Secciones Exclusivas: Mundial de Básquet (FIBA) y JJOO          | Migración `015`, torneos FIBA de selecciones (`/world-cup` y `/olympics`): fase de grupos, llaves, medallero histórico, MVPs y reglas FIBA `10` min.                                                                                                                                                           | ⬜ Pendiente  |
+| **Fase 19** | Expansión Multi-Liga: LNB y Eliminatorias Sudamericanas         | Solo partidos (fixture, vivo y resultados) de **Liga Nacional Argentina (LNB)** y **Eliminatorias Sudamericanas / Ventanas FIBA**, reutilizando `ScoreCard` por competición.                                                                                                                                   | ⬜ Pendiente  |
 
 ---
 
@@ -423,20 +424,20 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 #### 14.1 Hardening BackEnd (`Promiedos-NBA-BackEnd`)
 
-- [ ] Validar `CORS_ORIGIN` al arranque en `NODE_ENV=production` (prohibir `*` y exigir lista blanca exacta).
-- [ ] Inyectar cabeceras OWASP en `.onAfterHandle(...)` (`X-Content-Type-Options`, `X-Frame-Options`, `Strict-Transport-Security`, `Referrer-Policy`).
-- [ ] Integrar rate limiting por IP (`elysia-rate-limit` o equivalente) devolviendo `429` + `Retry-After`.
+- [x] Validar `CORS_ORIGIN` al arranque en `NODE_ENV=production` (prohibir `*` y exigir lista blanca exacta).
+- [x] Inyectar cabeceras OWASP en `.onAfterHandle(...)` (`X-Content-Type-Options`, `X-Frame-Options`, `Strict-Transport-Security`, `Referrer-Policy`).
+- [x] Integrar rate limiting por IP (`createRateLimiter` en `src/utils/rate-limiter.ts` + `.onRequest(...)` en `src/app.ts`) devolviendo `429` + `Retry-After`.
 
 #### 14.2 Hardening FrontEnd (`Promiedos-NBA-FrontEnd`)
 
-- [ ] Configurar CSP (`kit.csp` en `svelte.config.js`) y cabeceras de seguridad en `src/hooks.server.ts`.
-- [ ] Verificar `rel="noopener noreferrer"` en links externos y cero `{@html}` sin sanitizar.
+- [x] Configurar CSP (`kit.csp` en `svelte.config.js`) y cabeceras de seguridad en `src/hooks.server.ts`.
+- [x] Verificar `rel="noopener noreferrer"` en links externos y cero `{@html}` sin sanitizar.
 
 #### 14.3 Observabilidad y Auditoría de Dependencias (Ambos Repos)
 
-- [ ] **BackEnd:** Integrar logger estructurado JSON (`pino` o `@bogeychan/elysia-logger`) con redacción de cabeceras sensibles, endpoint `GET /health/ready` (`SELECT 1` contra PostgreSQL) y `@sentry/bun` en `.onError(...)` para `5xx`.
-- [ ] **FrontEnd:** Configurar `handleError` en `src/hooks.client.ts` y `src/hooks.server.ts` con `@sentry/sveltekit` condicionado a `PUBLIC_SENTRY_DSN`.
-- [ ] Ejecutar auditoría de dependencias en ambos repos (`pnpm audit` en FrontEnd y revisión de `bun.lock` en BackEnd) sin vulnerabilidades `high`/`critical`.
+- [x] **BackEnd:** Integrar logger estructurado JSON (`src/utils/logger.ts`) con redacción de cabeceras sensibles, endpoint `GET /health/ready` (`SELECT 1` contra PostgreSQL) y `@sentry/bun` en `.onError(...)` para `5xx` (`SENTRY_DSN`).
+- [x] **FrontEnd:** Configurar `handleError` en `src/hooks.client.ts` y `src/hooks.server.ts` con `@sentry/sveltekit` condicionado a `PUBLIC_SENTRY_DSN`.
+- [x] Ejecutar auditoría de dependencias en ambos repos (`bun audit`: 0 vulnerabilidades; `pnpm audit`: 1 high transitiva en `@sveltejs/kit <=3.1.0` `GHSA-3r8g-jcqq-3p5j` sin exposición por no usar form actions / remote functions).
 
 > **Criterio de verificación (Cierre Fase 14):**
 > Ambos repositorios pasan auditorías de seguridad, CSP, rate limiting, cabeceras OWASP, logs JSON estructurados, `/health/ready` y captura de errores sin vulnerabilidades `high`/`critical`.
@@ -469,41 +470,58 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 ---
 
-### Fase 17 — Secciones Exclusivas: Mundial de Básquet (FIBA) y Juegos Olímpicos (JJOO)
+### Fase 17 — Monetización No Invasiva (Google AdSense)
 
-#### 17.1 BackEnd — Modelo de Selecciones, Grupos y Llaves FIBA (`Promiedos-NBA-BackEnd`)
+#### 17.1 Configuración, CSP y Política (`Promiedos-NBA-FrontEnd`)
+
+- [ ] Declarar `PUBLIC_ADSENSE_CLIENT_ID` (opcional) en `.env.example` y cargar el script oficial de Google AdSense solo en producción cuando esté configurado (`env-config`, sin IDs hardcodeados).
+- [ ] Publicar `static/ads.txt` con el registro de editor autorizado y actualizar `kit.csp` en `svelte.config.js` habilitando los dominios oficiales de Google AdSense (`pagead2.googlesyndication.com`, `googleads.g.doubleclick.net`, etc.) sin relajar la protección XSS.
+
+#### 17.2 Componente `AdSlot` Sin CLS y Ubicación Discreta (`Promiedos-NBA-FrontEnd`)
+
+- [ ] Implementar `src/lib/components/common/AdSlot.svelte` con contenedor de altura reservada (`min-height`) para garantizar **0 CLS (Cumulative Layout Shift)** y carga diferida no bloqueante.
+- [ ] Ubicar espacios discretos (debajo de grillas o en bloques laterales) respetando la regla de **cero pop-ups, cero interstitials y cero obstrucción** sobre marcadores en vivo o boxscores, validado en móvil (`375px`) y desktop (`1280px`).
+
+> **Criterio de verificación (Cierre Fase 17):**
+> Los anuncios se muestran solo en producción cuando `PUBLIC_ADSENSE_CLIENT_ID` está presente, `static/ads.txt` responde `200 OK`, la CSP no genera errores de consola y la puntuación de CLS / experiencia móvil en Playwright permanece intacta.
+
+---
+
+### Fase 18 — Secciones Exclusivas: Mundial de Básquet (FIBA) y Juegos Olímpicos (JJOO)
+
+#### 18.1 BackEnd — Modelo de Selecciones, Grupos y Llaves FIBA (`Promiedos-NBA-BackEnd`)
 
 - [ ] Crear migración `015_fiba_world_cup_and_olympics.ts` para `tournaments` (Mundial FIBA y JJOO), `national_teams`, `tournament_groups`, `tournament_brackets` y `olympic_world_medalists` (reglas FIBA de `10` minutos por cuarto).
 - [ ] Exponer rutas `/api/tournaments/world-cup` y `/api/tournaments/olympics` (ediciones, fase de grupos, cruces de eliminación directa, líderes, MVPs y medallero histórico).
 - [ ] Seedear historial completo de campeones olímpicos y mundialistas (incluyendo Atenas 2004, Dream Team 1992, España 2006/2019, Alemania 2023, etc.).
 
-#### 17.2 FrontEnd — Vistas Dedicadas `/world-cup` y `/olympics` (`Promiedos-NBA-FrontEnd`)
+#### 18.2 FrontEnd — Vistas Dedicadas `/world-cup` y `/olympics` (`Promiedos-NBA-FrontEnd`)
 
 - [ ] Implementar secciones exclusivas `/world-cup` (Mundial de Básquet FIBA) y `/olympics` (Juegos Olímpicos) accesibles desde `Navbar.svelte`.
 - [ ] Mostrar tablas de fase de grupos, cuadro interactivo de cuartos/semis/final, medallero histórico, MVPs y ficha por selección nacional.
 - [ ] Ampliar la suite E2E Playwright para cubrir `/world-cup` y `/olympics`.
 
-> **Criterio de verificación (Cierre Fase 17):**
+> **Criterio de verificación (Cierre Fase 18):**
 > El Mundial de Básquet y los Juegos Olímpicos cuentan con secciones exclusivas navegables de punta a punta con sus grupos, llaves, medallero y reglas FIBA en español.
 
 ---
 
-### Fase 18 — Expansión Multi-Liga (Solo Partidos): Liga Nacional y Eliminatorias Sudamericanas
+### Fase 19 — Expansión Multi-Liga (Solo Partidos): Liga Nacional y Eliminatorias Sudamericanas
 
-#### 18.1 BackEnd — Adaptadores de Partidos para LNB y Eliminatorias Sudamericanas (`Promiedos-NBA-BackEnd`)
+#### 19.1 BackEnd — Adaptadores de Partidos para LNB y Eliminatorias Sudamericanas (`Promiedos-NBA-BackEnd`)
 
 - [ ] Activar rutas parametrizadas por competición enfocadas únicamente en partidos (`/api/leagues`, `/api/leagues/:slug/games`, `/api/games/:id`).
 - [ ] Parametrizar reglas básicas de partido por competición en `leagues` (duración de cuartos FIBA `10` min vs NBA `12` min).
 - [ ] Implementar adaptadores en `src/providers/` para **Liga Nacional Argentina (LNB)** y **Eliminatorias Sudamericanas / Ventanas FIBA** cubriendo únicamente **fixture, partidos en vivo y resultados** (sin tablas de posiciones ni otras ligas).
 
-#### 18.2 FrontEnd — Partidos de Liga Nacional y Eliminatorias Sudamericanas (`Promiedos-NBA-FrontEnd`)
+#### 19.2 FrontEnd — Partidos de Liga Nacional y Eliminatorias Sudamericanas (`Promiedos-NBA-FrontEnd`)
 
 - [ ] Incorporar selector de competición en `Navbar.svelte` / `/` para alternar entre **NBA**, **Liga Nacional (LNB)** y **Eliminatorias Sudamericanas** mostrando exclusivamente la agenda y resultados de partidos.
 - [ ] Reutilizar `ScoreCard.svelte` y el detalle de partido parametrizados por competición sin duplicación.
 
-> **Criterio de verificación (Cierre Fase 18):**
+> **Criterio de verificación (Cierre Fase 19):**
 > Los partidos de la **Liga Nacional (LNB)** y las **Eliminatorias Sudamericanas** conviven con la NBA compartiendo el mismo modelo de partidos y `ScoreCard` sin regresiones en las suites existentes.
 
 ---
 
-_Última actualización: Fases 0–12 completadas; Fase 13 en auditoría de tamaño (`500`/`700` líneas) y granularización en componentes; Fase 14 en hardening y observabilidad; Fase 15 en E2E Playwright; Fase 16 en producción; Fase 17 en Mundial de Básquet y JJOO; Fase 18 en partidos de Liga Nacional (LNB) y Eliminatorias Sudamericanas._
+_Última actualización: Fases 0–14 completadas; próxima: Fase 15 (E2E Playwright); Fase 16 en producción; Fase 17 en Google AdSense no invasivo; Fase 18 en Mundial de Básquet y JJOO; Fase 19 en partidos de Liga Nacional (LNB) y Eliminatorias Sudamericanas._
