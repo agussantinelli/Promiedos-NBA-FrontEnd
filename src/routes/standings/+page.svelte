@@ -12,7 +12,20 @@
 
   let { data }: { data: PageData } = $props();
 
+  let manualPageMode = $state<'standings' | 'playoffs' | null>(null);
+  const pageMode = $derived<'standings' | 'playoffs'>(
+    manualPageMode ??
+      (data.playoffBracket?.isPlayoffsDefault ? 'playoffs' : 'standings'),
+  );
   let view = $state<'East' | 'West' | 'both'>('East');
+  let mobileBracketConf = $state<'West' | 'East'>('West');
+  const activeMobileConf = $derived(
+    !data.playoffBracket
+      ? null
+      : mobileBracketConf === 'West'
+        ? data.playoffBracket.west
+        : data.playoffBracket.east,
+  );
 
   const DIVISION_ORDER = [
     'Atlantic',
@@ -239,208 +252,837 @@
 <section class="standings-page" aria-labelledby="standings-title">
   <PageHeader
     id="standings-title"
-    title="Posiciones"
-    subtitle="Tabla de conferencias actualizada por partidos finales"
+    title={pageMode === 'playoffs' ? 'Playoff Bracket' : 'Posiciones'}
+    subtitle={pageMode === 'playoffs'
+      ? data.playoffBracket?.mode === 'ACTIVE'
+        ? 'Postemporada NBA activa'
+        : 'Si la temporada terminara hoy · Activación automática al cierre de 82 PJ (11 de abril)'
+      : 'Tabla de conferencias actualizada por partidos finales'}
     icon={Trophy}
   >
-    <div class="segmented" role="group" aria-label="Seleccionar conferencia">
-      <button
-        type="button"
-        class="segmented__btn"
-        class:segmented__btn--active={view === 'East'}
-        aria-pressed={view === 'East'}
-        onclick={() => (view = 'East')}
-      >
-        Este
-      </button>
-      <button
-        type="button"
-        class="segmented__btn"
-        class:segmented__btn--active={view === 'West'}
-        aria-pressed={view === 'West'}
-        onclick={() => (view = 'West')}
-      >
-        Oeste
-      </button>
-      <button
-        type="button"
-        class="segmented__btn"
-        class:segmented__btn--active={view === 'both'}
-        aria-pressed={view === 'both'}
-        onclick={() => (view = 'both')}
-      >
-        Ambas
-      </button>
+    <div class="standings-controls">
+      {#if data.playoffBracket}
+        <div
+          class="segmented segmented--two"
+          role="tablist"
+          aria-label="Modo de visualización"
+        >
+          <button
+            type="button"
+            role="tab"
+            class="segmented__btn"
+            class:segmented__btn--active={pageMode === 'standings'}
+            aria-selected={pageMode === 'standings'}
+            onclick={() => (manualPageMode = 'standings')}
+          >
+            Posiciones
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="segmented__btn"
+            class:segmented__btn--active={pageMode === 'playoffs'}
+            aria-selected={pageMode === 'playoffs'}
+            onclick={() => (manualPageMode = 'playoffs')}
+          >
+            Playoff Bracket
+          </button>
+        </div>
+      {/if}
+
+      {#if pageMode === 'standings'}
+        <div
+          class="segmented"
+          role="group"
+          aria-label="Seleccionar conferencia"
+        >
+          <button
+            type="button"
+            class="segmented__btn"
+            class:segmented__btn--active={view === 'East'}
+            aria-pressed={view === 'East'}
+            onclick={() => (view = 'East')}
+          >
+            Este
+          </button>
+          <button
+            type="button"
+            class="segmented__btn"
+            class:segmented__btn--active={view === 'West'}
+            aria-pressed={view === 'West'}
+            onclick={() => (view = 'West')}
+          >
+            Oeste
+          </button>
+          <button
+            type="button"
+            class="segmented__btn"
+            class:segmented__btn--active={view === 'both'}
+            aria-pressed={view === 'both'}
+            onclick={() => (view = 'both')}
+          >
+            Ambas
+          </button>
+        </div>
+      {/if}
     </div>
   </PageHeader>
 
-  {#if data.standings.east.length === 0 && data.standings.west.length === 0}
-    <EmptyState
-      title="Sin posiciones disponibles"
-      description="Todavía no hay equipos registrados para calcular la tabla de posiciones."
-    />
-  {:else}
-    <section class="table-card" aria-label={tableData.title}>
-      <div class="table-card__header">
-        <h2 class="table-card__title">{tableData.title}</h2>
-        <span class="table-card__count tabular-nums">
-          {tableData.rows.length} equipos
+  {#if pageMode === 'playoffs' && data.playoffBracket}
+    {@const bracket = data.playoffBracket}
+    <div class="playoffs-shell">
+      <div class="playoffs-banner">
+        <span
+          class="playoffs-banner__badge"
+          class:playoffs-banner__badge--active={bracket.mode === 'ACTIVE'}
+        >
+          {bracket.mode === 'ACTIVE'
+            ? 'Modo Playoffs Activo'
+            : 'Proyección Temporal'}
+        </span>
+        <span class="playoffs-banner__text">
+          {bracket.mode === 'ACTIVE'
+            ? 'Temporada regular finalizada. Cuadro de Playoffs activo por defecto.'
+            : `Si la temporada terminara hoy (${bracket.maxGamesPlayed}/82 PJ máx.). Pasa a default el ${bracket.regularSeasonEndLabel}.`}
         </span>
       </div>
 
-      <div class="mobile-standings">
-        {#each tableData.rows as row (row.teamId)}
-          <a
-            class="mobile-row"
-            class:is-cup-winner={row.isNbaCupWinner}
-            href={resolve('/teams/[id]', {
-              id: buildTeamSlug({
-                id: row.teamId,
-                city: row.city,
-                name: row.name,
-              }),
-            })}
-          >
-            <span
-              class="mobile-rank tabular-nums"
-              class:mobile-rank--playoff={!tableData.isCombined &&
-                row.rank <= 6}
-              class:mobile-rank--playin={!tableData.isCombined &&
-                row.rank >= 7 &&
-                row.rank <= 10}
-            >
-              {row.rank}
-            </span>
+      <div class="playin-grid">
+        {#each [{ title: 'Play-In · Conferencia Oeste', conf: bracket.west }, { title: 'Play-In · Conferencia Este', conf: bracket.east }] as group (group.title)}
+          <section class="bracket-panel" aria-label={group.title}>
+            <h2 class="bracket-panel__title">{group.title}</h2>
+            <div class="playin-tree">
+              <div class="playin-col">
+                {#each group.conf.playInMatchups.slice(0, 2) as m (m.id)}
+                  <article class="matchup-card">
+                    <span class="matchup-card__label">{m.label}</span>
+                    <div class="matchup-card__teams">
+                      {#if m.highSeed}
+                        <a
+                          class="seed-row"
+                          href={resolve('/teams/[id]', {
+                            id: buildTeamSlug({
+                              id: m.highSeed.teamId,
+                              city: m.highSeed.city,
+                              name: m.highSeed.name,
+                            }),
+                          })}
+                        >
+                          <span class="seed-num tabular-nums">
+                            #{m.highSeed.seed}
+                          </span>
+                          {#if m.highSeed.logoUrl}
+                            <TeamLogo
+                              src={m.highSeed.logoUrl}
+                              name={m.highSeed.abbreviation}
+                              size="sm"
+                            />
+                          {/if}
+                          <span class="seed-name">
+                            {m.highSeed.abbreviation}
+                          </span>
+                          <span class="seed-rec tabular-nums">
+                            {m.highSeed.wins}-{m.highSeed.losses}
+                          </span>
+                        </a>
+                      {:else}
+                        <div class="seed-row seed-row--tbd">
+                          <span>{m.highSeedLabel}</span>
+                        </div>
+                      {/if}
 
-            <TeamLogo src={row.logoUrl} name={row.name} size="md" />
-
-            <div class="mobile-row__content">
-              <div class="mobile-row__title">
-                <span class="mobile-row__name">{row.city} {row.name}</span>
-                {#if tableData.isCombined}
-                  <span class="mobile-row__conf">
-                    {row.conference === 'East' ? 'E' : 'O'}
-                  </span>
-                {/if}
-                {#if row.isNbaCupWinner}
-                  <span class="cup-badge" title="Campeón NBA Cup">
-                    <Trophy size={10} strokeWidth={2.5} aria-hidden="true" />
-                    <span>NBA CUP</span>
-                  </span>
-                {/if}
+                      {#if m.lowSeed}
+                        <a
+                          class="seed-row"
+                          href={resolve('/teams/[id]', {
+                            id: buildTeamSlug({
+                              id: m.lowSeed.teamId,
+                              city: m.lowSeed.city,
+                              name: m.lowSeed.name,
+                            }),
+                          })}
+                        >
+                          <span class="seed-num tabular-nums">
+                            #{m.lowSeed.seed}
+                          </span>
+                          {#if m.lowSeed.logoUrl}
+                            <TeamLogo
+                              src={m.lowSeed.logoUrl}
+                              name={m.lowSeed.abbreviation}
+                              size="sm"
+                            />
+                          {/if}
+                          <span class="seed-name">
+                            {m.lowSeed.abbreviation}
+                          </span>
+                          <span class="seed-rec tabular-nums">
+                            {m.lowSeed.wins}-{m.lowSeed.losses}
+                          </span>
+                        </a>
+                      {:else}
+                        <div class="seed-row seed-row--tbd">
+                          <span>{m.lowSeedLabel}</span>
+                        </div>
+                      {/if}
+                    </div>
+                  </article>
+                {/each}
               </div>
 
-              <div class="mobile-stats tabular-nums">
-                <div class="mobile-stat mobile-stat--dj">
-                  <span
-                    class="mobile-stat__val col-dj"
-                    class:dj-leader={row.gamesBehind === 0}
-                  >
-                    {formatGamesBehind(row.gamesBehind)}
-                  </span>
-                  <span class="mobile-stat__lbl col-dj-lbl">DJ</span>
+              {#if group.conf.playInMatchups[2]}
+                {@const decider = group.conf.playInMatchups[2]}
+                <div class="playin-col playin-col--center">
+                  <article class="matchup-card matchup-card--accent">
+                    <span class="matchup-card__label">{decider.label}</span>
+                    <div class="matchup-card__teams">
+                      <div class="seed-row seed-row--tbd">
+                        <span>{decider.highSeedLabel}</span>
+                      </div>
+                      <div class="seed-row seed-row--tbd">
+                        <span>{decider.lowSeedLabel}</span>
+                      </div>
+                    </div>
+                  </article>
                 </div>
-                <div class="mobile-stat">
-                  <span class="mobile-stat__val mobile-stat__val--strong">
-                    {row.wins}-{row.losses}
-                  </span>
-                  <span class="mobile-stat__lbl">PG-PP</span>
-                </div>
-                <div class="mobile-stat">
-                  <span class="mobile-stat__val">
-                    {formatWinPct(row.winPct)}
-                  </span>
-                  <span class="mobile-stat__lbl">%</span>
-                </div>
-                <div class="mobile-stat">
-                  <span class="mobile-stat__val">{row.lastTen}</span>
-                  <span class="mobile-stat__lbl">U10</span>
-                </div>
-                <div class="mobile-stat">
-                  <span
-                    class="mobile-stat__val"
-                    class:streak-win={row.streak?.startsWith('W')}
-                    class:streak-loss={row.streak?.startsWith('L')}
-                  >
-                    {formatStreak(row.streak)}
-                  </span>
-                  <span class="mobile-stat__lbl">RAC</span>
-                </div>
-                <div class="mobile-stat">
-                  <span class="mobile-stat__val">{row.homeRecord}</span>
-                  <span class="mobile-stat__lbl">LOC</span>
-                </div>
-                <div class="mobile-stat">
-                  <span class="mobile-stat__val">{row.awayRecord}</span>
-                  <span class="mobile-stat__lbl">VIS</span>
-                </div>
-              </div>
+              {/if}
             </div>
-          </a>
+          </section>
         {/each}
       </div>
 
-      <div class="table-wrap">
-        <table class="standings-table tabular-nums">
-          <thead>
-            <tr>
-              <th
-                scope="col"
-                class="col-rank"
-                aria-sort={sortKey === 'rank'
-                  ? sortDir === 'asc'
-                    ? 'ascending'
-                    : 'descending'
-                  : 'none'}
+      <section class="tree-shell" aria-label="Cuadro de Playoffs NBA">
+        <div class="tree-bracket">
+          <div class="tree-col tree-col--r1-left">
+            <h3 class="tree-col__title">Oeste · 1.ª Ronda</h3>
+            <div class="tree-slots tree-slots--4">
+              {#each bracket.west.firstRound as m (m.id)}
+                <div class="tree-node tree-node--right">
+                  <article class="matchup-card">
+                    <div class="matchup-card__teams">
+                      {#if m.highSeed}
+                        <a
+                          class="seed-row"
+                          href={resolve('/teams/[id]', {
+                            id: buildTeamSlug({
+                              id: m.highSeed.teamId,
+                              city: m.highSeed.city,
+                              name: m.highSeed.name,
+                            }),
+                          })}
+                        >
+                          <span class="seed-num tabular-nums">
+                            #{m.highSeed.seed}
+                          </span>
+                          {#if m.highSeed.logoUrl}
+                            <TeamLogo
+                              src={m.highSeed.logoUrl}
+                              name={m.highSeed.abbreviation}
+                              size="sm"
+                            />
+                          {/if}
+                          <span class="seed-name">
+                            {m.highSeed.abbreviation}
+                          </span>
+                          <span class="seed-rec tabular-nums">
+                            {m.highSeed.wins}-{m.highSeed.losses}
+                          </span>
+                        </a>
+                      {:else}
+                        <div class="seed-row seed-row--tbd">
+                          <span>{m.highSeedLabel}</span>
+                        </div>
+                      {/if}
+                      {#if m.lowSeed}
+                        <a
+                          class="seed-row"
+                          href={resolve('/teams/[id]', {
+                            id: buildTeamSlug({
+                              id: m.lowSeed.teamId,
+                              city: m.lowSeed.city,
+                              name: m.lowSeed.name,
+                            }),
+                          })}
+                        >
+                          <span class="seed-num tabular-nums">
+                            #{m.lowSeed.seed}
+                          </span>
+                          {#if m.lowSeed.logoUrl}
+                            <TeamLogo
+                              src={m.lowSeed.logoUrl}
+                              name={m.lowSeed.abbreviation}
+                              size="sm"
+                            />
+                          {/if}
+                          <span class="seed-name">
+                            {m.lowSeed.abbreviation}
+                          </span>
+                          <span class="seed-rec tabular-nums">
+                            {m.lowSeed.wins}-{m.lowSeed.losses}
+                          </span>
+                        </a>
+                      {:else}
+                        <div class="seed-row seed-row--tbd">
+                          <span>{m.lowSeedLabel}</span>
+                        </div>
+                      {/if}
+                    </div>
+                  </article>
+                </div>
+              {/each}
+            </div>
+          </div>
+
+          <div class="tree-col tree-col--sf-left">
+            <h3 class="tree-col__title">Semis Oeste</h3>
+            <div class="tree-slots tree-slots--2">
+              {#each bracket.west.conferenceSemis as m (m.id)}
+                <div class="tree-node tree-node--both-left">
+                  <article class="matchup-card">
+                    <div class="matchup-card__teams">
+                      <div class="seed-row seed-row--tbd">
+                        <span>{m.highSeedLabel}</span>
+                      </div>
+                      <div class="seed-row seed-row--tbd">
+                        <span>{m.lowSeedLabel}</span>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+              {/each}
+            </div>
+          </div>
+
+          <div class="tree-col tree-col--cf-left">
+            <h3 class="tree-col__title">Final Oeste</h3>
+            <div class="tree-slots tree-slots--1">
+              <div class="tree-node tree-node--both-left">
+                <article class="matchup-card matchup-card--accent">
+                  <div class="matchup-card__teams">
+                    <div class="seed-row seed-row--tbd">
+                      <span>{bracket.west.conferenceFinals.highSeedLabel}</span>
+                    </div>
+                    <div class="seed-row seed-row--tbd">
+                      <span>{bracket.west.conferenceFinals.lowSeedLabel}</span>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <div class="tree-col tree-col--finals">
+            <h3 class="tree-col__title">Finales NBA</h3>
+            <div class="tree-slots tree-slots--1">
+              <article class="matchup-card matchup-card--finals">
+                <div class="finals-trophy">
+                  <Trophy size={22} strokeWidth={2.2} aria-hidden="true" />
+                  <span>LARRY O'BRIEN</span>
+                </div>
+                <div class="matchup-card__teams">
+                  <div class="seed-row seed-row--tbd">
+                    <span>{bracket.finals.lowSeedLabel}</span>
+                  </div>
+                  <div class="seed-row seed-row--tbd">
+                    <span>{bracket.finals.highSeedLabel}</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div class="tree-col tree-col--cf-right">
+            <h3 class="tree-col__title">Final Este</h3>
+            <div class="tree-slots tree-slots--1">
+              <div class="tree-node tree-node--both-right">
+                <article class="matchup-card matchup-card--accent">
+                  <div class="matchup-card__teams">
+                    <div class="seed-row seed-row--tbd">
+                      <span>{bracket.east.conferenceFinals.highSeedLabel}</span>
+                    </div>
+                    <div class="seed-row seed-row--tbd">
+                      <span>{bracket.east.conferenceFinals.lowSeedLabel}</span>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <div class="tree-col tree-col--sf-right">
+            <h3 class="tree-col__title">Semis Este</h3>
+            <div class="tree-slots tree-slots--2">
+              {#each bracket.east.conferenceSemis as m (m.id)}
+                <div class="tree-node tree-node--both-right">
+                  <article class="matchup-card">
+                    <div class="matchup-card__teams">
+                      <div class="seed-row seed-row--tbd">
+                        <span>{m.highSeedLabel}</span>
+                      </div>
+                      <div class="seed-row seed-row--tbd">
+                        <span>{m.lowSeedLabel}</span>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+              {/each}
+            </div>
+          </div>
+
+          <div class="tree-col tree-col--r1-right">
+            <h3 class="tree-col__title">Este · 1.ª Ronda</h3>
+            <div class="tree-slots tree-slots--4">
+              {#each bracket.east.firstRound as m (m.id)}
+                <div class="tree-node tree-node--left">
+                  <article class="matchup-card">
+                    <div class="matchup-card__teams">
+                      {#if m.highSeed}
+                        <a
+                          class="seed-row"
+                          href={resolve('/teams/[id]', {
+                            id: buildTeamSlug({
+                              id: m.highSeed.teamId,
+                              city: m.highSeed.city,
+                              name: m.highSeed.name,
+                            }),
+                          })}
+                        >
+                          <span class="seed-num tabular-nums">
+                            #{m.highSeed.seed}
+                          </span>
+                          {#if m.highSeed.logoUrl}
+                            <TeamLogo
+                              src={m.highSeed.logoUrl}
+                              name={m.highSeed.abbreviation}
+                              size="sm"
+                            />
+                          {/if}
+                          <span class="seed-name">
+                            {m.highSeed.abbreviation}
+                          </span>
+                          <span class="seed-rec tabular-nums">
+                            {m.highSeed.wins}-{m.highSeed.losses}
+                          </span>
+                        </a>
+                      {:else}
+                        <div class="seed-row seed-row--tbd">
+                          <span>{m.highSeedLabel}</span>
+                        </div>
+                      {/if}
+                      {#if m.lowSeed}
+                        <a
+                          class="seed-row"
+                          href={resolve('/teams/[id]', {
+                            id: buildTeamSlug({
+                              id: m.lowSeed.teamId,
+                              city: m.lowSeed.city,
+                              name: m.lowSeed.name,
+                            }),
+                          })}
+                        >
+                          <span class="seed-num tabular-nums">
+                            #{m.lowSeed.seed}
+                          </span>
+                          {#if m.lowSeed.logoUrl}
+                            <TeamLogo
+                              src={m.lowSeed.logoUrl}
+                              name={m.lowSeed.abbreviation}
+                              size="sm"
+                            />
+                          {/if}
+                          <span class="seed-name">
+                            {m.lowSeed.abbreviation}
+                          </span>
+                          <span class="seed-rec tabular-nums">
+                            {m.lowSeed.wins}-{m.lowSeed.losses}
+                          </span>
+                        </a>
+                      {:else}
+                        <div class="seed-row seed-row--tbd">
+                          <span>{m.lowSeedLabel}</span>
+                        </div>
+                      {/if}
+                    </div>
+                  </article>
+                </div>
+              {/each}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="mobile-bracket">
+        <div
+          class="segmented segmented--two"
+          role="tablist"
+          aria-label="Conferencia del cuadro"
+        >
+          <button
+            type="button"
+            role="tab"
+            class="segmented__btn"
+            class:segmented__btn--active={mobileBracketConf === 'West'}
+            aria-selected={mobileBracketConf === 'West'}
+            onclick={() => (mobileBracketConf = 'West')}
+          >
+            Conferencia Oeste
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="segmented__btn"
+            class:segmented__btn--active={mobileBracketConf === 'East'}
+            aria-selected={mobileBracketConf === 'East'}
+            onclick={() => (mobileBracketConf = 'East')}
+          >
+            Conferencia Este
+          </button>
+        </div>
+
+        {#if activeMobileConf}
+          <section
+            class="bracket-panel"
+            aria-label={`Play-In ${mobileBracketConf === 'West' ? 'Oeste' : 'Este'}`}
+          >
+            <h2 class="bracket-panel__title">
+              Play-In · {mobileBracketConf === 'West' ? 'Oeste' : 'Este'}
+            </h2>
+            <div class="mobile-playin-list">
+              {#each activeMobileConf.playInMatchups as m (m.id)}
+                <article class="matchup-card">
+                  <span class="matchup-card__label">{m.label}</span>
+                  <div class="matchup-card__teams">
+                    {#if m.highSeed}
+                      <a
+                        class="seed-row"
+                        href={resolve('/teams/[id]', {
+                          id: buildTeamSlug({
+                            id: m.highSeed.teamId,
+                            city: m.highSeed.city,
+                            name: m.highSeed.name,
+                          }),
+                        })}
+                      >
+                        <span class="seed-num tabular-nums">
+                          #{m.highSeed.seed}
+                        </span>
+                        {#if m.highSeed.logoUrl}
+                          <TeamLogo
+                            src={m.highSeed.logoUrl}
+                            name={m.highSeed.abbreviation}
+                            size="sm"
+                          />
+                        {/if}
+                        <span class="seed-name">
+                          {m.highSeed.city}
+                          {m.highSeed.name}
+                        </span>
+                        <span class="seed-rec tabular-nums">
+                          {m.highSeed.wins}-{m.highSeed.losses}
+                        </span>
+                      </a>
+                    {:else}
+                      <div class="seed-row seed-row--tbd">
+                        <span>{m.highSeedLabel}</span>
+                      </div>
+                    {/if}
+                    {#if m.lowSeed}
+                      <a
+                        class="seed-row"
+                        href={resolve('/teams/[id]', {
+                          id: buildTeamSlug({
+                            id: m.lowSeed.teamId,
+                            city: m.lowSeed.city,
+                            name: m.lowSeed.name,
+                          }),
+                        })}
+                      >
+                        <span class="seed-num tabular-nums">
+                          #{m.lowSeed.seed}
+                        </span>
+                        {#if m.lowSeed.logoUrl}
+                          <TeamLogo
+                            src={m.lowSeed.logoUrl}
+                            name={m.lowSeed.abbreviation}
+                            size="sm"
+                          />
+                        {/if}
+                        <span class="seed-name">
+                          {m.lowSeed.city}
+                          {m.lowSeed.name}
+                        </span>
+                        <span class="seed-rec tabular-nums">
+                          {m.lowSeed.wins}-{m.lowSeed.losses}
+                        </span>
+                      </a>
+                    {:else}
+                      <div class="seed-row seed-row--tbd">
+                        <span>{m.lowSeedLabel}</span>
+                      </div>
+                    {/if}
+                  </div>
+                </article>
+              {/each}
+            </div>
+          </section>
+
+          <section
+            class="bracket-panel"
+            aria-label={`Playoffs ${mobileBracketConf === 'West' ? 'Oeste' : 'Este'}`}
+          >
+            <h2 class="bracket-panel__title">
+              Playoffs · {mobileBracketConf === 'West' ? 'Oeste' : 'Este'}
+            </h2>
+            <div class="mobile-conf-tree">
+              <div class="tree-col">
+                <h3 class="tree-col__title">1.ª Ronda</h3>
+                <div class="tree-slots">
+                  {#each activeMobileConf.firstRound as m (m.id)}
+                    <div class="tree-node tree-node--right">
+                      <article class="matchup-card">
+                        <div class="matchup-card__teams">
+                          {#if m.highSeed}
+                            <a
+                              class="seed-row"
+                              href={resolve('/teams/[id]', {
+                                id: buildTeamSlug({
+                                  id: m.highSeed.teamId,
+                                  city: m.highSeed.city,
+                                  name: m.highSeed.name,
+                                }),
+                              })}
+                            >
+                              <span class="seed-num tabular-nums">
+                                #{m.highSeed.seed}
+                              </span>
+                              {#if m.highSeed.logoUrl}
+                                <TeamLogo
+                                  src={m.highSeed.logoUrl}
+                                  name={m.highSeed.abbreviation}
+                                  size="sm"
+                                />
+                              {/if}
+                              <span class="seed-name">
+                                {m.highSeed.abbreviation}
+                              </span>
+                            </a>
+                          {:else}
+                            <div class="seed-row seed-row--tbd">
+                              <span>{m.highSeedLabel}</span>
+                            </div>
+                          {/if}
+                          {#if m.lowSeed}
+                            <a
+                              class="seed-row"
+                              href={resolve('/teams/[id]', {
+                                id: buildTeamSlug({
+                                  id: m.lowSeed.teamId,
+                                  city: m.lowSeed.city,
+                                  name: m.lowSeed.name,
+                                }),
+                              })}
+                            >
+                              <span class="seed-num tabular-nums">
+                                #{m.lowSeed.seed}
+                              </span>
+                              {#if m.lowSeed.logoUrl}
+                                <TeamLogo
+                                  src={m.lowSeed.logoUrl}
+                                  name={m.lowSeed.abbreviation}
+                                  size="sm"
+                                />
+                              {/if}
+                              <span class="seed-name">
+                                {m.lowSeed.abbreviation}
+                              </span>
+                            </a>
+                          {:else}
+                            <div class="seed-row seed-row--tbd">
+                              <span>{m.lowSeedLabel}</span>
+                            </div>
+                          {/if}
+                        </div>
+                      </article>
+                    </div>
+                  {/each}
+                </div>
+              </div>
+
+              <div class="tree-col">
+                <h3 class="tree-col__title">Semis</h3>
+                <div class="tree-slots">
+                  {#each activeMobileConf.conferenceSemis as m (m.id)}
+                    <div class="tree-node tree-node--both-left">
+                      <article class="matchup-card">
+                        <div class="matchup-card__teams">
+                          <div class="seed-row seed-row--tbd">
+                            <span>{m.highSeedLabel}</span>
+                          </div>
+                          <div class="seed-row seed-row--tbd">
+                            <span>{m.lowSeedLabel}</span>
+                          </div>
+                        </div>
+                      </article>
+                    </div>
+                  {/each}
+                </div>
+              </div>
+
+              <div class="tree-col">
+                <h3 class="tree-col__title">Final</h3>
+                <div class="tree-slots">
+                  <div class="tree-node tree-node--left">
+                    <article class="matchup-card matchup-card--accent">
+                      <div class="matchup-card__teams">
+                        <div class="seed-row seed-row--tbd">
+                          <span>
+                            {activeMobileConf.conferenceFinals.highSeedLabel}
+                          </span>
+                        </div>
+                        <div class="seed-row seed-row--tbd">
+                          <span>
+                            {activeMobileConf.conferenceFinals.lowSeedLabel}
+                          </span>
+                        </div>
+                      </div>
+                    </article>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        {/if}
+
+        <article class="matchup-card matchup-card--finals">
+          <div class="finals-trophy">
+            <Trophy size={20} strokeWidth={2.2} aria-hidden="true" />
+            <span>FINALES NBA</span>
+          </div>
+          <div class="matchup-card__teams">
+            <div class="seed-row seed-row--tbd">
+              <span>{bracket.finals.lowSeedLabel}</span>
+            </div>
+            <div class="seed-row seed-row--tbd">
+              <span>{bracket.finals.highSeedLabel}</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  {:else}
+    {#if data.standings.east.length === 0 && data.standings.west.length === 0}
+      <EmptyState
+        title="Sin posiciones disponibles"
+        description="Todavía no hay equipos registrados para calcular la tabla de posiciones."
+      />
+    {:else}
+      <section class="table-card" aria-label={tableData.title}>
+        <div class="table-card__header">
+          <h2 class="table-card__title">{tableData.title}</h2>
+          <span class="table-card__count tabular-nums">
+            {tableData.rows.length} equipos
+          </span>
+        </div>
+
+        <div class="mobile-standings">
+          {#each tableData.rows as row (row.teamId)}
+            <a
+              class="mobile-row"
+              class:is-cup-winner={row.isNbaCupWinner}
+              href={resolve('/teams/[id]', {
+                id: buildTeamSlug({
+                  id: row.teamId,
+                  city: row.city,
+                  name: row.name,
+                }),
+              })}
+            >
+              <span
+                class="mobile-rank tabular-nums"
+                class:mobile-rank--playoff={!tableData.isCombined &&
+                  row.rank <= 6}
+                class:mobile-rank--playin={!tableData.isCombined &&
+                  row.rank >= 7 &&
+                  row.rank <= 10}
               >
-                <button
-                  type="button"
-                  class="sort-btn"
-                  class:sort-btn--active={sortKey === 'rank'}
-                  onclick={() => toggleSort('rank')}
-                >
-                  <span>#</span>
-                  {#if sortKey === 'rank'}
-                    {#if sortDir === 'desc'}<ArrowDown
-                        size={11}
-                        aria-hidden="true"
-                      />{:else}<ArrowUp size={11} aria-hidden="true" />{/if}
+                {row.rank}
+              </span>
+
+              <TeamLogo src={row.logoUrl} name={row.name} size="md" />
+
+              <div class="mobile-row__content">
+                <div class="mobile-row__title">
+                  <span class="mobile-row__name">{row.city} {row.name}</span>
+                  {#if tableData.isCombined}
+                    <span class="mobile-row__conf">
+                      {row.conference === 'East' ? 'E' : 'O'}
+                    </span>
                   {/if}
-                </button>
-              </th>
-              <th
-                scope="col"
-                class="col-team"
-                aria-sort={sortKey === 'team'
-                  ? sortDir === 'asc'
-                    ? 'ascending'
-                    : 'descending'
-                  : 'none'}
-              >
-                <button
-                  type="button"
-                  class="sort-btn sort-btn--left"
-                  class:sort-btn--active={sortKey === 'team'}
-                  onclick={() => toggleSort('team')}
-                >
-                  <span>Equipo</span>
-                  {#if sortKey === 'team'}
-                    {#if sortDir === 'desc'}<ArrowDown
-                        size={11}
-                        aria-hidden="true"
-                      />{:else}<ArrowUp size={11} aria-hidden="true" />{/if}
+                  {#if row.isNbaCupWinner}
+                    <span class="cup-badge" title="Campeón NBA Cup">
+                      <Trophy size={10} strokeWidth={2.5} aria-hidden="true" />
+                      <span>NBA CUP</span>
+                    </span>
                   {/if}
-                </button>
-              </th>
-              {#if tableData.isCombined}
-                <th scope="col" class="col-conf" title="Conferencia">CONF</th>
-              {/if}
-              {#each [{ key: 'gamesBehind', label: 'DJ', cls: 'col-stat col-dj-head', title: 'Diferencia de juegos respecto al líder' }, { key: 'wins', label: 'PG', cls: 'col-stat', title: 'Partidos ganados' }, { key: 'losses', label: 'PP', cls: 'col-stat', title: 'Partidos perdidos' }, { key: 'winPct', label: '%', cls: 'col-stat', title: 'Porcentaje de victorias' }, { key: 'lastTen', label: 'U10', cls: 'col-record', title: 'Últimos 10 partidos (L10)' }, { key: 'streak', label: 'RAC', cls: 'col-stat', title: 'Racha actual' }, { key: 'played', label: 'PJ', cls: 'col-stat', title: 'Partidos jugados' }, { key: 'homeRecord', label: 'LOC', cls: 'col-record', title: 'Récord como local' }, { key: 'awayRecord', label: 'VIS', cls: 'col-record', title: 'Récord como visitante' }] as col (col.key)}
+                </div>
+
+                <div class="mobile-stats tabular-nums">
+                  <div class="mobile-stat mobile-stat--dj">
+                    <span
+                      class="mobile-stat__val col-dj"
+                      class:dj-leader={row.gamesBehind === 0}
+                    >
+                      {formatGamesBehind(row.gamesBehind)}
+                    </span>
+                    <span class="mobile-stat__lbl col-dj-lbl">DJ</span>
+                  </div>
+                  <div class="mobile-stat">
+                    <span class="mobile-stat__val mobile-stat__val--strong">
+                      {row.wins}-{row.losses}
+                    </span>
+                    <span class="mobile-stat__lbl">PG-PP</span>
+                  </div>
+                  <div class="mobile-stat">
+                    <span class="mobile-stat__val">
+                      {formatWinPct(row.winPct)}
+                    </span>
+                    <span class="mobile-stat__lbl">%</span>
+                  </div>
+                  <div class="mobile-stat">
+                    <span class="mobile-stat__val">{row.lastTen}</span>
+                    <span class="mobile-stat__lbl">U10</span>
+                  </div>
+                  <div class="mobile-stat">
+                    <span
+                      class="mobile-stat__val"
+                      class:streak-win={row.streak?.startsWith('W')}
+                      class:streak-loss={row.streak?.startsWith('L')}
+                    >
+                      {formatStreak(row.streak)}
+                    </span>
+                    <span class="mobile-stat__lbl">RAC</span>
+                  </div>
+                  <div class="mobile-stat">
+                    <span class="mobile-stat__val">{row.homeRecord}</span>
+                    <span class="mobile-stat__lbl">LOC</span>
+                  </div>
+                  <div class="mobile-stat">
+                    <span class="mobile-stat__val">{row.awayRecord}</span>
+                    <span class="mobile-stat__lbl">VIS</span>
+                  </div>
+                </div>
+              </div>
+            </a>
+          {/each}
+        </div>
+
+        <div class="table-wrap">
+          <table class="standings-table tabular-nums">
+            <thead>
+              <tr>
                 <th
                   scope="col"
-                  class={col.cls}
-                  title={col.title}
-                  aria-sort={sortKey === col.key
+                  class="col-rank"
+                  aria-sort={sortKey === 'rank'
                     ? sortDir === 'asc'
                       ? 'ascending'
                       : 'descending'
@@ -449,11 +1091,11 @@
                   <button
                     type="button"
                     class="sort-btn"
-                    class:sort-btn--active={sortKey === col.key}
-                    onclick={() => toggleSort(col.key as SortKey)}
+                    class:sort-btn--active={sortKey === 'rank'}
+                    onclick={() => toggleSort('rank')}
                   >
-                    <span>{col.label}</span>
-                    {#if sortKey === col.key}
+                    <span>#</span>
+                    {#if sortKey === 'rank'}
                       {#if sortDir === 'desc'}<ArrowDown
                           size={11}
                           aria-hidden="true"
@@ -461,195 +1103,255 @@
                     {/if}
                   </button>
                 </th>
-              {/each}
-            </tr>
-          </thead>
-          <tbody>
-            {#each tableData.rows as row (row.teamId)}
-              <tr
-                class:zone-playoff={!tableData.isCombined && row.rank <= 6}
-                class:zone-playin={!tableData.isCombined &&
-                  row.rank >= 7 &&
-                  row.rank <= 10}
-                class:is-cup-winner={row.isNbaCupWinner}
-              >
-                <td class="col-rank">{row.rank}</td>
-                <td class="col-team">
-                  <a
-                    class="team-link"
-                    href={resolve('/teams/[id]', {
-                      id: buildTeamSlug({
-                        id: row.teamId,
-                        city: row.city,
-                        name: row.name,
-                      }),
-                    })}
-                  >
-                    <TeamLogo
-                      src={row.logoUrl}
-                      name={row.abbreviation}
-                      size="sm"
-                    />
-                    <span class="team-link__name">{row.city} {row.name}</span>
-                    {#if row.isNbaCupWinner}
-                      <span class="cup-badge" title="Campeón NBA Cup">
-                        <Trophy
-                          size={11}
-                          strokeWidth={2.5}
-                          aria-hidden="true"
-                        />
-                        <span>NBA CUP</span>
-                      </span>
-                    {/if}
-                  </a>
-                </td>
-                {#if tableData.isCombined}
-                  <td class="col-conf">
-                    {row.conference === 'East' ? 'E' : 'O'}
-                  </td>
-                {/if}
-                <td class="col-dj" class:dj-leader={row.gamesBehind === 0}>
-                  {formatGamesBehind(row.gamesBehind)}
-                </td>
-                <td class="col-strong">{row.wins}</td>
-                <td>{row.losses}</td>
-                <td>{formatWinPct(row.winPct)}</td>
-                <td class="col-record">{row.lastTen}</td>
-                <td
-                  class="col-stat"
-                  class:streak-win={row.streak?.startsWith('W')}
-                  class:streak-loss={row.streak?.startsWith('L')}
+                <th
+                  scope="col"
+                  class="col-team"
+                  aria-sort={sortKey === 'team'
+                    ? sortDir === 'asc'
+                      ? 'ascending'
+                      : 'descending'
+                    : 'none'}
                 >
-                  {formatStreak(row.streak)}
-                </td>
-                <td>{row.played}</td>
-                <td class="col-record">{row.homeRecord}</td>
-                <td class="col-record">{row.awayRecord}</td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <footer class="standings-legend" aria-label="Referencias de clasificación">
-      {#if !tableData.isCombined}
-        <span class="legend-item">
-          <span class="legend-dot legend-dot--playoff" aria-hidden="true"
-          ></span>
-          1–6 Playoffs directos
-        </span>
-        <span class="legend-item">
-          <span class="legend-dot legend-dot--playin" aria-hidden="true"></span>
-          7–10 Play-In
-        </span>
-      {/if}
-      <span class="legend-item">
-        <span class="cup-badge">
-          <Trophy size={11} strokeWidth={2.5} aria-hidden="true" />
-          <span>NBA CUP</span>
-        </span>
-        Campeón vigente
-      </span>
-    </footer>
-
-    {#if conferenceDivisions.length > 0}
-      <section class="divisions-section" aria-labelledby="divisions-heading">
-        <header class="divisions-section__header">
-          <h2 id="divisions-heading" class="divisions-section__title">
-            Divisiones · {view === 'East'
-              ? 'Conferencia Este'
-              : 'Conferencia Oeste'}
-          </h2>
-        </header>
-
-        <div class="divisions-grid">
-          {#each conferenceDivisions as division (division.name)}
-            <section
-              class="division-card"
-              aria-labelledby={`div-${division.name}`}
-            >
-              <header class="division-card__header">
-                <h3 id={`div-${division.name}`} class="division-card__title">
-                  {division.name}
-                </h3>
-                <span class="division-card__conf">
-                  {view === 'East' ? 'Este' : 'Oeste'}
-                </span>
-              </header>
-
-              <ul class="division-card__list">
-                {#each division.teams as team, index (team.id)}
-                  {@const standing = standingByTeamId.get(team.id)}
-                  {@const streak = standing?.streak ?? '—'}
-                  <li>
-                    <a
-                      class="div-team-card"
-                      href={resolve('/teams/[id]', { id: buildTeamSlug(team) })}
+                  <button
+                    type="button"
+                    class="sort-btn sort-btn--left"
+                    class:sort-btn--active={sortKey === 'team'}
+                    onclick={() => toggleSort('team')}
+                  >
+                    <span>Equipo</span>
+                    {#if sortKey === 'team'}
+                      {#if sortDir === 'desc'}<ArrowDown
+                          size={11}
+                          aria-hidden="true"
+                        />{:else}<ArrowUp size={11} aria-hidden="true" />{/if}
+                    {/if}
+                  </button>
+                </th>
+                {#if tableData.isCombined}
+                  <th scope="col" class="col-conf" title="Conferencia">CONF</th>
+                {/if}
+                {#each [{ key: 'gamesBehind', label: 'DJ', cls: 'col-stat col-dj-head', title: 'Diferencia de juegos respecto al líder' }, { key: 'wins', label: 'PG', cls: 'col-stat', title: 'Partidos ganados' }, { key: 'losses', label: 'PP', cls: 'col-stat', title: 'Partidos perdidos' }, { key: 'winPct', label: '%', cls: 'col-stat', title: 'Porcentaje de victorias' }, { key: 'lastTen', label: 'U10', cls: 'col-record', title: 'Últimos 10 partidos (L10)' }, { key: 'streak', label: 'RAC', cls: 'col-stat', title: 'Racha actual' }, { key: 'played', label: 'PJ', cls: 'col-stat', title: 'Partidos jugados' }, { key: 'homeRecord', label: 'LOC', cls: 'col-record', title: 'Récord como local' }, { key: 'awayRecord', label: 'VIS', cls: 'col-record', title: 'Récord como visitante' }] as col (col.key)}
+                  <th
+                    scope="col"
+                    class={col.cls}
+                    title={col.title}
+                    aria-sort={sortKey === col.key
+                      ? sortDir === 'asc'
+                        ? 'ascending'
+                        : 'descending'
+                      : 'none'}
+                  >
+                    <button
+                      type="button"
+                      class="sort-btn"
+                      class:sort-btn--active={sortKey === col.key}
+                      onclick={() => toggleSort(col.key as SortKey)}
                     >
-                      <span
-                        class="div-team-card__rank tabular-nums"
-                        class:leader={index === 0}
-                      >
-                        {index + 1}
-                      </span>
-                      <TeamLogo
-                        src={team.logoUrl}
-                        name={team.abbreviation}
-                        size="md"
-                      />
-                      <div class="div-team-card__body">
-                        <span class="div-team-card__name">
-                          {team.city}
-                          {team.name}
-                        </span>
-                        <div class="div-team-card__stats tabular-nums">
-                          <div class="div-stat">
-                            <span class="div-stat__val div-stat__val--strong">
-                              {standing
-                                ? `${standing.wins}-${standing.losses}`
-                                : '—'}
-                            </span>
-                            <span class="div-stat__lbl">PG-PP</span>
-                          </div>
-                          <div class="div-stat">
-                            <span class="div-stat__val">
-                              {formatWinPct(standing?.winPct ?? 0)}
-                            </span>
-                            <span class="div-stat__lbl">%</span>
-                          </div>
-                          <div class="div-stat">
-                            <span class="div-stat__val">
-                              {standing?.lastTen ?? '—'}
-                            </span>
-                            <span class="div-stat__lbl">U10</span>
-                          </div>
-                          <div class="div-stat">
-                            <span
-                              class="div-stat__val"
-                              class:win={streak.startsWith('W')}
-                              class:loss={streak.startsWith('L')}
-                            >
-                              {streak}
-                            </span>
-                            <span class="div-stat__lbl">RAC</span>
-                          </div>
-                          <div class="div-stat">
-                            <span class="div-stat__val">
-                              {standing?.homeRecord ?? '—'}
-                            </span>
-                            <span class="div-stat__lbl">LOC</span>
-                          </div>
-                        </div>
-                      </div>
-                    </a>
-                  </li>
+                      <span>{col.label}</span>
+                      {#if sortKey === col.key}
+                        {#if sortDir === 'desc'}<ArrowDown
+                            size={11}
+                            aria-hidden="true"
+                          />{:else}<ArrowUp size={11} aria-hidden="true" />{/if}
+                      {/if}
+                    </button>
+                  </th>
                 {/each}
-              </ul>
-            </section>
-          {/each}
+              </tr>
+            </thead>
+            <tbody>
+              {#each tableData.rows as row (row.teamId)}
+                <tr
+                  class:zone-playoff={!tableData.isCombined && row.rank <= 6}
+                  class:zone-playin={!tableData.isCombined &&
+                    row.rank >= 7 &&
+                    row.rank <= 10}
+                  class:is-cup-winner={row.isNbaCupWinner}
+                >
+                  <td class="col-rank">{row.rank}</td>
+                  <td class="col-team">
+                    <a
+                      class="team-link"
+                      href={resolve('/teams/[id]', {
+                        id: buildTeamSlug({
+                          id: row.teamId,
+                          city: row.city,
+                          name: row.name,
+                        }),
+                      })}
+                    >
+                      <TeamLogo
+                        src={row.logoUrl}
+                        name={row.abbreviation}
+                        size="sm"
+                      />
+                      <span class="team-link__name">{row.city} {row.name}</span>
+                      {#if row.isNbaCupWinner}
+                        <span class="cup-badge" title="Campeón NBA Cup">
+                          <Trophy
+                            size={11}
+                            strokeWidth={2.5}
+                            aria-hidden="true"
+                          />
+                          <span>NBA CUP</span>
+                        </span>
+                      {/if}
+                    </a>
+                  </td>
+                  {#if tableData.isCombined}
+                    <td class="col-conf">
+                      {row.conference === 'East' ? 'E' : 'O'}
+                    </td>
+                  {/if}
+                  <td class="col-dj" class:dj-leader={row.gamesBehind === 0}>
+                    {formatGamesBehind(row.gamesBehind)}
+                  </td>
+                  <td class="col-strong">{row.wins}</td>
+                  <td>{row.losses}</td>
+                  <td>{formatWinPct(row.winPct)}</td>
+                  <td class="col-record">{row.lastTen}</td>
+                  <td
+                    class="col-stat"
+                    class:streak-win={row.streak?.startsWith('W')}
+                    class:streak-loss={row.streak?.startsWith('L')}
+                  >
+                    {formatStreak(row.streak)}
+                  </td>
+                  <td>{row.played}</td>
+                  <td class="col-record">{row.homeRecord}</td>
+                  <td class="col-record">{row.awayRecord}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
         </div>
       </section>
+
+      <footer
+        class="standings-legend"
+        aria-label="Referencias de clasificación"
+      >
+        {#if !tableData.isCombined}
+          <span class="legend-item">
+            <span class="legend-dot legend-dot--playoff" aria-hidden="true"
+            ></span>
+            1–6 Playoffs directos
+          </span>
+          <span class="legend-item">
+            <span class="legend-dot legend-dot--playin" aria-hidden="true"
+            ></span>
+            7–10 Play-In
+          </span>
+        {/if}
+        <span class="legend-item">
+          <span class="cup-badge">
+            <Trophy size={11} strokeWidth={2.5} aria-hidden="true" />
+            <span>NBA CUP</span>
+          </span>
+          Campeón vigente
+        </span>
+      </footer>
+
+      {#if conferenceDivisions.length > 0}
+        <section class="divisions-section" aria-labelledby="divisions-heading">
+          <header class="divisions-section__header">
+            <h2 id="divisions-heading" class="divisions-section__title">
+              Divisiones · {view === 'East'
+                ? 'Conferencia Este'
+                : 'Conferencia Oeste'}
+            </h2>
+          </header>
+
+          <div class="divisions-grid">
+            {#each conferenceDivisions as division (division.name)}
+              <section
+                class="division-card"
+                aria-labelledby={`div-${division.name}`}
+              >
+                <header class="division-card__header">
+                  <h3 id={`div-${division.name}`} class="division-card__title">
+                    {division.name}
+                  </h3>
+                  <span class="division-card__conf">
+                    {view === 'East' ? 'Este' : 'Oeste'}
+                  </span>
+                </header>
+
+                <ul class="division-card__list">
+                  {#each division.teams as team, index (team.id)}
+                    {@const standing = standingByTeamId.get(team.id)}
+                    {@const streak = standing?.streak ?? '—'}
+                    <li>
+                      <a
+                        class="div-team-card"
+                        href={resolve('/teams/[id]', {
+                          id: buildTeamSlug(team),
+                        })}
+                      >
+                        <span
+                          class="div-team-card__rank tabular-nums"
+                          class:leader={index === 0}
+                        >
+                          {index + 1}
+                        </span>
+                        <TeamLogo
+                          src={team.logoUrl}
+                          name={team.abbreviation}
+                          size="md"
+                        />
+                        <div class="div-team-card__body">
+                          <span class="div-team-card__name">
+                            {team.city}
+                            {team.name}
+                          </span>
+                          <div class="div-team-card__stats tabular-nums">
+                            <div class="div-stat">
+                              <span class="div-stat__val div-stat__val--strong">
+                                {standing
+                                  ? `${standing.wins}-${standing.losses}`
+                                  : '—'}
+                              </span>
+                              <span class="div-stat__lbl">PG-PP</span>
+                            </div>
+                            <div class="div-stat">
+                              <span class="div-stat__val">
+                                {formatWinPct(standing?.winPct ?? 0)}
+                              </span>
+                              <span class="div-stat__lbl">%</span>
+                            </div>
+                            <div class="div-stat">
+                              <span class="div-stat__val">
+                                {standing?.lastTen ?? '—'}
+                              </span>
+                              <span class="div-stat__lbl">U10</span>
+                            </div>
+                            <div class="div-stat">
+                              <span
+                                class="div-stat__val"
+                                class:win={streak.startsWith('W')}
+                                class:loss={streak.startsWith('L')}
+                              >
+                                {streak}
+                              </span>
+                              <span class="div-stat__lbl">RAC</span>
+                            </div>
+                            <div class="div-stat">
+                              <span class="div-stat__val">
+                                {standing?.homeRecord ?? '—'}
+                              </span>
+                              <span class="div-stat__lbl">LOC</span>
+                            </div>
+                          </div>
+                        </div>
+                      </a>
+                    </li>
+                  {/each}
+                </ul>
+              </section>
+            {/each}
+          </div>
+        </section>
+      {/if}
     {/if}
   {/if}
 </section>
@@ -659,6 +1361,421 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
+  }
+
+  .standings-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .playoffs-shell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .playoffs-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+  }
+
+  .playoffs-banner__badge {
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background-color: rgba(37, 99, 235, 0.2);
+    color: #93c5fd;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .playoffs-banner__badge--active {
+    background-color: rgba(245, 158, 11, 0.22);
+    color: var(--color-highlight);
+  }
+
+  .playoffs-banner__text {
+    font-size: 0.84rem;
+    color: var(--color-text);
+  }
+
+  .playin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--space-4);
+  }
+
+  .playin-tree {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .playin-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .tree-shell {
+    overflow-x: auto;
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+  }
+
+  .tree-bracket {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.5rem;
+    width: 100%;
+    align-items: stretch;
+  }
+
+  @media (max-width: 960px) {
+    .tree-bracket {
+      min-width: 840px;
+    }
+  }
+
+  .tree-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .tree-col__title {
+    margin: 0;
+    text-align: center;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-highlight);
+    white-space: nowrap;
+  }
+
+  .tree-slots {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    gap: 0.45rem;
+  }
+
+  .tree-node {
+    position: relative;
+    min-width: 0;
+  }
+
+  .tree-bracket .matchup-card {
+    padding: 0.25rem;
+    gap: 0.2rem;
+  }
+
+  .tree-bracket .seed-row {
+    gap: 0.22rem;
+    padding: 0.22rem 0.25rem;
+    font-size: 0.69rem;
+  }
+
+  .tree-bracket .seed-num {
+    min-width: 1.05rem;
+    font-size: 0.64rem;
+    flex-shrink: 0;
+  }
+
+  .tree-bracket .seed-name {
+    flex: 1 0 auto;
+    overflow: visible;
+    text-overflow: clip;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .tree-bracket .seed-row--tbd span {
+    white-space: normal;
+    line-height: 1.15;
+    font-size: 0.65rem;
+  }
+
+  .tree-bracket .seed-rec {
+    font-size: 0.62rem;
+    flex-shrink: 0;
+  }
+
+  .tree-bracket :global(.team-logo) {
+    width: 16px;
+    height: 16px;
+  }
+
+  .tree-node--right::after,
+  .tree-node--both-left::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -0.5rem;
+    width: 0.5rem;
+    height: 1px;
+    background-color: rgba(148, 163, 184, 0.4);
+  }
+
+  .tree-node--left::before,
+  .tree-node--both-right::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -0.5rem;
+    width: 0.5rem;
+    height: 1px;
+    background-color: rgba(148, 163, 184, 0.4);
+  }
+
+  .tree-node--both-left::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -0.5rem;
+    width: 0.5rem;
+    height: 1px;
+    background-color: rgba(148, 163, 184, 0.4);
+  }
+
+  .tree-node--both-right::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -0.5rem;
+    width: 0.5rem;
+    height: 1px;
+    background-color: rgba(148, 163, 184, 0.4);
+  }
+
+  .matchup-card--accent {
+    border-color: rgba(37, 99, 235, 0.45);
+  }
+
+  .matchup-card--finals {
+    border-color: rgba(245, 158, 11, 0.7);
+    background: linear-gradient(
+      145deg,
+      rgba(245, 158, 11, 0.14),
+      rgba(6, 14, 29, 0.8)
+    );
+  }
+
+  .finals-trophy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding-bottom: 0.35rem;
+    color: var(--color-highlight);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+
+  .mobile-bracket {
+    display: none;
+  }
+
+  .mobile-playin-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .mobile-conf-tree {
+    display: grid;
+    grid-template-columns: 1.15fr 0.95fr 0.9fr;
+    gap: 0.45rem;
+    align-items: stretch;
+  }
+
+  .mobile-conf-tree .matchup-card {
+    padding: 0.25rem;
+    gap: 0.2rem;
+  }
+
+  .mobile-conf-tree .seed-row {
+    gap: 0.2rem;
+    padding: 0.25rem 0.3rem;
+    font-size: 0.68rem;
+  }
+
+  .mobile-conf-tree .seed-num {
+    min-width: 1rem;
+    font-size: 0.62rem;
+    flex-shrink: 0;
+  }
+
+  .mobile-conf-tree .seed-name {
+    flex: 1 0 auto;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .mobile-conf-tree .seed-row--tbd span {
+    white-space: normal;
+    line-height: 1.15;
+    font-size: 0.62rem;
+  }
+
+  .mobile-conf-tree :global(.team-logo) {
+    width: 15px;
+    height: 15px;
+  }
+
+  @media (max-width: 960px) {
+    .playin-grid,
+    .tree-shell {
+      display: none;
+    }
+
+    .mobile-bracket {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .playin-tree {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .bracket-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+  }
+
+  .bracket-panel--finals {
+    border-color: rgba(245, 158, 11, 0.55);
+    background: linear-gradient(
+      145deg,
+      rgba(245, 158, 11, 0.1),
+      rgba(6, 14, 29, 0.75)
+    );
+  }
+
+  .bracket-panel__title {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-highlight);
+  }
+
+  .matchups-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .matchup-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: rgba(6, 14, 29, 0.45);
+  }
+
+  .matchup-card__label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .matchup-card__teams {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .seed-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background-color: rgba(15, 29, 54, 0.7);
+    color: var(--color-text);
+    text-decoration: none;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+
+  .seed-row:hover:not(.seed-row--tbd) {
+    background-color: rgba(37, 99, 235, 0.22);
+  }
+
+  .seed-row--tbd {
+    color: var(--color-muted);
+    font-style: italic;
+  }
+
+  .seed-num {
+    min-width: 1.75rem;
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--color-highlight);
+  }
+
+  .seed-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .seed-rec {
+    font-size: 0.76rem;
+    color: var(--color-muted);
+  }
+
+  .finals-tbd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--color-text);
+  }
+
+  .finals-vs {
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background-color: rgba(245, 158, 11, 0.2);
+    color: var(--color-highlight);
+    font-size: 0.75rem;
   }
 
   .standings-page__header {
@@ -690,6 +1807,10 @@
     background-color: #060e1d;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
+  }
+
+  .segmented--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .segmented__btn {
