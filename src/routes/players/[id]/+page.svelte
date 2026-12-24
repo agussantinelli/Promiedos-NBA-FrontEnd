@@ -519,7 +519,7 @@
         </h2>
       </div>
 
-      {#if !data.trajectory || (data.trajectory.tenures.length === 0 && data.trajectory.seasonStats.length === 0 && data.trajectory.historicalStints.length === 0)}
+      {#if !data.trajectory || (data.trajectory.tenures.length === 0 && data.trajectory.historicalStints.length === 0)}
         <p class="empty-tab-msg">
           Sin datos de trayectoria registrados para este jugador.
         </p>
@@ -557,50 +557,6 @@
                   </div>
                 </a>
               {/each}
-            </div>
-          </div>
-        {/if}
-
-        {#if data.trajectory.seasonStats.length > 0}
-          <div class="trajectory-block">
-            <h3 class="trajectory-subtitle">
-              Estadísticas por Temporada / Club
-            </h3>
-            <div
-              class="table-wrap"
-              role="region"
-              aria-label="Estadísticas por etapa"
-            >
-              <table class="trajectory-table tabular-nums">
-                <thead>
-                  <tr>
-                    <th scope="col">Temp.</th>
-                    <th scope="col">Equipo</th>
-                    <th scope="col" class="num">PJ</th>
-                    <th scope="col" class="num">PPG</th>
-                    <th scope="col" class="num">RPG</th>
-                    <th scope="col" class="num">APG</th>
-                    <th scope="col" class="num">STK</th>
-                    <th scope="col" class="num">TC%</th>
-                    <th scope="col" class="num">3P%</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {#each data.trajectory.seasonStats as st (`${st.seasonLabel}-${st.team?.id ?? 'none'}`)}
-                    <tr>
-                      <td>{st.seasonLabel}</td>
-                      <td>{st.team?.abbreviation ?? '—'}</td>
-                      <td class="num">{st.gamesPlayed}</td>
-                      <td class="num">{st.ppg.toFixed(1)}</td>
-                      <td class="num">{st.rpg.toFixed(1)}</td>
-                      <td class="num">{st.apg.toFixed(1)}</td>
-                      <td class="num">{st.stocks.toFixed(1)}</td>
-                      <td class="num">{st.fgPct.toFixed(1)}%</td>
-                      <td class="num">{st.fg3Pct.toFixed(1)}%</td>
-                    </tr>
-                  {/each}
-                </tbody>
-              </table>
             </div>
           </div>
         {/if}
@@ -1429,22 +1385,6 @@
     line-height: 1.3;
   }
 
-  .trajectory-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.84rem;
-  }
-
-  .trajectory-table th,
-  .trajectory-table td {
-    padding: var(--space-2) var(--space-3);
-    border-bottom: 1px solid var(--color-border);
-    text-align: left;
-  }
-
-  .trajectory-table .num {
-    text-align: right;
-  }
   .player-detail {
     display: flex;
     flex-direction: column;
