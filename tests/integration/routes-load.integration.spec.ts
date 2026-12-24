@@ -70,7 +70,11 @@ describe('routes load() integration', () => {
       fetch: statsFetch as unknown as typeof fetch,
       url: new URL('http://localhost:5173/stats?metric=stocks'),
     } as never);
-    expect(statsResult).toEqual({ metric: 'stocks', leaders: [{ rank: 1 }] });
+    expect(statsResult).toMatchObject({
+      metric: 'stocks',
+      tab: 'leaders',
+      leaders: [{ rank: 1 }],
+    });
   });
 
   it('rejects invalid numeric id with 400 on team and game detail routes', async () => {

@@ -1,6 +1,9 @@
 import { error } from '@sveltejs/kit';
 import { ApiError } from '$lib/api/client';
-import { fetchStatsLeaders } from '$lib/services/stats-service';
+import {
+  fetchMvpTracker,
+  fetchStatsLeaders,
+} from '$lib/services/stats-service';
 import type { StatsMetric } from '$lib/types/stats';
 import type { PageLoad } from './$types';
 
@@ -19,10 +22,14 @@ export const load: PageLoad = async ({ fetch, url }) => {
   const rawMetric = url.searchParams.get('metric') as StatsMetric | null;
   const metric: StatsMetric =
     rawMetric && VALID_METRICS.has(rawMetric) ? rawMetric : 'ppg';
+  const tab = url.searchParams.get('tab') === 'mvp' ? 'mvp' : 'leaders';
 
   try {
-    const leaders = await fetchStatsLeaders(metric, 25, { fetchFn: fetch });
-    return { metric, leaders };
+    const [leaders, mvpTracker] = await Promise.all([
+      fetchStatsLeaders(metric, 25, { fetchFn: fetch }),
+      fetchMvpTracker(10, { fetchFn: fetch }).catch(() => null),
+    ]);
+    return { metric, tab, leaders, mvpTracker };
   } catch (err) {
     if (err instanceof ApiError) {
       error(err.status, err.message);
