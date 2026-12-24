@@ -16,6 +16,15 @@
   );
 
   const statusInfo = $derived(formatGameStatus(game));
+  const isPostseason = $derived(
+    game.phase === 'PLAY_IN' || game.phase === 'PLAYOFF',
+  );
+  const phaseBadgeText = $derived.by(() => {
+    if (!isPostseason) return null;
+    const base =
+      game.roundLabel ?? (game.phase === 'PLAY_IN' ? 'Play-In' : 'Playoffs');
+    return game.gameNumber ? `${base} · Juego ${game.gameNumber}` : base;
+  });
   const awayWon = $derived(
     game.status === 'final' &&
       game.awayScore !== null &&
@@ -45,9 +54,22 @@
 <a
   class="score-card"
   class:score-card--live={game.status === 'live'}
+  class:score-card--playoff={isPostseason}
+  class:score-card--elimination={Boolean(game.isElimination)}
   href={resolve('/games/[id]', { id: buildGameSlug(game) })}
   aria-label={`${game.awayTeam.city} ${game.awayTeam.name} vs ${game.homeTeam.city} ${game.homeTeam.name} - ${statusInfo.text}`}
 >
+  {#if phaseBadgeText}
+    <div class="score-card__phase">
+      <span class="score-card__phase-label">{phaseBadgeText}</span>
+      {#if game.isElimination}
+        <span class="score-card__elim">Eliminación</span>
+      {:else if game.seriesStatus}
+        <span class="score-card__series">{game.seriesStatus}</span>
+      {/if}
+    </div>
+  {/if}
+
   <div class="score-card__bar">
     <span
       class="score-card__status"
@@ -254,5 +276,48 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .score-card--playoff {
+    border-color: rgba(245, 158, 11, 0.55);
+  }
+
+  .score-card--elimination {
+    border-color: rgba(216, 30, 38, 0.7);
+  }
+
+  .score-card__phase {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    padding: 0.3rem 0.75rem;
+    background: linear-gradient(
+      90deg,
+      rgba(245, 158, 11, 0.16),
+      rgba(6, 14, 29, 0.65)
+    );
+    border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .score-card__phase-label {
+    color: var(--color-highlight);
+  }
+
+  .score-card__series {
+    color: var(--color-text);
+    font-weight: 700;
+    text-transform: none;
+  }
+
+  .score-card__elim {
+    padding: 0.1rem 0.4rem;
+    border-radius: 999px;
+    background-color: rgba(216, 30, 38, 0.22);
+    color: #fca5a5;
   }
 </style>
