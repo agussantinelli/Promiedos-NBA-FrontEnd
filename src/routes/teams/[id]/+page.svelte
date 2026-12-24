@@ -855,6 +855,174 @@
         </section>
       {/if}
 
+      {#if data.teamLegends && data.teamLegends.topThree.length > 0}
+        <section class="panel" aria-labelledby="legends-heading">
+          <div class="panel__header">
+            <h2 id="legends-heading" class="panel__title">
+              Mejor Jugador Histórico y Top 3 del Club
+            </h2>
+            <span class="panel__meta">Podio Histórico</span>
+          </div>
+
+          <div class="legends-podium">
+            {#each data.teamLegends.topThree as legend (legend.id)}
+              <a
+                class="legend-card"
+                class:legend-card--first={legend.rank === 1}
+                href={resolve('/players/[id]', {
+                  id: buildPlayerSlug({
+                    id: legend.playerId,
+                    firstName: legend.firstName,
+                    lastName: legend.lastName,
+                  }),
+                })}
+              >
+                <div class="legend-card__top">
+                  <span
+                    class="legend-card__rank tabular-nums"
+                    class:legend-card__rank--gold={legend.rank === 1}
+                  >
+                    #{legend.rank}
+                    {legend.rank === 1 ? '· Mejor Histórico' : ''}
+                  </span>
+                  <span class="legend-card__years tabular-nums">
+                    {legend.yearsWithTeam}
+                  </span>
+                </div>
+
+                <div class="legend-card__identity">
+                  {#if legend.photoUrl}
+                    <img
+                      src={legend.photoUrl}
+                      alt={`${legend.firstName} ${legend.lastName}`}
+                      class="legend-card__photo"
+                      loading="lazy"
+                    />
+                  {:else}
+                    <div
+                      class="legend-card__avatar-fallback"
+                      aria-hidden="true"
+                    >
+                      {legend.firstName[0]}{legend.lastName[0]}
+                    </div>
+                  {/if}
+                  <div>
+                    <h3 class="legend-card__name">
+                      {legend.firstName}
+                      {legend.lastName}
+                    </h3>
+                    <p class="legend-card__stats tabular-nums">
+                      {legend.statsSummary}
+                    </p>
+                  </div>
+                </div>
+
+                <p class="legend-card__bio">{legend.bioSummary}</p>
+
+                {#if legend.achievements.length > 0}
+                  <div class="legend-card__achievements">
+                    {#each legend.achievements.slice(0, 3) as ach, idx (`${legend.id}-${idx}`)}
+                      <span class="history-chip">{ach}</span>
+                    {/each}
+                  </div>
+                {/if}
+              </a>
+            {/each}
+          </div>
+        </section>
+      {/if}
+
+      {#if data.iconicSquads && data.iconicSquads.length > 0}
+        <section class="panel" aria-labelledby="iconic-squads-heading">
+          <div class="panel__header">
+            <h2 id="iconic-squads-heading" class="panel__title">
+              Equipos Históricos Icónicos ({data.iconicSquads.length})
+            </h2>
+            <span class="panel__meta">Planteles Legendarios</span>
+          </div>
+
+          <div class="iconic-squads-grid">
+            {#each data.iconicSquads as squad (squad.id)}
+              <article
+                class="squad-card"
+                class:squad-card--champion={squad.wonChampionship}
+              >
+                <div class="squad-card__top">
+                  <div>
+                    <span class="squad-card__season tabular-nums">
+                      {squad.seasonLabel} · {squad.league}
+                    </span>
+                    <h3 class="squad-card__title">{squad.nickname}</h3>
+                    <p class="squad-card__sub">{squad.teamNameAtTime}</p>
+                  </div>
+                  <div class="squad-card__badges">
+                    <span class="squad-card__record tabular-nums">
+                      {squad.regularSeasonRecord}
+                    </span>
+                    {#if squad.wonChampionship}
+                      <span class="squad-card__champ">Campeón</span>
+                    {/if}
+                  </div>
+                </div>
+
+                <div class="squad-card__meta">
+                  <span>DT: <strong>{squad.coachName}</strong></span>
+                  <span
+                    class="squad-card__result"
+                    class:squad-card__result--gold={squad.wonChampionship}
+                  >
+                    {squad.playoffResult}
+                  </span>
+                </div>
+
+                {#if squad.startingLineup.length > 0}
+                  <div class="squad-card__lineup">
+                    {#each squad.startingLineup as starter, idx (`${squad.id}-${idx}`)}
+                      <span class="squad-starter">
+                        <strong>{starter.position}</strong>
+                        {#if starter.playerId}
+                          <a
+                            href={resolve('/players/[id]', {
+                              id: buildPlayerSlug({
+                                id: starter.playerId,
+                                firstName:
+                                  starter.playerName.split(' ')[0] ??
+                                  starter.playerName,
+                                lastName:
+                                  starter.playerName
+                                    .split(' ')
+                                    .slice(1)
+                                    .join(' ') || starter.playerName,
+                              }),
+                            })}
+                          >
+                            {starter.playerName}
+                          </a>
+                        {:else}
+                          <span>{starter.playerName}</span>
+                        {/if}
+                      </span>
+                    {/each}
+                  </div>
+                {/if}
+
+                {#if squad.sixthMan}
+                  <p class="squad-card__sixth">
+                    6.º Hombre: <strong>{squad.sixthMan}</strong>
+                  </p>
+                {/if}
+
+                <p class="squad-card__legacy">{squad.legacySummary}</p>
+                <div class="squad-card__moment">
+                  <span>Momento clave:</span>
+                  {squad.signatureMoment}
+                </div>
+              </article>
+            {/each}
+          </div>
+        </section>
+      {/if}
+
       <section class="panel" aria-labelledby="titles-heading">
         <div class="panel__header">
           <h2 id="titles-heading" class="panel__title">
@@ -1444,14 +1612,17 @@
     }
   }
   .team-tabs {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-2);
+    width: 100%;
   }
 
   .team-tab {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    width: 100%;
     gap: 0.45rem;
     padding: 0.55rem 0.9rem;
     min-height: 40px;
@@ -1468,6 +1639,12 @@
     background-color: rgba(37, 99, 235, 0.22);
     border-color: rgba(96, 165, 250, 0.55);
     color: var(--color-pure-white);
+  }
+
+  @media (max-width: 640px) {
+    .team-tabs {
+      grid-template-columns: 1fr;
+    }
   }
 
   .team-stories-list {
@@ -1756,6 +1933,310 @@
     font-size: 0.68rem;
     font-weight: 800;
     color: #93c5fd;
+  }
+
+  .legends-podium {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .legend-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: rgba(6, 14, 29, 0.45);
+    text-decoration: none;
+    color: inherit;
+    transition:
+      border-color 0.15s ease,
+      transform 0.15s ease;
+  }
+
+  .legend-card:hover {
+    border-color: var(--color-highlight);
+    transform: translateY(-2px);
+  }
+
+  .legend-card--first {
+    border-color: rgba(245, 158, 11, 0.65);
+    background: linear-gradient(
+      145deg,
+      rgba(245, 158, 11, 0.12),
+      rgba(6, 14, 29, 0.65)
+    );
+  }
+
+  .legend-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .legend-card__rank {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .legend-card__rank--gold {
+    color: var(--color-highlight);
+  }
+
+  .legend-card__years {
+    font-size: 0.74rem;
+    color: var(--color-muted);
+  }
+
+  .legend-card__identity {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .legend-card__photo,
+  .legend-card__avatar-fallback {
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    object-fit: cover;
+    object-position: top center;
+    flex-shrink: 0;
+    border: 1px solid var(--color-border);
+    background-color: rgba(15, 29, 54, 0.9);
+  }
+
+  .legend-card__avatar-fallback {
+    display: grid;
+    place-items: center;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--color-highlight);
+  }
+
+  .legend-card__name {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: var(--color-text);
+  }
+
+  .legend-card__stats {
+    margin: 0.15rem 0 0;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--color-highlight);
+  }
+
+  .legend-card__bio {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--color-muted);
+  }
+
+  .legend-card__achievements {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: auto;
+  }
+
+  .iconic-squads-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .squad-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: linear-gradient(
+      165deg,
+      rgba(15, 29, 54, 0.72),
+      rgba(6, 14, 29, 0.86)
+    );
+  }
+
+  .squad-card--champion {
+    border-color: rgba(245, 158, 11, 0.55);
+    background: linear-gradient(
+      165deg,
+      rgba(245, 158, 11, 0.1),
+      rgba(6, 14, 29, 0.9)
+    );
+  }
+
+  .squad-card__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .squad-card__season {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-highlight);
+  }
+
+  .squad-card__title {
+    margin: 0.15rem 0 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--color-text);
+  }
+
+  .squad-card__sub {
+    margin: 0.1rem 0 0;
+    font-size: 0.78rem;
+    color: var(--color-muted);
+  }
+
+  .squad-card__badges {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+    flex-shrink: 0;
+  }
+
+  .squad-card__record {
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-sm);
+    background-color: rgba(37, 99, 235, 0.2);
+    color: var(--color-text);
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+
+  .squad-card__champ {
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    background-color: rgba(245, 158, 11, 0.22);
+    color: var(--color-highlight);
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .squad-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    background-color: rgba(6, 14, 29, 0.55);
+    font-size: 0.78rem;
+    color: var(--color-muted);
+  }
+
+  .squad-card__result {
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .squad-card__result--gold {
+    color: var(--color-highlight);
+  }
+
+  .squad-card__lineup {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  .squad-starter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.2rem;
+    padding: 0.5rem 0.35rem;
+    min-height: 52px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: rgba(15, 29, 54, 0.8);
+    font-size: 0.72rem;
+    line-height: 1.25;
+    color: var(--color-text);
+  }
+
+  @media (max-width: 640px) {
+    .squad-card__lineup {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .squad-starter:nth-child(5):last-child {
+      grid-column: 1 / -1;
+      width: calc(50% - 0.2rem);
+      justify-self: center;
+    }
+  }
+
+  .squad-starter strong {
+    color: var(--color-highlight);
+    font-size: 0.68rem;
+    line-height: 1;
+  }
+
+  .squad-starter a {
+    min-height: 0;
+    min-width: 0;
+    display: inline;
+    padding: 0;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .squad-starter a:hover {
+    color: var(--color-highlight);
+    text-decoration: underline;
+  }
+
+  .squad-card__sixth {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--color-muted);
+  }
+
+  .squad-card__legacy {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--color-text);
+  }
+
+  .squad-card__moment {
+    margin-top: auto;
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-border);
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: var(--color-muted);
+  }
+
+  .squad-card__moment span {
+    font-weight: 700;
+    color: var(--color-highlight);
   }
 
   .hof-grid {

@@ -4,7 +4,9 @@ import { ApiError } from '$lib/api/client';
 import { fetchTodayGames } from '$lib/services/game-service';
 import {
   fetchHistoryStories,
+  fetchIconicSquads,
   fetchTeamHistory,
+  fetchTeamLegends,
 } from '$lib/services/history-service';
 import { fetchTeamStatsSummary } from '$lib/services/stats-service';
 import {
@@ -26,22 +28,35 @@ export const load: PageLoad = async ({ fetch, params }) => {
   let roster;
   let teamStats;
   let teamHistory;
+  let teamLegends;
+  let iconicSquads;
   let stories;
   let todayData;
   try {
-    [team, recentGames, roster, teamStats, teamHistory, stories, todayData] =
-      await Promise.all([
-        fetchTeamById(id, { fetchFn: fetch }),
-        fetchTeamRecentGames(id, 5, { fetchFn: fetch }),
-        fetchTeamRoster(id, { fetchFn: fetch }),
-        fetchTeamStatsSummary(id, { fetchFn: fetch }).catch(() => null),
-        fetchTeamHistory(id, { fetchFn: fetch }).catch(() => null),
-        fetchHistoryStories({ teamId: id }, { fetchFn: fetch }).catch(() => []),
-        fetchTodayGames({ fetchFn: fetch }).catch(() => ({
-          date: '',
-          games: [],
-        })),
-      ]);
+    [
+      team,
+      recentGames,
+      roster,
+      teamStats,
+      teamHistory,
+      teamLegends,
+      iconicSquads,
+      stories,
+      todayData,
+    ] = await Promise.all([
+      fetchTeamById(id, { fetchFn: fetch }),
+      fetchTeamRecentGames(id, 5, { fetchFn: fetch }),
+      fetchTeamRoster(id, { fetchFn: fetch }),
+      fetchTeamStatsSummary(id, { fetchFn: fetch }).catch(() => null),
+      fetchTeamHistory(id, { fetchFn: fetch }).catch(() => null),
+      fetchTeamLegends(id, { fetchFn: fetch }).catch(() => null),
+      fetchIconicSquads({ teamId: id }, { fetchFn: fetch }).catch(() => []),
+      fetchHistoryStories({ teamId: id }, { fetchFn: fetch }).catch(() => []),
+      fetchTodayGames({ fetchFn: fetch }).catch(() => ({
+        date: '',
+        games: [],
+      })),
+    ]);
   } catch (err) {
     if (err instanceof ApiError) {
       error(err.status, err.message);
@@ -66,6 +81,8 @@ export const load: PageLoad = async ({ fetch, params }) => {
     roster,
     teamStats,
     teamHistory,
+    teamLegends,
+    iconicSquads,
     stories,
     liveGame,
   };
