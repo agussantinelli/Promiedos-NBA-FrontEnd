@@ -62,9 +62,9 @@ Actualmente, los aficionados hispanohablantes de la NBA enfrentan tres friccione
 | Área | Tecnología / Formato | Estado |
 |---|---|---|
 | **Testing Unit & Integration** | `bun test` + `app.handle(new Request(...))` (BackEnd) · `Vitest` (FrontEnd) | ✅ Activo (`121` tests BE · `38` tests FE) |
-| **Testing E2E** | `Playwright` CLI headless en móvil (`375px`) y desktop (`1280px`) | ⬜ Fase 13 |
-| **Seguridad & Hardening** | CORS estricto, headers OWASP, rate limit (`429`), CSP en `hooks.server.ts` | ⬜ Fase 14 |
-| **Observabilidad & Deploy** | Logs JSON estructurados con redacción de secretos, `/health` + `/health/ready`, Sentry, PostgreSQL TLS + Docker/Bun | 🟡 Base activa / Prod Fase 14–15 |
+| **Testing E2E** | `Playwright` CLI headless en móvil (`375px`) y desktop (`1280px`) | ⬜ Fase 14 |
+| **Seguridad & Hardening** | CORS estricto, headers OWASP, rate limit (`429`), CSP en `hooks.server.ts` | ⬜ Fase 15 |
+| **Observabilidad & Deploy** | Logs JSON estructurados con redacción de secretos, `/health` + `/health/ready`, Sentry, PostgreSQL TLS + Docker/Bun | 🟡 Base activa / Prod Fase 15–16 |
 
 ### 4.4 Identidad Visual y Paleta Oficial
 | Color | Hex | Token CSS (`src/app.css`) | Rol Visual |
@@ -108,11 +108,11 @@ flowchart LR
 | **Franquicias, Posiciones y Estadios** | Tabla de posiciones por conferencia y divisiones, insignia `NBA Cup`, ficha de club con últimos partidos, roster activo, historial de arenas, mapa individual en OpenStreetMap y mapa SVG interactivo de EE. UU./Ontario con colores duales de las 30 franquicias. | Kysely + SVG geográfico + OpenStreetMap + `teams` (`003`) | ✅ Completado |
 | **Jugadores, Biografías y Trayectoria** | Ficha personal con `632` biografías curadas (origen, nacionalidad, peso, envergadura, mano hábil `Diestro`/`Zurdo`, Draft, universidad y experiencia), fotos oficiales sincronizadas, vitrina de premios individuales agrupados y línea de tiempo de etapas por franquicia. | Migración `013` + `player_team_tenures` + `db:seed-history` + `db:sync-photos` | ✅ Completado |
 | **Líderes, MVP Tracker y Noticias** | Rankings de temporada (`PPG`, `APG`, `RPG`, `STK`, `SPG`, `BPG`, `TC%`, `3P%`), **MVP Tracker** con algoritmo propio, regla de 65 partidos y exportación `CSV`/`JSON`, más portal de noticias en tiempo real. | `stats-service` + TypeBox + RSS Feed parser + descarga `CSV`/`JSON` | ✅ Completado |
-| **Archivo Histórico NBA/ABA y Crónicas** | Palmarés unificado NBA & ABA (`1947–2026`) con `89` campeones, quintetos y planteles completos, ganadores de `MVP`, `FMVP`, `All-Star`, `All-NBA`, `All-Defensive`, `Hall of Fame`, `22` crónicas en Markdown, `59` relocalizaciones, `37` escudos vintage locales (`PNG`), `74` dorsales retirados y `8` rivalidades. | Migraciones `009`–`012`, `014` (`jsonb`) + Markdown + assets locales | 🟡 Seed BE ✅ / UI Fase 12 ⬜ |
+| **Archivo Histórico NBA/ABA y Crónicas** | Palmarés unificado NBA & ABA (`1947–2026`) con `89` campeones, quintetos y planteles completos, `25` equipos históricos icónicos, podio Top 3 de leyendas por club, ganadores de `MVP`, `FMVP`, `All-Star`, `All-NBA`, `All-Defensive`, `Hall of Fame`, `22` crónicas en Markdown, `59` relocalizaciones, `37` escudos vintage locales (`PNG`), `74` dorsales retirados y `8` rivalidades. | Migraciones `009`–`012`, `014` (`jsonb`) + Markdown + assets locales | ✅ Completado |
 
 ---
 
-## 7. Evolución por Etapas (Fases 0–17)
+## 7. Evolución por Etapas (Fases 0–18)
 
 | Fase | Nombre | Qué se logró y con qué tecnología | Estado |
 |---|---|---|---|
@@ -128,12 +128,13 @@ flowchart LR
 | **Fase 9** | Seeding Histórico Masivo NBA/ABA | Migración `011`, relocalizaciones, escudos locales (`PNG`), quintetos `1947–2026`, dorsales retirados, rivalidades, fotos de leyendas (`db:sync-photos`) y vitrina en perfiles. | ✅ Completada |
 | **Fase 10** | Crónicas, Mejores Historias y Curiosidades | `22` crónicas curadas en **Markdown** con filtros por categoría, enlace desde *Dato del día* y fichas de franquicia. | ✅ Completada |
 | **Fase 11** | Trayectoria, MVP Tracker y Mapa de Estadios | Migración `013` + `632` biografías en `db:seed-history`, **Ficha Personal**, pestañas de premios/trayectoria, **MVP Tracker** (`CSV`/`JSON`), **OpenStreetMap** y mapa **SVG** interactivo. | ✅ Completada |
-| **Fase 12** | Equipos Icónicos, Top 3 Leyendas y Cuadro Playoff | Migraciones `012` + `014` (`89` planteles en `jsonb`, `90` leyendas Top 3 y `25` equipos icónicos ya seedeados); resta exponer API/UI, cuadro Play-In/Playoff automático al cierre regular y `ScoreCard` especial de Playoffs. | 🟡 Seed BE ✅ / API+FE ⬜ |
-| **Fase 13** | Suite E2E Funcional | Pruebas end-to-end automatizadas con **Playwright** CLI en móvil (`375px`) y desktop (`1280px`). | ⬜ Pendiente |
-| **Fase 14** | Hardening de Seguridad y Observabilidad | Headers **OWASP**, rate limiting (`429`), **CSP**, auditoría de dependencias, logs JSON en producción, `/health/ready` y **Sentry**. | ⬜ Pendiente |
-| **Fase 15** | Infraestructura Cloud y Producción | **PostgreSQL** gestionado con TLS, deploy **Bun/Docker** con migraciones, adapter productivo **SvelteKit** y HTTPS. | ⬜ Pendiente |
-| **Fase 16** | Mundial de Básquet (FIBA) y Juegos Olímpicos | Torneos de selecciones con reglas FIBA (`10` min), fase de grupos, llaves eliminatorias y medallero histórico. | ⬜ Pendiente |
-| **Fase 17** | Expansión Multi-Liga (Solo Partidos) | Fixture, marcador en vivo y resultados de **Liga Nacional Argentina (LNB)** y **Eliminatorias Sudamericanas / Ventanas FIBA**. | ⬜ Pendiente |
+| **Fase 12** | Equipos Icónicos, Top 3 Leyendas y Cuadro Playoff | Migraciones `012` + `014` (`89` planteles en `jsonb`, `90` leyendas Top 3 y `25` equipos icónicos), **Equipos Históricos** y podio **Top 3** en franquicias, **Playoff Bracket / Play-In** automático al cierre regular y `ScoreCard` especial de Playoffs. | ✅ Completada |
+| **Fase 13** | Modularización y Granularización (`500`/`700` líneas) | Auditoría de tamaño de archivos y extracción de rutas `+page.svelte`, repositorios y providers extensos en componentes y módulos simples (`file-size-and-modularization`). | ⬜ Pendiente |
+| **Fase 14** | Suite E2E Funcional | Pruebas end-to-end automatizadas con **Playwright** CLI en móvil (`375px`) y desktop (`1280px`). | ⬜ Pendiente |
+| **Fase 15** | Hardening de Seguridad y Observabilidad | Headers **OWASP**, rate limiting (`429`), **CSP**, auditoría de dependencias, logs JSON en producción, `/health/ready` y **Sentry**. | ⬜ Pendiente |
+| **Fase 16** | Infraestructura Cloud y Producción | **PostgreSQL** gestionado con TLS, deploy **Bun/Docker** con migraciones, adapter productivo **SvelteKit** y HTTPS. | ⬜ Pendiente |
+| **Fase 17** | Mundial de Básquet (FIBA) y Juegos Olímpicos | Torneos de selecciones con reglas FIBA (`10` min), fase de grupos, llaves eliminatorias y medallero histórico. | ⬜ Pendiente |
+| **Fase 18** | Expansión Multi-Liga (Solo Partidos) | Fixture, marcador en vivo y resultados de **Liga Nacional Argentina (LNB)** y **Eliminatorias Sudamericanas / Ventanas FIBA**. | ⬜ Pendiente |
 
 👉 Seguimiento detallado y checklists ejecutables en **[`ROADMAP.md`](./ROADMAP.md)**.
 
@@ -141,7 +142,7 @@ flowchart LR
 
 ## 8. Delimitación Explícita de Alcance
 
-### ✅ In Scope (Plataforma NBA — Fases 0 a 15)
+### ✅ In Scope (Plataforma NBA — Fases 0 a 16)
 - API REST pública de solo lectura para partidos, equipos, jugadores, estadísticas, MVP Tracker y archivo histórico NBA/ABA.
 - Persistencia relacional en PostgreSQL con migraciones versionadas en Kysely (`001`–`014`).
 - Interfaz web en español, responsive (mobile-first) y accesible (WCAG 2.1) en SvelteKit 2 + Svelte 5.
@@ -171,7 +172,7 @@ flowchart LR
 5. **Accesibilidad y Responsive (FrontEnd):** Cumplimiento de WCAG 2.1 y diseño mobile-first.
 6. **Documentación sincronizada:** `README.md`, `ROADMAP.md`, `MANIFEST.md`, `.agent/AGENTS.md` y `docs/` actualizados conforme a `readme-auto-sync`.
 
-### DoD Global de Producción (Cierre de Fase 15)
+### DoD Global de Producción (Cierre de Fase 16)
 - API y Web desplegadas en producción sobre HTTPS con CORS configurado estrictamente.
 - Todos los endpoints documentados respondiendo `< 200ms` p95 en lecturas cacheadas.
 - Suites Unit, Integration y E2E (`Playwright`) ejecutándose en verde en ambos repositorios.
