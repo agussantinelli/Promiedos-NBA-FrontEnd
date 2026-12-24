@@ -1,6 +1,5 @@
 <script lang="ts">
   import { BarChart3, Crown } from '@lucide/svelte';
-  import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import PageHeader from '$lib/components/common/PageHeader.svelte';
   import MvpTrackerPanel from '$lib/components/stats/MvpTrackerPanel.svelte';
@@ -20,18 +19,6 @@
     { key: 'fgPct', label: 'TC%' },
     { key: 'fg3Pct', label: '3P%' },
   ];
-
-  function selectMetric(metric: StatsMetric) {
-    void goto(resolve(`/stats?metric=${metric}` as '/stats'));
-  }
-
-  function selectTab(tab: 'leaders' | 'mvp') {
-    if (tab === 'mvp') {
-      void goto(resolve('/stats?tab=mvp' as '/stats'));
-      return;
-    }
-    void goto(resolve(`/stats?metric=${data.metric}` as '/stats'));
-  }
 </script>
 
 <svelte:head>
@@ -53,27 +40,25 @@
   >
     <div class="stats-controls">
       <div class="ui-segmented" role="tablist" aria-label="Vista de estadísticas">
-        <button
-          type="button"
+        <a
           role="tab"
           class="ui-segmented__btn"
           class:ui-segmented__btn--active={data.tab === 'leaders'}
           aria-selected={data.tab === 'leaders'}
-          onclick={() => selectTab('leaders')}
+          href={resolve(`/stats?metric=${data.metric}` as '/stats')}
         >
           Líderes
-        </button>
-        <button
-          type="button"
+        </a>
+        <a
           role="tab"
           class="ui-segmented__btn"
           class:ui-segmented__btn--active={data.tab === 'mvp'}
           aria-selected={data.tab === 'mvp'}
-          onclick={() => selectTab('mvp')}
+          href={resolve('/stats?tab=mvp' as '/stats')}
         >
           <Crown size={14} aria-hidden="true" />
           <span>MVP Tracker</span>
-        </button>
+        </a>
       </div>
 
       {#if data.tab === 'leaders'}
@@ -83,16 +68,15 @@
           aria-label="Seleccionar métrica"
         >
           {#each metrics as item (item.key)}
-            <button
-              type="button"
+            <a
               role="tab"
               class="metric-tab"
               class:metric-tab--active={data.metric === item.key}
               aria-selected={data.metric === item.key}
-              onclick={() => selectMetric(item.key)}
+              href={resolve(`/stats?metric=${item.key}` as '/stats')}
             >
               {item.label}
-            </button>
+            </a>
           {/each}
         </div>
       {/if}
@@ -140,7 +124,14 @@
     width: 100%;
   }
 
+  .stats-controls :global(.ui-segmented__btn) {
+    text-decoration: none;
+  }
+
   .metric-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex: 1 1 auto;
     min-width: 0;
     min-height: 32px;
@@ -153,6 +144,7 @@
     font-size: 0.68rem;
     white-space: nowrap;
     text-align: center;
+    text-decoration: none;
     cursor: pointer;
   }
 
