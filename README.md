@@ -492,7 +492,8 @@ pnpm build
     <a href="./docs/guides/03_CONVENTIONS.md"><code>03_CONVENTIONS.md</code></a> ·
     <a href="./docs/guides/04_RESPONSIVE_AND_A11Y_AUDIT.md"><code>04_RESPONSIVE_AND_A11Y_AUDIT.md</code></a> ·
     <a href="./docs/guides/05_PRODUCTION_DEPLOY.md"><code>05_PRODUCTION_DEPLOY.md</code></a> ·
-    <a href="./docs/guides/06_TROUBLESHOOTING_RUNBOOK.md"><code>06_TROUBLESHOOTING_RUNBOOK.md</code></a>
+    <a href="./docs/guides/06_TROUBLESHOOTING_RUNBOOK.md"><code>06_TROUBLESHOOTING_RUNBOOK.md</code></a> ·
+    <a href="./docs/guides/07_EXTERNAL_INTEGRATIONS_GUIDE.md"><code>07_EXTERNAL_INTEGRATIONS_GUIDE.md</code></a>
   </li>
 </ul>
 
