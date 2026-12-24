@@ -574,7 +574,7 @@ pnpm build
     <tr>
       <td><strong>Fase 14</strong></td>
       <td>Hardening de seguridad (CSP, OWASP, rate limit) y observabilidad (Sentry, logs JSON)</td>
-      <td>⬜ Pendiente</td>
+      <td>✅ Completada</td>
       <td><a href="./ROADMAP.md#fase-14--hardening-de-seguridad-y-observabilidad">Ver Fase 14</a></td>
     </tr>
     <tr>
@@ -591,15 +591,21 @@ pnpm build
     </tr>
     <tr>
       <td><strong>Fase 17</strong></td>
-      <td>Secciones exclusivas: Mundial de Básquet FIBA y JJOO (<code>/world-cup</code>, <code>/olympics</code>)</td>
+      <td>Monetización no invasiva: Google AdSense (<code>ads.txt</code>, <code>AdSlot</code> sin CLS y ajuste CSP)</td>
       <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-17--secciones-exclusivas-mundial-de-básquet-fiba-y-juegos-olímpicos-jjoo">Ver Fase 17</a></td>
+      <td><a href="./ROADMAP.md#fase-17--monetización-no-invasiva-google-adsense">Ver Fase 17</a></td>
     </tr>
     <tr>
       <td><strong>Fase 18</strong></td>
+      <td>Secciones exclusivas: Mundial de Básquet FIBA y JJOO (<code>/world-cup</code>, <code>/olympics</code>)</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="./ROADMAP.md#fase-18--secciones-exclusivas-mundial-de-básquet-fiba-y-juegos-olímpicos-jjoo">Ver Fase 18</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 19</strong></td>
       <td>Expansión multi-liga (solo partidos): Liga Nacional (LNB) y Eliminatorias Sudamericanas</td>
       <td>⬜ Pendiente</td>
-      <td><a href="./ROADMAP.md#fase-18--expansión-multi-liga-y-eliminatorias-sudamericanas">Ver Fase 18</a></td>
+      <td><a href="./ROADMAP.md#fase-19--expansión-multi-liga-solo-partidos-liga-nacional-y-eliminatorias-sudamericanas">Ver Fase 19</a></td>
     </tr>
   </tbody>
 </table>
