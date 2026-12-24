@@ -22,6 +22,13 @@
   );
   const dnp = $derived(teamBoxscore.players.filter((p) => p.didNotPlay));
 
+  const activeGroups = $derived(
+    [
+      { label: 'Titulares', list: starters },
+      { label: 'Suplentes', list: bench },
+    ].filter((group) => group.list.length > 0),
+  );
+
   const totals = $derived.by(() => {
     const active = teamBoxscore.players.filter((p) => !p.didNotPlay);
     return active.reduce(
@@ -59,8 +66,7 @@
   });
 
   function formatPlusMinus(value: number): string {
-    if (value > 0) return `+${value}`;
-    return String(value);
+    return value > 0 ? `+${value}` : String(value);
   }
 
   let failedPhotos = new SvelteSet<string>();
@@ -90,7 +96,31 @@
   {/if}
 {/snippet}
 
-<section class="boxscore" aria-labelledby={`box-${teamBoxscore.team.id}`}>
+{#snippet playerLinkCell(player: PlayerGameBoxscoreDto, withAvatar: boolean)}
+  <a
+    class="player-link"
+    href={resolve('/players/[id]', {
+      id: buildPlayerSlug({
+        id: player.playerId,
+        firstName: player.firstName,
+        lastName: player.lastName,
+      }),
+    })}
+  >
+    <span class="player-name">
+      {#if withAvatar}
+        {@render playerAvatar(player)}
+      {/if}
+      {player.firstName}
+      {player.lastName}
+    </span>
+    {#if player.position}
+      <span class="player-pos">{player.position}</span>
+    {/if}
+  </a>
+{/snippet}
+
+<section class="ui-panel" aria-labelledby={`box-${teamBoxscore.team.id}`}>
   <header class="boxscore__header">
     <a
       class="boxscore__team"
@@ -109,30 +139,12 @@
   </header>
 
   <div class="boxscore__mobile">
-    {#if starters.length > 0}
-      <div class="mobile-group">Titulares</div>
-      {#each starters as player (player.playerId)}
+    {#each activeGroups as group (group.label)}
+      <div class="mobile-group">{group.label}</div>
+      {#each group.list as player (player.playerId)}
         <div class="mobile-player">
           <div class="mobile-player__top">
-            <a
-              class="player-link"
-              href={resolve('/players/[id]', {
-                id: buildPlayerSlug({
-                  id: player.playerId,
-                  firstName: player.firstName,
-                  lastName: player.lastName,
-                }),
-              })}
-            >
-              <span class="player-name">
-                {@render playerAvatar(player)}
-                {player.firstName}
-                {player.lastName}
-              </span>
-              {#if player.position}
-                <span class="player-pos">{player.position}</span>
-              {/if}
-            </a>
+            {@render playerLinkCell(player, true)}
             <span class="mobile-min tabular-nums">
               {Math.round(player.minutes)} min
             </span>
@@ -180,104 +192,14 @@
           </div>
         </div>
       {/each}
-    {/if}
-
-    {#if bench.length > 0}
-      <div class="mobile-group">Suplentes</div>
-      {#each bench as player (player.playerId)}
-        <div class="mobile-player">
-          <div class="mobile-player__top">
-            <a
-              class="player-link"
-              href={resolve('/players/[id]', {
-                id: buildPlayerSlug({
-                  id: player.playerId,
-                  firstName: player.firstName,
-                  lastName: player.lastName,
-                }),
-              })}
-            >
-              <span class="player-name">
-                {@render playerAvatar(player)}
-                {player.firstName}
-                {player.lastName}
-              </span>
-              {#if player.position}
-                <span class="player-pos">{player.position}</span>
-              {/if}
-            </a>
-            <span class="mobile-min tabular-nums">
-              {Math.round(player.minutes)} min
-            </span>
-          </div>
-          <div class="mobile-stats tabular-nums">
-            <div class="m-stat">
-              <span class="m-val stat-pts">{player.points}</span><span
-                class="m-lbl"
-              >
-                PTS
-              </span>
-            </div>
-            <div class="m-stat">
-              <span class="m-val">{player.rebounds}</span><span class="m-lbl">
-                REB
-              </span>
-            </div>
-            <div class="m-stat">
-              <span class="m-val">{player.assists}</span><span class="m-lbl">
-                AST
-              </span>
-            </div>
-            <div class="m-stat">
-              <span class="m-val stat-stocks">{player.stocks}</span><span
-                class="m-lbl"
-              >
-                STK
-              </span>
-            </div>
-            <div class="m-stat">
-              <span class="m-val">
-                {player.fgMade}-{player.fgAttempted}
-              </span><span class="m-lbl">TC</span>
-            </div>
-            <div class="m-stat">
-              <span
-                class="m-val"
-                class:pm-pos={player.plusMinus > 0}
-                class:pm-neg={player.plusMinus < 0}
-              >
-                {formatPlusMinus(player.plusMinus)}
-              </span>
-              <span class="m-lbl">+/-</span>
-            </div>
-          </div>
-        </div>
-      {/each}
-    {/if}
+    {/each}
 
     {#if dnp.length > 0}
       <div class="mobile-group">No jugaron</div>
       {#each dnp as player (player.playerId)}
-        <div class="mobile-player mobile-player--dnp">
+        <div class="mobile-player">
           <div class="mobile-player__top">
-            <a
-              class="player-link"
-              href={resolve('/players/[id]', {
-                id: buildPlayerSlug({
-                  id: player.playerId,
-                  firstName: player.firstName,
-                  lastName: player.lastName,
-                }),
-              })}
-            >
-              <span class="player-name">
-                {player.firstName}
-                {player.lastName}
-              </span>
-              {#if player.position}
-                <span class="player-pos">{player.position}</span>
-              {/if}
-            </a>
+            {@render playerLinkCell(player, false)}
             <span class="dnp-badge">No jugó</span>
           </div>
         </div>
@@ -291,7 +213,7 @@
     aria-label={`Estadísticas de ${teamBoxscore.team.city} ${teamBoxscore.team.name}`}
   >
     <table class="boxscore__table tabular-nums">
-      <caption class="sr-only">
+      <caption class="ui-sr-only">
         Boxscore completo de {teamBoxscore.team.city}
         {teamBoxscore.team.name}
       </caption>
@@ -313,32 +235,14 @@
         </tr>
       </thead>
       <tbody>
-        {#if starters.length > 0}
+        {#each activeGroups as group (group.label)}
           <tr class="group-row">
-            <th scope="colgroup" colspan="13">Titulares</th>
+            <th scope="colgroup" colspan="13">{group.label}</th>
           </tr>
-          {#each starters as player (player.playerId)}
+          {#each group.list as player (player.playerId)}
             <tr>
               <th scope="row" class="col-player">
-                <a
-                  class="player-link"
-                  href={resolve('/players/[id]', {
-                    id: buildPlayerSlug({
-                      id: player.playerId,
-                      firstName: player.firstName,
-                      lastName: player.lastName,
-                    }),
-                  })}
-                >
-                  <span class="player-name">
-                    {@render playerAvatar(player)}
-                    {player.firstName}
-                    {player.lastName}
-                  </span>
-                  {#if player.position}
-                    <span class="player-pos">{player.position}</span>
-                  {/if}
-                </a>
+                {@render playerLinkCell(player, true)}
               </th>
               <td>{Math.round(player.minutes)}</td>
               <td class="stat-pts">{player.points}</td>
@@ -359,55 +263,7 @@
               </td>
             </tr>
           {/each}
-        {/if}
-
-        {#if bench.length > 0}
-          <tr class="group-row">
-            <th scope="colgroup" colspan="13">Suplentes</th>
-          </tr>
-          {#each bench as player (player.playerId)}
-            <tr>
-              <th scope="row" class="col-player">
-                <a
-                  class="player-link"
-                  href={resolve('/players/[id]', {
-                    id: buildPlayerSlug({
-                      id: player.playerId,
-                      firstName: player.firstName,
-                      lastName: player.lastName,
-                    }),
-                  })}
-                >
-                  <span class="player-name">
-                    {@render playerAvatar(player)}
-                    {player.firstName}
-                    {player.lastName}
-                  </span>
-                  {#if player.position}
-                    <span class="player-pos">{player.position}</span>
-                  {/if}
-                </a>
-              </th>
-              <td>{Math.round(player.minutes)}</td>
-              <td class="stat-pts">{player.points}</td>
-              <td>{player.rebounds}</td>
-              <td>{player.assists}</td>
-              <td>{player.steals}</td>
-              <td>{player.blocks}</td>
-              <td class="stat-stocks">{player.stocks}</td>
-              <td>{player.turnovers}</td>
-              <td>{player.fgMade}-{player.fgAttempted}</td>
-              <td>{player.fg3Made}-{player.fg3Attempted}</td>
-              <td>{player.ftMade}-{player.ftAttempted}</td>
-              <td
-                class:pm-pos={player.plusMinus > 0}
-                class:pm-neg={player.plusMinus < 0}
-              >
-                {formatPlusMinus(player.plusMinus)}
-              </td>
-            </tr>
-          {/each}
-        {/if}
+        {/each}
 
         {#if dnp.length > 0}
           <tr class="group-row">
@@ -416,31 +272,14 @@
           {#each dnp as player (player.playerId)}
             <tr class="dnp-row">
               <th scope="row" class="col-player">
-                <a
-                  class="player-link"
-                  href={resolve('/players/[id]', {
-                    id: buildPlayerSlug({
-                      id: player.playerId,
-                      firstName: player.firstName,
-                      lastName: player.lastName,
-                    }),
-                  })}
-                >
-                  <span class="player-name">
-                    {player.firstName}
-                    {player.lastName}
-                  </span>
-                  {#if player.position}
-                    <span class="player-pos">{player.position}</span>
-                  {/if}
-                </a>
+                {@render playerLinkCell(player, false)}
               </th>
               <td colspan="12" class="dnp-cell">No jugó</td>
             </tr>
           {/each}
         {/if}
       </tbody>
-      {#if starters.length > 0 || bench.length > 0}
+      {#if activeGroups.length > 0}
         <tfoot>
           <tr class="totals-row">
             <th scope="row" class="col-player">Totales</th>
@@ -464,13 +303,6 @@
 </section>
 
 <style>
-  .boxscore {
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-  }
-
   .boxscore__header {
     padding: 0.6rem var(--space-3);
     border-bottom: 1px solid var(--color-border);
@@ -707,18 +539,6 @@
     color: var(--color-muted);
     font-style: italic;
     font-size: 0.75rem;
-  }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
   }
 
   @media (min-width: 640px) {
