@@ -11,8 +11,8 @@
 | Layout Raíz | `src/routes/+layout.svelte` | — | `Navbar` de 5 pestañas (`Partidos`, `Posiciones`, `Líderes`, `Noticias`, `Palmarés`), skip link, `<main>` y `Footer` compacto. |
 | Error Boundary | `src/routes/+error.svelte` | — | Manejo en español de `400`, `404`, `500` y API inaccesible con `errorId`. |
 | `/` | `+page.ts` / `+page.svelte` | `GET /api/games/today` · `/by-date`, `/api/news`, `/api/history/fact-of-the-day` | Dashboard de partidos de la jornada con `DateNavigator`, `ScoreCard` (`{city} {name}` y canales oficiales), *Dato del día*, feed de noticias y **live polling** pausado en pestaña oculta. |
-| `/standings` | `+page.ts` / `+page.svelte` | `GET /api/standings`, `/api/teams` | Tabla de posiciones (`Este`, `Oeste`, `Ambas`) ordenable por cualquier columna (`%` desc por defecto), insignia `NBA CUP` y **tablas de división por conferencia** integradas debajo de cada conferencia. |
-| `/teams/[id]` | `+page.ts` / `+page.svelte` | `GET /api/teams/:id`, `/recent-games`, `/roster`, `/stats`, `/history` | URL canónica (`/teams/{id}-{city}-{name}` + redirect `302`), `BackLink`, pestañas `Resumen y Roster`, `Historia y Hall of Fame` y `Estadio` (ficha técnica, OpenStreetMap y Google Maps). |
+| `/standings` | `+page.ts` / `+page.svelte` | `GET /api/standings`, `/api/standings/playoffs`, `/api/teams` | Tabla de posiciones (`Este`, `Oeste`, `Ambas`), **Playoff Bracket / Play-In** en árbol de 7 columnas (default automático a 82 PJ / 11 de abril), insignia `NBA CUP` y tablas de división. |
+| `/teams/[id]` | `+page.ts` / `+page.svelte` | `GET /api/teams/:id`, `/recent-games`, `/roster`, `/stats`, `/history`, `/legends`, `/api/history/iconic-squads` | URL canónica (`/teams/{id}-{city}-{name}` + redirect `302`), `BackLink`, pestañas `Resumen y Roster`, `Historia y Hall of Fame` (con **Mejor Jugador Histórico**, **Top 3** y **Equipos Históricos Icónicos**), y `Estadio` (ficha técnica, OpenStreetMap y Google Maps). |
 | `/teams/map` | `+page.ts` / `+page.svelte` | `GET /api/teams` | Mapa SVG interactivo de EE. UU. y sur de Ontario con las 30 arenas NBA, filtro por conferencia, pines y selector con colores duales de cada club. |
 | `/teams/[id]/games` | `+page.ts` / `+page.svelte` | `GET /api/teams/:id/games` | URL canónica (`/teams/{id}-{city}-{name}/games`), `BackLink` y calendario/resultados completos con columna `Máx. Anotador`. |
 | `/games/[id]` | `+page.ts` / `+page.svelte` | `GET /api/games/:id`, `/teams/:id/recent-games`, `/teams/:id/stats`, `/teams/:id` | URL canónica (`/games/{id}-{away}-vs-{home}-{YYYY-MM-DD}`), `BackLink`, récords históricos/actuales, mini card centrada **Dónde ver**, pantalla previa para programados, `BoxscoreTable` (con grupo **No jugaron**) y **live polling**. |
@@ -27,10 +27,9 @@
 
 ---
 
-## 2. Rutas Planificadas (Fases 12–17)
+## 2. Rutas Planificadas (Fases 14–18)
 
 | Ruta | Loader | Endpoint BackEnd Consumido | Fase |
 |---|---|---|---|
-| `/history/iconic-teams` (o en `/palmares`) | `+page.ts` | `GET /api/history/iconic-squads`, `/api/teams/:id/legends` | Fase 12 |
-| `/world-cup` y `/olympics` | `+page.ts` | `GET /api/tournaments/*` | Fase 16 |
-| `/leagues/[slug]/...` | `+page.ts` | `GET /api/leagues/:slug/*` | Fase 17 |
+| `/world-cup` y `/olympics` | `+page.ts` | `GET /api/tournaments/*` | Fase 17 |
+| `/leagues/[slug]/...` | `+page.ts` | `GET /api/leagues/:slug/*` | Fase 18 |
