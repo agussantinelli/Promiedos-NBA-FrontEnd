@@ -22,7 +22,7 @@
 | **Fase 10** | Crónicas, Mejores Historias y Datos Curiosos (`/history/stories`) | ✅ Completada |
 | **Fase 11** | Trayectoria de jugadores, **MVP Tracker** (`/stats?tab=mvp`), mapa interactivo (`/teams/map`) y pestaña `Estadio` | ✅ Completada |
 | **Fase 12** | Equipos Históricos icónicos y Top 3 leyendas en `/teams/[id]`, **Playoff Bracket / Play-In** automático en `/standings` y `ScoreCard` por fase | ✅ Completada |
-| **Fase 13** | Auditoría de Tamaño (`500`/`700` líneas) y Granularización de `+page.svelte` en Componentes | ⬜ Pendiente |
+| **Fase 13** | Auditoría de Tamaño (`500`/`700` líneas) y Granularización de `+page.svelte` en 41 Componentes | ✅ Completada |
 | **Fase 14–18** | Hardening, E2E Playwright, producción, Mundial/JJOO y partidos LNB/Eliminatorias | ⬜ Pendiente |
 
 ---
@@ -59,22 +59,24 @@ Promiedos-NBA-FrontEnd/
 ├── src/
 │   ├── lib/
 │   │   ├── api/                  # Cliente HTTP base (PUBLIC_API_URL, ApiError) (+ tests/)
-│   │   ├── assets/               # Favicon y variantes de logo de marca
-│   │   ├── components/           # common/, layout/, widgets/ (Svelte 5 Runes)
+│   │   ├── assets/               # Favicon, variantes de logo y escudos vintage PNG
+│   │   ├── components/           # common/, layout/, widgets/, games/, standings/, stats/, teams/, players/, palmares/ (Svelte 5 Runes)
 │   │   ├── services/             # Servicios por dominio (+ tests/)
 │   │   ├── types/                # DTOs de API espejados del BackEnd
-│   │   ├── utils/                # Formateadores NBA (+ tests/)
+│   │   ├── utils/                # Formateadores NBA, palmares-helpers, format-history (+ tests/)
 │   │   └── index.ts              # Entrypoint de $lib
 │   ├── routes/
-│   │   ├── +layout.svelte        # Layout raíz (Navbar 4 pestañas, main, Footer)
+│   │   ├── +layout.svelte        # Layout raíz (Navbar 5 pestañas, main, Footer)
 │   │   ├── +error.svelte         # Error boundary en español (404/500)
-│   │   ├── +page.svelte          # Dashboard de partidos del día + noticias + live polling
+│   │   ├── +page.svelte          # Dashboard de partidos del día + Dato del día + noticias + live polling
 │   │   ├── games/[id]/           # Detalle de partido, boxscore y live polling
+│   │   ├── history/stories/      # Crónicas, mejores historias y curiosidades NBA/ABA
 │   │   ├── news/                 # Portal de noticias NBA
-│   │   ├── players/[id]/         # Ficha estadística de jugador
-│   │   ├── standings/            # Posiciones por conferencia + tablas de división
-│   │   ├── stats/                # Líderes estadísticos (8 métricas)
-│   │   └── teams/[id]/           # Ficha de franquicia, roster y calendario completo
+│   │   ├── palmares/             # Archivo histórico NBA/ABA, quintetos y Hall of Fame
+│   │   ├── players/              # Directorio y ficha completa [id] (bio, stats, premios, trayectoria)
+│   │   ├── standings/            # Posiciones por conferencia, divisiones y Playoff Bracket / Play-In
+│   │   ├── stats/                # Líderes estadísticos (8 métricas) y MVP Tracker
+│   │   └── teams/                # Franquicias, mapa interactivo SVG (/teams/map) y ficha completa [id]
 │   ├── hooks.client.ts           # Manejo global de errores en cliente
 │   ├── hooks.server.ts           # Trazabilidad de errores SSR y logging estructurado
 │   ├── app.d.ts                  # Definiciones globales de SvelteKit
