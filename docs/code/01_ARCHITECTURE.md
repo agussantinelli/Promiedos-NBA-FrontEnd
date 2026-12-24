@@ -59,20 +59,33 @@ src/
 │   ├── api/                   # client.ts (createApiClient Eden Treaty, unwrapEdenResponse, ApiError) + contract.ts
 │   ├── assets/                # Logos oficiales y favicon
 │   ├── components/
-│   │   ├── common/            # Badge, EmptyState, ErrorBanner, TeamLogo
+│   │   ├── common/            # BackLink, Badge, EmptyState, ErrorBanner, PageHeader, SkeletonCard, TeamLogo
 │   │   ├── layout/            # Navbar, Footer
-│   │   └── widgets/           # ScoreCard, DateNavigator (calendario custom)
-│   ├── services/              # game-service.ts, standing-service.ts, team-service.ts (+ tests/)
-│   ├── types/                 # DTOs del contrato REST (game.ts, standing.ts, team.ts, player.ts)
-│   └── utils/                 # format-game.ts (+ tests/)
+│   │   ├── widgets/           # ScoreCard, DateNavigator, BoxscoreTable, DailyFactWidget, NewsFeedWidget
+│   │   ├── games/             # GameMatchupHeader, GameTeamComparison, GamePreviewPanel
+│   │   ├── standings/         # StandingsTable, StandingsDivisionsGrid, PlayoffBracketView, PlayoffMatchupCard
+│   │   ├── stats/             # StatsLeadersPanel, MvpTrackerPanel
+│   │   ├── teams/             # TeamHero, TeamRecentGamesPanel, TeamRosterPanel, TeamLegendsPodium, TeamIconicSquads, TeamHistoryTab, TeamFranchiseDetails, TeamArenaTab
+│   │   ├── players/           # PlayerHero, PlayerBioCard, PlayerStatsPanel, PlayerAwardsTab, PlayerTrajectoryTab, PlayerHistoryShowcase
+│   │   └── palmares/          # ChampionsRankingView, ChampionsTimelineView, AwardRankingView, AwardChronologyView
+│   ├── services/              # Servicios HTTP por dominio (+ tests/)
+│   ├── types/                 # DTOs del contrato REST
+│   └── utils/                 # format-game, format-history, palmares-helpers (+ tests/)
 └── routes/
-    ├── +layout.svelte         # Shell principal con Navbar, skip link y Footer
+    ├── +layout.svelte         # Shell principal con Navbar (5 pestañas), skip link y Footer
     ├── +error.svelte          # Pantalla de error controlada con errorId
-    ├── +page.ts / +page.svelte          # Partidos de la jornada + DateNavigator
-    ├── standings/                       # Posiciones Este/Oeste/Ambas + NBA Cup
-    ├── games/[id]/                      # Marcador, dónde ver, parciales y previa (últimos 5)
-    └── teams/ y teams/[id]/             # Divisiones con récords + ficha, últimos 5 y Roster
+    ├── +page.ts / +page.svelte          # Partidos de la jornada, Dato del día, noticias + DateNavigator
+    ├── standings/                       # Posiciones Este/Oeste/Ambas + NBA Cup + Playoff Bracket / Play-In
+    ├── stats/                           # Líderes estadísticos (8 métricas) + MVP Tracker
+    ├── games/[id]/                      # Marcador, dónde ver, parciales, boxscore y previa
+    ├── players/ y players/[id]/         # Directorio, ficha personal, stats, premios y trayectoria
+    ├── palmares/                        # Archivo histórico NBA/ABA, quintetos y Hall of Fame
+    ├── history/stories/                 # Crónicas, mejores historias y datos curiosos
+    ├── news/                            # Portal de noticias NBA RSS
+    └── teams/, teams/map/ y teams/[id]/ # Divisiones, mapa SVG, ficha, historia, estadio y leyendas
 ```
+
+> 👉 Ver el detalle completo de todos los componentes y su composición por ruta en [`docs/code/09_COMPONENTS_CATALOG.md`](./09_COMPONENTS_CATALOG.md).
 
 ### Ejemplo Real — Loader Universal con Eden Treaty (`src/routes/games/[id]/+page.ts`)
 ```typescript
