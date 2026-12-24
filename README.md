@@ -120,8 +120,13 @@
       <td>✅ Completada</td>
     </tr>
     <tr>
-      <td><strong>Fase 15–16</strong></td>
-      <td>Suite E2E Playwright y Deploy Cloud en Producción</td>
+      <td><strong>Fase 15</strong></td>
+      <td>Suite E2E funcional con Playwright en móvil y desktop (<code>11</code> flujos / <code>22</code> tests)</td>
+      <td>✅ Completada</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 16</strong></td>
+      <td>Deploy Cloud en Producción (PostgreSQL TLS, BackEnd/FrontEnd HTTPS)</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
@@ -241,7 +246,7 @@
       <td><strong>Adapter Deploy</strong></td>
       <td><code>@sveltejs/adapter-auto</code></td>
       <td><code>^7.0.1</code></td>
-      <td>Adaptador automático inicial (se fijará adapter de plataforma en Fase 16).</td>
+      <td>Adaptador automático inicial (se fijará <code>@sveltejs/adapter-cloudflare</code> en Fase 16).</td>
     </tr>
     <tr>
       <td><strong>Lenguaje</strong></td>
@@ -357,7 +362,7 @@
 <h2>🧪 Estrategia de Testing</h2>
 
 <blockquote>
-  <p><strong>Estado real actual (Fases 0–14 completadas):</strong> Vitest (<code>5.1.2</code>) configurado con tests unitarios 1:1 en <code>src/lib/api/tests/</code>, <code>src/lib/services/tests/</code> y <code>src/lib/utils/tests/</code>, más integración de <code>load()</code> en <code>tests/integration/</code>. Playwright se integra en <strong>Fase 15</strong>.</p>
+  <p><strong>Estado real actual (Fases 0–15 completadas):</strong> Vitest (<code>5.1.2</code>) configurado con tests unitarios 1:1 en <code>src/lib/api/tests/</code>, <code>src/lib/services/tests/</code> y <code>src/lib/utils/tests/</code>, integración de <code>load()</code> en <code>tests/integration/</code> y suite E2E Playwright en <code>tests/e2e/</code> (<code>11</code> flujos × desktop/móvil).</p>
 </blockquote>
 
 <table>
@@ -384,9 +389,9 @@
     </tr>
     <tr>
       <td><strong>E2E Tests</strong></td>
-      <td><code>0</code> archivos / <code>0</code> tests</td>
-      <td>Playwright CLI headless (Fase 15)</td>
-      <td>Flujos críticos completos en viewports móvil (<code>375px</code>) y desktop (<code>1280px</code>).</td>
+      <td><code>1</code> archivo / <code>22</code> tests (<code>11</code> flujos)</td>
+      <td>Playwright CLI headless (<code>pnpm test:e2e</code>)</td>
+      <td>Flujos críticos completos en viewports móvil (<code>375px</code>) y desktop (<code>1280px</code>) con <code>0</code> overflow horizontal.</td>
     </tr>
   </tbody>
 </table>
@@ -600,7 +605,7 @@ pnpm build
     <tr>
       <td><strong>Fase 15</strong></td>
       <td>Suite E2E funcional con Playwright en móvil y desktop</td>
-      <td>⬜ Pendiente</td>
+      <td>✅ Completada</td>
       <td><a href="./ROADMAP.md#fase-15--suite-e2e-funcional-playwright-y-auditoría-de-regresión">Ver Fase 15</a></td>
     </tr>
     <tr>
@@ -636,7 +641,7 @@ pnpm build
 
 <h3>Arquitectura Cloud Objetivo (Fase 16)</h3>
 <ul>
-  <li><strong>Hosting SSR / Edge:</strong> Vercel (recomendado), Cloudflare Pages o Netlify, fijando el adapter oficial correspondiente en <code>svelte.config.js</code> en reemplazo de <code>@sveltejs/adapter-auto</code>.</li>
+  <li><strong>Hosting SSR / Edge:</strong> <strong>Cloudflare Pages</strong> (elegido: ancho de banda ilimitado, PoP en Buenos Aires, compatible con AdSense y protección WAF/DDoS), fijando <code>@sveltejs/adapter-cloudflare</code> en <code>svelte.config.js</code> en reemplazo de <code>@sveltejs/adapter-auto</code>.</li>
   <li><strong>Seguridad &amp; CSP:</strong> <code>kit.csp</code> activo en <code>svelte.config.js</code> y cabeceras OWASP en <code>src/hooks.server.ts</code>.</li>
   <li><strong>Comunicación API:</strong> HTTPS hacia <code>Promiedos-NBA-BackEnd</code> con origen exacto autorizado en <code>CORS_ORIGIN</code>.</li>
 </ul>
@@ -733,6 +738,14 @@ pnpm dev
     <tr>
       <td><code>pnpm test</code></td>
       <td>Ejecuta la suite unitaria y de integración con Vitest (<code>vitest run</code>).</td>
+    </tr>
+    <tr>
+      <td><code>pnpm test:e2e</code></td>
+      <td>Ejecuta la suite E2E con Playwright en modo headless (<code>11</code> flujos × desktop/móvil).</td>
+    </tr>
+    <tr>
+      <td><code>pnpm test:e2e:headed</code></td>
+      <td>Ejecuta la suite E2E con Playwright abriendo la ventana del navegador visible.</td>
     </tr>
     <tr>
       <td><code>pnpm lint</code></td>
