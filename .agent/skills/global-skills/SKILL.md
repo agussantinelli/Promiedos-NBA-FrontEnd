@@ -33,6 +33,7 @@ description: Catálogo central de skills de diseño y arquitectura frontend para
 22. **[eden-treaty](../eden-treaty/SKILL.md):** Uso obligatorio de `createApiClient` + `unwrapEdenResponse` (Eden Treaty) en cada llamada HTTP.
 23. **[canonical-urls](../canonical-urls/SKILL.md):** URLs canónicas con slugs descriptivos, redirección `302` y componente `BackLink` con historial real.
 24. **[live-polling](../live-polling/SKILL.md):** Polling adaptativo con `document.visibilityState`, `aria-live`, skeletons y reintentos locales.
+25. **[file-size-and-modularization](../file-size-and-modularization/SKILL.md):** Límite blando de `500` líneas, límite duro de `700` líneas y granularización de páginas en componentes.
 
 ## 🛠️ Uso
 
