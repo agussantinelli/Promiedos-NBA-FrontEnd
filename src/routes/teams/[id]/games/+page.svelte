@@ -54,6 +54,7 @@
               <th scope="col">Día</th>
               <th scope="col">L/V</th>
               <th scope="col">vs Equipo</th>
+              <th scope="col">Máx. Anotador</th>
               <th scope="col" class="num">Res</th>
             </tr>
           </thead>
@@ -79,6 +80,14 @@
                     />
                     <span>{game.opponent.city} {game.opponent.name}</span>
                   </a>
+                </td>
+                <td class="tabular-nums">
+                  {#if game.topScorer}
+                    {game.topScorer.firstName.charAt(0)}.
+                    {game.topScorer.lastName} ({game.topScorer.points})
+                  {:else}
+                    —
+                  {/if}
                 </td>
                 <td class="num tabular-nums">
                   <a

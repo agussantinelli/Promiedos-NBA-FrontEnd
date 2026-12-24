@@ -4,8 +4,12 @@
     BookOpen,
     ChevronDown,
     ChevronRight,
+    Compass,
     Crown,
+    ExternalLink,
     Landmark,
+    Layers,
+    MapPin,
     Shield,
     Trophy,
   } from '@lucide/svelte';
@@ -24,7 +28,17 @@
 
   let { data }: { data: PageData } = $props();
 
-  let activeSection = $state<'overview' | 'history'>('overview');
+  let activeSection = $state<'overview' | 'history' | 'arena'>('overview');
+
+  const arenaOsmUrl = $derived.by(() => {
+    if (data.team.latitude === null || data.team.longitude === null) {
+      return null;
+    }
+    const lat = data.team.latitude;
+    const lon = data.team.longitude;
+    const delta = 0.012;
+    return `https://www.openstreetmap.org/export/embed.html?bbox=${lon - delta}%2C${lat - delta}%2C${lon + delta}%2C${lat + delta}&layer=mapnik&marker=${lat}%2C${lon}`;
+  });
   let expandedTitleIds = $state<Record<number, boolean>>({});
   let failedPhotos = new SvelteSet<string>();
 
@@ -156,11 +170,21 @@
         <h1 id="team-title" class="team-hero__name">{data.team.name}</h1>
         <div class="team-hero__badges">
           <Badge variant="action">
-            Conferencia {data.team.conference === 'East' ? 'Este' : 'Oeste'}
+            <Compass size={13} strokeWidth={2.2} aria-hidden="true" />
+            <span>
+              Conferencia {data.team.conference === 'East' ? 'Este' : 'Oeste'}
+            </span>
           </Badge>
-          <Badge variant="neutral">División {data.team.division}</Badge>
+          <Badge variant="neutral">
+            <Layers size={13} strokeWidth={2.2} aria-hidden="true" />
+            <span>División {data.team.division}</span>
+          </Badge>
           <Badge variant={data.team.championships > 0 ? 'gold' : 'neutral'}>
-            <span class="tabular-nums">{data.team.championships}</span> campeonatos
+            <Trophy size={13} strokeWidth={2.2} aria-hidden="true" />
+            <span class="tabular-nums">{data.team.championships}</span>
+            <span>
+              {data.team.championships === 1 ? 'campeonato' : 'campeonatos'}
+            </span>
           </Badge>
         </div>
       </div>
@@ -189,6 +213,17 @@
     >
       <Landmark size={15} strokeWidth={2} aria-hidden="true" />
       <span>Historia y Hall of Fame</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      aria-selected={activeSection === 'arena'}
+      class="team-tab"
+      class:team-tab--active={activeSection === 'arena'}
+      onclick={() => (activeSection = 'arena')}
+    >
+      <MapPin size={15} strokeWidth={2} aria-hidden="true" />
+      <span>Estadio</span>
     </button>
   </div>
 
@@ -740,7 +775,7 @@
         {/if}
       </aside>
     </div>
-  {:else}
+  {:else if activeSection === 'history'}
     <div class="history-section">
       {#if data.teamHistory?.profile}
         {@const profile = data.teamHistory.profile}
@@ -1204,10 +1239,210 @@
         </section>
       {/if}
     </div>
+  {:else if activeSection === 'arena'}
+    <section class="panel arena-panel" aria-labelledby="arena-heading">
+      <div class="panel__header">
+        <h2 id="arena-heading" class="panel__title">
+          <MapPin size={16} aria-hidden="true" />
+          <span>{data.team.arena ?? 'Estadio de la Franquicia'}</span>
+        </h2>
+        <div class="arena-header-actions">
+          {#if data.team.latitude !== null && data.team.longitude !== null}
+            <a
+              class="arena-ext-link"
+              href={`https://www.google.com/maps/search/?api=1&query=${data.team.latitude},${data.team.longitude}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>Abrir en Google Maps</span>
+              <ExternalLink size={14} aria-hidden="true" />
+            </a>
+          {/if}
+          <a class="arena-map-link" href={resolve('/teams/map')}>
+            Ver mapa NBA
+          </a>
+        </div>
+      </div>
+
+      <div class="arena-grid">
+        <div class="arena-details">
+          {#if data.team.arenaImageUrl && !failedPhotos.has(data.team.arenaImageUrl)}
+            <div class="arena-photo-wrap">
+              <img
+                class="arena-photo"
+                src={data.team.arenaImageUrl}
+                alt={data.team.arena ?? `${data.team.city} ${data.team.name}`}
+                loading="lazy"
+                onerror={() => handlePhotoError(data.team.arenaImageUrl)}
+              />
+            </div>
+          {/if}
+
+          <dl class="arena-specs">
+            <div class="arena-spec">
+              <dt>Estadio</dt>
+              <dd>{data.team.arena ?? '—'}</dd>
+            </div>
+            <div class="arena-spec">
+              <dt>Dirección</dt>
+              <dd>{data.team.arenaAddress ?? `${data.team.city}`}</dd>
+            </div>
+            <div class="arena-spec">
+              <dt>Capacidad</dt>
+              <dd class="tabular-nums">
+                {data.team.arenaCapacity
+                  ? `${data.team.arenaCapacity.toLocaleString('es-AR')} espectadores`
+                  : '—'}
+              </dd>
+            </div>
+            <div class="arena-spec">
+              <dt>Inauguración</dt>
+              <dd class="tabular-nums">
+                {data.team.arenaOpenedYear ?? '—'}
+              </dd>
+            </div>
+            {#if data.team.latitude !== null && data.team.longitude !== null}
+              <div class="arena-spec">
+                <dt>Coordenadas</dt>
+                <dd class="tabular-nums">
+                  {data.team.latitude.toFixed(4)}, {data.team.longitude.toFixed(
+                    4,
+                  )}
+                </dd>
+              </div>
+            {/if}
+          </dl>
+        </div>
+
+        <div class="arena-map-box">
+          {#if arenaOsmUrl}
+            <iframe
+              class="arena-iframe"
+              title={`Mapa de ${data.team.arena ?? data.team.name}`}
+              src={arenaOsmUrl}
+              loading="lazy"
+            ></iframe>
+          {:else}
+            <p class="panel__empty">
+              Sin coordenadas geográficas cargadas para este estadio.
+            </p>
+          {/if}
+        </div>
+      </div>
+    </section>
   {/if}
 </article>
 
 <style>
+  .arena-panel .panel__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .arena-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .arena-ext-link,
+  .arena-map-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 36px;
+    padding: 0 0.7rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface-elevated);
+    color: var(--color-text);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .arena-ext-link:hover,
+  .arena-map-link:hover {
+    border-color: var(--color-highlight);
+    color: var(--color-highlight);
+  }
+
+  .arena-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .arena-details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .arena-photo-wrap {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    max-height: 220px;
+  }
+
+  .arena-photo {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .arena-specs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .arena-spec {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background-color: rgba(6, 14, 29, 0.55);
+  }
+
+  .arena-spec dt {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+  }
+
+  .arena-spec dd {
+    margin: 0.2rem 0 0;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  .arena-map-box {
+    min-height: 300px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    background-color: rgba(6, 14, 29, 0.6);
+  }
+
+  .arena-iframe {
+    width: 100%;
+    height: 100%;
+    min-height: 320px;
+    border: 0;
+    display: block;
+  }
+
+  @media (min-width: 900px) {
+    .arena-grid {
+      grid-template-columns: 1fr 1.15fr;
+    }
+  }
   .team-tabs {
     display: flex;
     flex-wrap: wrap;
