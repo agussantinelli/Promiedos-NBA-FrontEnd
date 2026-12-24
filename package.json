@@ -36,6 +36,7 @@
 	},
 	"dependencies": {
 		"@elysiajs/eden": "^1.4.9",
-		"@lucide/svelte": "^1.94.0"
+		"@lucide/svelte": "^1.94.0",
+		"@sentry/sveltekit": "^11.29.0"
 	}
 }
