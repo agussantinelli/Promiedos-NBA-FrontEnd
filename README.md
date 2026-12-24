@@ -115,7 +115,7 @@
     </tr>
     <tr>
       <td><strong>Fase 14–16</strong></td>
-      <td>Suite E2E Playwright, Hardening OWASP/CSP/Sentry y Deploy Cloud en Producción</td>
+      <td>Hardening OWASP/CSP/Sentry, Suite E2E Playwright y Deploy Cloud en Producción</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>

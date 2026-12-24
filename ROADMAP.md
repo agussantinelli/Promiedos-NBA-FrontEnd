@@ -383,35 +383,35 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 ---
 
-### Fase 14 — Suite E2E Funcional (Playwright) y Auditoría de Regresión
+### Fase 14 — Hardening de Seguridad y Observabilidad
 
-#### 14.1 Testing E2E Playwright (`Promiedos-NBA-FrontEnd`)
-- [ ] Instalar `@playwright/test` y crear `tests/e2e/` ejecutables por CLI (`pnpm test:e2e`, respetando `no-browser`).
-- [ ] Validar flujos críticos en móvil (`375×812`) y desktop (`1280×800`): Home `/` → `/standings` (incluyendo cuadro Playoff) → `/games/[id]` → `/teams/[id]` → `/players/[id]` → `/stats` → `/palmares` → `/history/stories` → `/news` con `0` overflow horizontal.
-
-> **Criterio de verificación (Cierre Fase 14):**
-> Toda la funcionalidad del ecosistema NBA (partidos, cuadro playoff, historia, crónicas y estadísticas) queda verificada de extremo a extremo (UI + API + DB) en móvil y desktop mediante Playwright CLI en verde.
-
----
-
-### Fase 15 — Hardening de Seguridad y Observabilidad
-
-#### 15.1 Hardening BackEnd (`Promiedos-NBA-BackEnd`)
+#### 14.1 Hardening BackEnd (`Promiedos-NBA-BackEnd`)
 - [ ] Validar `CORS_ORIGIN` al arranque en `NODE_ENV=production` (prohibir `*` y exigir lista blanca exacta).
 - [ ] Inyectar cabeceras OWASP en `.onAfterHandle(...)` (`X-Content-Type-Options`, `X-Frame-Options`, `Strict-Transport-Security`, `Referrer-Policy`).
 - [ ] Integrar rate limiting por IP (`elysia-rate-limit` o equivalente) devolviendo `429` + `Retry-After`.
 
-#### 15.2 Hardening FrontEnd (`Promiedos-NBA-FrontEnd`)
+#### 14.2 Hardening FrontEnd (`Promiedos-NBA-FrontEnd`)
 - [ ] Configurar CSP (`kit.csp` en `svelte.config.js`) y cabeceras de seguridad en `src/hooks.server.ts`.
 - [ ] Verificar `rel="noopener noreferrer"` en links externos y cero `{@html}` sin sanitizar.
 
-#### 15.3 Observabilidad y Auditoría de Dependencias (Ambos Repos)
+#### 14.3 Observabilidad y Auditoría de Dependencias (Ambos Repos)
 - [ ] **BackEnd:** Integrar logger estructurado JSON (`pino` o `@bogeychan/elysia-logger`) con redacción de cabeceras sensibles, endpoint `GET /health/ready` (`SELECT 1` contra PostgreSQL) y `@sentry/bun` en `.onError(...)` para `5xx`.
 - [ ] **FrontEnd:** Configurar `handleError` en `src/hooks.client.ts` y `src/hooks.server.ts` con `@sentry/sveltekit` condicionado a `PUBLIC_SENTRY_DSN`.
 - [ ] Ejecutar auditoría de dependencias en ambos repos (`pnpm audit` en FrontEnd y revisión de `bun.lock` en BackEnd) sin vulnerabilidades `high`/`critical`.
 
-> **Criterio de verificación (Cierre Fase 15):**
+> **Criterio de verificación (Cierre Fase 14):**
 > Ambos repositorios pasan auditorías de seguridad, CSP, rate limiting, cabeceras OWASP, logs JSON estructurados, `/health/ready` y captura de errores sin vulnerabilidades `high`/`critical`.
+
+---
+
+### Fase 15 — Suite E2E Funcional (Playwright) y Auditoría de Regresión
+
+#### 15.1 Testing E2E Playwright (`Promiedos-NBA-FrontEnd`)
+- [ ] Instalar `@playwright/test` y crear `tests/e2e/` ejecutables por CLI (`pnpm test:e2e`, respetando `no-browser`).
+- [ ] Validar flujos críticos en móvil (`375×812`) y desktop (`1280×800`): Home `/` → `/standings` (incluyendo cuadro Playoff) → `/games/[id]` → `/teams/[id]` → `/players/[id]` → `/stats` → `/palmares` → `/history/stories` → `/news` con `0` overflow horizontal.
+
+> **Criterio de verificación (Cierre Fase 15):**
+> Toda la funcionalidad del ecosistema NBA (partidos, cuadro playoff, historia, crónicas y estadísticas) queda verificada de extremo a extremo (UI + API + DB) en móvil y desktop mediante Playwright CLI en verde.
 
 ---
 
@@ -461,4 +461,4 @@ Toda decisión arquitectónica relevante se documenta en `docs/code/05_DESIGN_DE
 
 ---
 
-_Última actualización: Fases 0–12 completadas; Fase 13 en auditoría de tamaño (`500`/`700` líneas) y granularización en componentes; Fase 14 en E2E Playwright; Fase 15 en hardening y observabilidad; Fase 16 en producción; Fase 17 en Mundial de Básquet y JJOO; Fase 18 en partidos de Liga Nacional (LNB) y Eliminatorias Sudamericanas._
+_Última actualización: Fases 0–12 completadas; Fase 13 en auditoría de tamaño (`500`/`700` líneas) y granularización en componentes; Fase 14 en hardening y observabilidad; Fase 15 en E2E Playwright; Fase 16 en producción; Fase 17 en Mundial de Básquet y JJOO; Fase 18 en partidos de Liga Nacional (LNB) y Eliminatorias Sudamericanas._

@@ -23,7 +23,7 @@
 | **Fase 11** | Trayectoria de jugadores, **MVP Tracker** (`/stats?tab=mvp`), mapa interactivo (`/teams/map`) y pestaña `Estadio` | ✅ Completada |
 | **Fase 12** | Equipos Históricos icónicos y Top 3 leyendas en `/teams/[id]`, **Playoff Bracket / Play-In** automático en `/standings` y `ScoreCard` por fase | ✅ Completada |
 | **Fase 13** | Auditoría de Tamaño (`500`/`700` líneas) y Granularización de `+page.svelte` en Componentes | ⬜ Pendiente |
-| **Fase 14–18** | E2E Playwright, hardening, producción, Mundial/JJOO y partidos LNB/Eliminatorias | ⬜ Pendiente |
+| **Fase 14–18** | Hardening, E2E Playwright, producción, Mundial/JJOO y partidos LNB/Eliminatorias | ⬜ Pendiente |
 
 ---
 

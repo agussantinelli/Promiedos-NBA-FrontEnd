@@ -62,9 +62,9 @@ Actualmente, los aficionados hispanohablantes de la NBA enfrentan tres friccione
 | Área | Tecnología / Formato | Estado |
 |---|---|---|
 | **Testing Unit & Integration** | `bun test` + `app.handle(new Request(...))` (BackEnd) · `Vitest` (FrontEnd) | ✅ Activo (`121` tests BE · `38` tests FE) |
-| **Testing E2E** | `Playwright` CLI headless en móvil (`375px`) y desktop (`1280px`) | ⬜ Fase 14 |
-| **Seguridad & Hardening** | CORS estricto, headers OWASP, rate limit (`429`), CSP en `hooks.server.ts` | ⬜ Fase 15 |
-| **Observabilidad & Deploy** | Logs JSON estructurados con redacción de secretos, `/health` + `/health/ready`, Sentry, PostgreSQL TLS + Docker/Bun | 🟡 Base activa / Prod Fase 15–16 |
+| **Testing E2E** | `Playwright` CLI headless en móvil (`375px`) y desktop (`1280px`) | ⬜ Fase 15 |
+| **Seguridad & Hardening** | CORS estricto, headers OWASP, rate limit (`429`), CSP en `hooks.server.ts` | ⬜ Fase 14 |
+| **Observabilidad & Deploy** | Logs JSON estructurados con redacción de secretos, `/health` + `/health/ready`, Sentry, PostgreSQL TLS + Docker/Bun | 🟡 Base activa / Prod Fase 14–16 |
 
 ### 4.4 Identidad Visual y Paleta Oficial
 | Color | Hex | Token CSS (`src/app.css`) | Rol Visual |
@@ -130,8 +130,8 @@ flowchart LR
 | **Fase 11** | Trayectoria, MVP Tracker y Mapa de Estadios | Migración `013` + `632` biografías en `db:seed-history`, **Ficha Personal**, pestañas de premios/trayectoria, **MVP Tracker** (`CSV`/`JSON`), **OpenStreetMap** y mapa **SVG** interactivo. | ✅ Completada |
 | **Fase 12** | Equipos Icónicos, Top 3 Leyendas y Cuadro Playoff | Migraciones `012` + `014` (`89` planteles en `jsonb`, `90` leyendas Top 3 y `25` equipos icónicos), **Equipos Históricos** y podio **Top 3** en franquicias, **Playoff Bracket / Play-In** automático al cierre regular y `ScoreCard` especial de Playoffs. | ✅ Completada |
 | **Fase 13** | Modularización y Granularización (`500`/`700` líneas) | Auditoría de tamaño de archivos y extracción de rutas `+page.svelte`, repositorios y providers extensos en componentes y módulos simples (`file-size-and-modularization`). | ⬜ Pendiente |
-| **Fase 14** | Suite E2E Funcional | Pruebas end-to-end automatizadas con **Playwright** CLI en móvil (`375px`) y desktop (`1280px`). | ⬜ Pendiente |
-| **Fase 15** | Hardening de Seguridad y Observabilidad | Headers **OWASP**, rate limiting (`429`), **CSP**, auditoría de dependencias, logs JSON en producción, `/health/ready` y **Sentry**. | ⬜ Pendiente |
+| **Fase 14** | Hardening de Seguridad y Observabilidad | Headers **OWASP**, rate limiting (`429`), **CSP**, auditoría de dependencias, logs JSON en producción, `/health/ready` y **Sentry**. | ⬜ Pendiente |
+| **Fase 15** | Suite E2E Funcional | Pruebas end-to-end automatizadas con **Playwright** CLI en móvil (`375px`) y desktop (`1280px`). | ⬜ Pendiente |
 | **Fase 16** | Infraestructura Cloud y Producción | **PostgreSQL** gestionado con TLS, deploy **Bun/Docker** con migraciones, adapter productivo **SvelteKit** y HTTPS. | ⬜ Pendiente |
 | **Fase 17** | Mundial de Básquet (FIBA) y Juegos Olímpicos | Torneos de selecciones con reglas FIBA (`10` min), fase de grupos, llaves eliminatorias y medallero histórico. | ⬜ Pendiente |
 | **Fase 18** | Expansión Multi-Liga (Solo Partidos) | Fixture, marcador en vivo y resultados de **Liga Nacional Argentina (LNB)** y **Eliminatorias Sudamericanas / Ventanas FIBA**. | ⬜ Pendiente |
