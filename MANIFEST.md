@@ -61,7 +61,7 @@ Actualmente, los aficionados hispanohablantes de la NBA enfrentan tres friccione
 ### 4.3 Testing, Seguridad y Operación
 | Área | Tecnología / Formato | Estado |
 |---|---|---|
-| **Testing Unit & Integration** | `bun test` + `app.handle(new Request(...))` (BackEnd) · `Vitest` (FrontEnd) | ✅ Activo (`121` tests BE · `38` tests FE) |
+| **Testing Unit & Integration** | `bun test` + `app.handle(new Request(...))` (BackEnd) · `Vitest` (FrontEnd) | ✅ Activo (`127` tests BE · `38` tests FE) |
 | **Testing E2E** | `Playwright` CLI headless en móvil (`375px`) y desktop (`1280px`) | ⬜ Fase 15 |
 | **Seguridad & Hardening** | CORS estricto, headers OWASP, rate limit (`429`), CSP en `hooks.server.ts` | ⬜ Fase 14 |
 | **Observabilidad & Deploy** | Logs JSON estructurados con redacción de secretos, `/health` + `/health/ready`, Sentry, PostgreSQL TLS + Docker/Bun | 🟡 Base activa / Prod Fase 14–16 |
@@ -129,7 +129,7 @@ flowchart LR
 | **Fase 10** | Crónicas, Mejores Historias y Curiosidades | `22` crónicas curadas en **Markdown** con filtros por categoría, enlace desde *Dato del día* y fichas de franquicia. | ✅ Completada |
 | **Fase 11** | Trayectoria, MVP Tracker y Mapa de Estadios | Migración `013` + `632` biografías en `db:seed-history`, **Ficha Personal**, pestañas de premios/trayectoria, **MVP Tracker** (`CSV`/`JSON`), **OpenStreetMap** y mapa **SVG** interactivo. | ✅ Completada |
 | **Fase 12** | Equipos Icónicos, Top 3 Leyendas y Cuadro Playoff | Migraciones `012` + `014` (`89` planteles en `jsonb`, `90` leyendas Top 3 y `25` equipos icónicos), **Equipos Históricos** y podio **Top 3** en franquicias, **Playoff Bracket / Play-In** automático al cierre regular y `ScoreCard` especial de Playoffs. | ✅ Completada |
-| **Fase 13** | Modularización y Granularización (`500`/`700` líneas) | Auditoría de tamaño de archivos y extracción de rutas `+page.svelte`, repositorios y providers extensos en componentes y módulos simples (`file-size-and-modularization`). | ⬜ Pendiente |
+| **Fase 13** | Modularización y Granularización (`500`/`700` líneas) | Auditoría de tamaño de archivos y extracción de rutas `+page.svelte` (`41` componentes en 9 dominios), repositorios, seeders y providers extensos en módulos simples (`file-size-and-modularization`). | ✅ Completada |
 | **Fase 14** | Hardening de Seguridad y Observabilidad | Headers **OWASP**, rate limiting (`429`), **CSP**, auditoría de dependencias, logs JSON en producción, `/health/ready` y **Sentry**. | ⬜ Pendiente |
 | **Fase 15** | Suite E2E Funcional | Pruebas end-to-end automatizadas con **Playwright** CLI en móvil (`375px`) y desktop (`1280px`). | ⬜ Pendiente |
 | **Fase 16** | Infraestructura Cloud y Producción | **PostgreSQL** gestionado con TLS, deploy **Bun/Docker** con migraciones, adapter productivo **SvelteKit** y HTTPS. | ⬜ Pendiente |
