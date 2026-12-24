@@ -128,8 +128,13 @@
   }
 
   .news-widget__more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.25rem;
     font-size: 0.8rem;
     font-weight: 700;
+    line-height: 1;
     color: var(--color-highlight);
     text-decoration: none;
   }
