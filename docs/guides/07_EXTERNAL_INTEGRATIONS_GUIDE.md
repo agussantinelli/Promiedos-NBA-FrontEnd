@@ -82,25 +82,25 @@ Las migraciones (`db:migrate`) corren solas con Railway, **pero los seeds inicia
 
 ---
 
-## 2. Cloudflare Pages: Subir el FrontEnd
+## 2. Cloudflare Workers: Subir el FrontEnd
 
 1. Entrá a [dash.cloudflare.com](https://dash.cloudflare.com).
 2. En el dashboard principal podés ir por cualquiera de estos dos caminos:
    - **Opción A (desde el inicio):** en la tarjeta **`Ship something new`**, clickeá **`Create app`**.
-   - **Opción B (desde el menú izquierdo):** andá a **`Build` → `Compute`** (antes llamado *Workers & Pages*) → **`Create application`**.
-3. En la pantalla de creación, buscá la pestaña o enlace de **`Pages`** (por ej. **`Looking to deploy Pages? Get started`** o pestaña **`Pages`**) → **`Import an existing Git repository`** (**`Connect to Git`**).
-4. Elegí **`agussantinelli/Promiedos-NBA-FrontEnd`** (rama `main`).
+   - **Opción B (desde el menú izquierdo):** andá a **`Build` → `Compute`** → **`Create application`**.
+3. Conectá tu repositorio de GitHub **`agussantinelli/Promiedos-NBA-FrontEnd`** (rama `main`).
 4. En **Build settings**, completá exacto:
-   - **Framework preset:** `SvelteKit`
    - **Build command:** `pnpm build`
-   - **Build output directory:** `.svelte-kit/cloudflare`
-5. Desplegá la sección **Environment variables (Production)** y agregá:
-   - `NODE_VERSION` = `22`
+   - **Deploy command:** `npx wrangler deploy`
+   - **Root directory:** `/`
+5. En **Build variables** y **Variables and Secrets (Runtime)** del Worker, agregá:
+   - `NODE_VERSION` = `22` *(o `24`)*
    - `PUBLIC_API_URL` = `https://promiedos-nba.up.railway.app`
    - `PUBLIC_SENTRY_DSN` = `https://442fa4168ae4126f57c3d62b793085ab@o4512608748240896.ingest.us.sentry.io/4512658150195200`
-6. Clickeá **`Save and Deploy`**.
-7. *(Si hiciera falta por `@sentry/sveltekit` en SSR)*: una vez creado el proyecto en Cloudflare Pages, andá a **Settings → Functions → Compatibility flags** (Production y Preview) y asegurate de que **`nodejs_compat`** esté agregado (también lo declaramos en `wrangler.toml`).
-8. Al terminar el deploy, Cloudflare te da tu URL pública: `https://<proyecto>.pages.dev`.
+   > **Importante:** `PUBLIC_API_URL` y `PUBLIC_SENTRY_DSN` se inyectan en tiempo de compilación (`vite build`), por lo que tienen que estar cargadas en **Build variables** además de runtime si correspondiera.
+6. La configuración de despliegue ya vive en [`wrangler.toml`](../../wrangler.toml) (`main = ".svelte-kit/cloudflare/_worker.js"` + `[assets]` apuntando a `.svelte-kit/cloudflare` + `compatibility_flags = ["nodejs_compat"]`). Además, `pnpm build` genera `.svelte-kit/cloudflare/.assetsignore` para que Wrangler no intente subir `_worker.js` como asset estático público.
+7. Clickeá **`Save and Deploy`**.
+8. Al terminar el deploy, Cloudflare te da tu URL pública: `https://promiedos-nba-frontend.<tu-subdominio>.workers.dev`.
 
 ---
 
