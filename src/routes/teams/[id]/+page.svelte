@@ -14,7 +14,7 @@
 </script>
 
 <svelte:head>
-  <title>{data.team.city} {data.team.name} · Promiedos NBA</title>
+  <title>{data.team.city} {data.team.name} - Promiedos NBA</title>
 </svelte:head>
 
 <article class="team-detail" aria-labelledby="team-title">

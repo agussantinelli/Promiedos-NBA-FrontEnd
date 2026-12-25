@@ -136,7 +136,7 @@
               </span>
             </div>
             <span class="mobile-game__date tabular-nums">
-              {formatShortDate(game.scheduledAt)} · {Math.round(game.minutes)}m
+              {formatShortDate(game.scheduledAt)} - {Math.round(game.minutes)}m
             </span>
           </div>
           <div class="mobile-game__stats tabular-nums">

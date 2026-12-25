@@ -170,7 +170,7 @@
 
 <svelte:head>
   <title>
-    {currentGame.awayTeam.abbreviation} vs {currentGame.homeTeam.abbreviation} · Promiedos
+    {currentGame.awayTeam.abbreviation} vs {currentGame.homeTeam.abbreviation} - Promiedos
     NBA
   </title>
 </svelte:head>

@@ -131,7 +131,7 @@
 </script>
 
 <svelte:head>
-  <title>Mapa de Estadios NBA · Promiedos NBA</title>
+  <title>Mapa de Estadios NBA - Promiedos NBA</title>
 </svelte:head>
 
 <section class="map-page" aria-labelledby="map-title">

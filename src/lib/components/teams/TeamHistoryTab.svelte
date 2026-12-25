@@ -253,7 +253,7 @@
       <div class="finals-chips">
         {#each teamHistory.finalsAppearances as runnerUp (runnerUp.id)}
           <span class="history-chip tabular-nums">
-            {runnerUp.year} ({runnerUp.league}) · {runnerUp.seriesScore} vs. {runnerUp.teamNameAtTime}
+            {runnerUp.year} ({runnerUp.league}) - {runnerUp.seriesScore} vs. {runnerUp.teamNameAtTime}
           </span>
         {/each}
       </div>
@@ -305,7 +305,7 @@
                 </span>
                 <span class="hof-card__year tabular-nums">
                   <Award size={12} strokeWidth={2} aria-hidden="true" />
-                  <span>Clase {legend.inductionYear} · {legend.era}</span>
+                  <span>Clase {legend.inductionYear} - {legend.era}</span>
                 </span>
               </div>
             </div>

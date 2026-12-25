@@ -22,7 +22,7 @@
 </script>
 
 <svelte:head>
-  <title>{data.player.firstName} {data.player.lastName} · Promiedos NBA</title>
+  <title>{data.player.firstName} {data.player.lastName} - Promiedos NBA</title>
 </svelte:head>
 
 <article class="player-detail" aria-labelledby="player-name">

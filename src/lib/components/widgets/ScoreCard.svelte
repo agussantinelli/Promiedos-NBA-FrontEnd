@@ -23,7 +23,7 @@
     if (!isPostseason) return null;
     const base =
       game.roundLabel ?? (game.phase === 'PLAY_IN' ? 'Play-In' : 'Playoffs');
-    return game.gameNumber ? `${base} · Juego ${game.gameNumber}` : base;
+    return game.gameNumber ? `${base} - Juego ${game.gameNumber}` : base;
   });
   const awayWon = $derived(
     game.status === 'final' &&
@@ -136,7 +136,7 @@
   {#if broadcasters.length > 0}
     <div class="score-card__broadcast">
       <Tv size={12} strokeWidth={2} aria-hidden="true" />
-      <span>{broadcasters.map((b) => b.name).join(' · ')}</span>
+      <span>{broadcasters.map((b) => b.name).join(' - ')}</span>
     </div>
   {/if}
 </a>

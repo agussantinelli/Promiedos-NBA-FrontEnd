@@ -179,7 +179,7 @@
 </script>
 
 <svelte:head>
-  <title>Palmarés NBA & ABA · Promiedos NBA</title>
+  <title>Palmarés NBA & ABA - Promiedos NBA</title>
 </svelte:head>
 
 <section class="history-page" aria-labelledby="palmares-title">

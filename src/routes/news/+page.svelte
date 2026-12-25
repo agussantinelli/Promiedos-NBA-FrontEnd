@@ -59,7 +59,7 @@
 </script>
 
 <svelte:head>
-  <title>Noticias · Promiedos NBA</title>
+  <title>Noticias - Promiedos NBA</title>
 </svelte:head>
 
 <section class="news-page" aria-labelledby="news-title">

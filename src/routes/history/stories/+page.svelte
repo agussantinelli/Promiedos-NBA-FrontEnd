@@ -65,7 +65,7 @@
 </script>
 
 <svelte:head>
-  <title>Crónicas e Historias NBA &amp; ABA · Promiedos NBA</title>
+  <title>Crónicas e Historias NBA &amp; ABA - Promiedos NBA</title>
 </svelte:head>
 
 <section class="stories-page" aria-labelledby="stories-title">

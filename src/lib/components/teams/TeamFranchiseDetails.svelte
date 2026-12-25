@@ -28,10 +28,10 @@
           </span>
           <div class="relocation-row__body">
             <p class="relocation-row__title">
-              {rel.teamName} · <span class="muted">{rel.city}</span>
+              {rel.teamName} - <span class="muted">{rel.city}</span>
             </p>
             <p class="relocation-row__meta">
-              {rel.leagueAtTime}{rel.arenaName ? ` · ${rel.arenaName}` : ''}
+              {rel.leagueAtTime}{rel.arenaName ? ` - ${rel.arenaName}` : ''}
             </p>
             {#if rel.notes}
               <p class="relocation-row__notes">{rel.notes}</p>

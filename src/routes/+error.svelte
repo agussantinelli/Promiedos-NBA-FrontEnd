@@ -20,7 +20,7 @@
 </script>
 
 <svelte:head>
-  <title>{page.status} · Promiedos NBA</title>
+  <title>{page.status} - Promiedos NBA</title>
 </svelte:head>
 
 <section class="error-page">

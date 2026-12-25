@@ -83,7 +83,7 @@
             <div class="news-widget__meta tabular-nums">
               <span>{item.source}</span>
               {#if item.publishedAt}
-                <span aria-hidden="true">·</span>
+                <span aria-hidden="true">-</span>
                 <span>{formatRelativeDate(item.publishedAt)} hs</span>
               {/if}
             </div>

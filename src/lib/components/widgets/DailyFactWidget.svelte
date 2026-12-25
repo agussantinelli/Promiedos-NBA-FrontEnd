@@ -27,7 +27,7 @@
   });
 
   const leagueLabel = $derived(
-    fact?.league === 'BOTH' ? 'NBA · ABA' : (fact?.league ?? 'NBA'),
+    fact?.league === 'BOTH' ? 'NBA - ABA' : (fact?.league ?? 'NBA'),
   );
 </script>
 

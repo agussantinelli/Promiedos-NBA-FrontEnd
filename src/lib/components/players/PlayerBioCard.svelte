@@ -12,14 +12,14 @@
     if (!player.draftYear) return null;
     const parts = [String(player.draftYear)];
     if (player.draftRound && player.draftPick) {
-      parts.push(`Ronda ${player.draftRound} · Pick #${player.draftPick}`);
+      parts.push(`Ronda ${player.draftRound} - Pick #${player.draftPick}`);
     } else if (player.draftPick) {
       parts.push(`Pick #${player.draftPick}`);
     }
     if (player.draftTeam) {
       parts.push(`(${player.draftTeam})`);
     }
-    return parts.join(' · ');
+    return parts.join(' - ');
   });
 
   const hasExtendedBio = $derived(

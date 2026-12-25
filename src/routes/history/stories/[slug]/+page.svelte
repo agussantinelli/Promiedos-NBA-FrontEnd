@@ -74,7 +74,7 @@
 </script>
 
 <svelte:head>
-  <title>{data.story.title} · Promiedos NBA</title>
+  <title>{data.story.title} - Promiedos NBA</title>
 </svelte:head>
 
 <article class="story-detail" aria-labelledby="story-title">
@@ -89,7 +89,7 @@
         {CATEGORY_LABELS[data.story.category] ?? data.story.category}
       </span>
       <span class="story-pill">
-        {data.story.league === 'BOTH' ? 'NBA · ABA' : data.story.league}
+        {data.story.league === 'BOTH' ? 'NBA - ABA' : data.story.league}
       </span>
       <span class="story-pill tabular-nums">
         <Calendar size={12} strokeWidth={2} aria-hidden="true" />

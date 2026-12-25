@@ -27,7 +27,7 @@
   <section class="divisions-section" aria-labelledby="divisions-heading">
     <header class="divisions-section__header">
       <h2 id="divisions-heading" class="divisions-section__title">
-        Divisiones · {conference === 'East'
+        Divisiones - {conference === 'East'
           ? 'Conferencia Este'
           : 'Conferencia Oeste'}
       </h2>

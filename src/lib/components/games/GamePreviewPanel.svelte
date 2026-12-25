@@ -28,7 +28,7 @@
 
 <section class="preview" aria-labelledby="preview-title">
   <h2 id="preview-title" class="preview__heading">
-    Previa · Últimos 5 partidos
+    Previa - Últimos 5 partidos
   </h2>
   <div class="preview__grid">
     {#each sides as side (side.team.id)}

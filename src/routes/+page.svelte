@@ -92,7 +92,7 @@
 </script>
 
 <svelte:head>
-  <title>Partidos · Promiedos NBA</title>
+  <title>Partidos - Promiedos NBA</title>
 </svelte:head>
 
 <section class="dashboard" aria-labelledby="dashboard-title">
@@ -107,7 +107,7 @@
         {games.length}
         {games.length === 1 ? 'partido' : 'partidos'}
         {#if liveCount > 0}
-          <span class="dashboard__dot" aria-hidden="true">·</span>
+          <span class="dashboard__dot" aria-hidden="true">-</span>
           <span class="dashboard__live-count">{liveCount} en vivo</span>
         {/if}
       </p>

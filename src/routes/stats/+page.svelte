@@ -23,7 +23,7 @@
 
 <svelte:head>
   <title>
-    {data.tab === 'mvp' ? 'MVP Tracker' : 'Líderes Estadísticos'} · Promiedos NBA
+    {data.tab === 'mvp' ? 'MVP Tracker' : 'Líderes Estadísticos'} - Promiedos NBA
   </title>
 </svelte:head>
 
@@ -35,7 +35,7 @@
       : 'Líderes de la Temporada'}
     subtitle={data.tab === 'mvp'
       ? 'Algoritmo propio de Promiedos NBA\nTop 10 por impacto individual (PPG, APG, RPG, Stocks), eficiencia (TC%/3P%), récord del club y regla NBA de 65 partidos'
-      : 'Ranking por promedios individuales · Mínimo 70% de los partidos del equipo'}
+      : 'Ranking por promedios individuales - Mínimo 70% de los partidos del equipo'}
     icon={data.tab === 'mvp' ? Crown : BarChart3}
   >
     <div class="stats-controls">

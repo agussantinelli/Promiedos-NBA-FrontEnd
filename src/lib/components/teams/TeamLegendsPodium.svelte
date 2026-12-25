@@ -38,7 +38,7 @@
               class:legend-card__rank--gold={legend.rank === 1}
             >
               #{legend.rank}
-              {legend.rank === 1 ? '· Mejor Histórico' : ''}
+              {legend.rank === 1 ? '- Mejor Histórico' : ''}
             </span>
             <span class="legend-card__years tabular-nums">
               {legend.yearsWithTeam}

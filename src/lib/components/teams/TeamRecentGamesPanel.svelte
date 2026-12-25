@@ -46,7 +46,7 @@
           <div class="recent-mobile__top">
             <div class="recent-mobile__left">
               <span class="recent-mobile__date tabular-nums">
-                {formatShortDate(game.scheduledAt)} · {game.isHome ? 'L' : 'V'}
+                {formatShortDate(game.scheduledAt)} - {game.isHome ? 'L' : 'V'}
               </span>
               <TeamLogo
                 src={game.opponent.logoUrl}

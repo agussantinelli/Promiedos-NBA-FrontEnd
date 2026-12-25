@@ -38,7 +38,7 @@ describe('format-game', () => {
     expect(status).toEqual({
       text: 'EN VIVO',
       variant: 'live',
-      detail: 'Q3 · 04:12',
+      detail: 'Q3 - 04:12',
     });
   });
 

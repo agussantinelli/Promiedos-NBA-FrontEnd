@@ -16,7 +16,7 @@
 </script>
 
 <svelte:head>
-  <title>Partidos de {data.team.city} {data.team.name} · Promiedos NBA</title>
+  <title>Partidos de {data.team.city} {data.team.name} - Promiedos NBA</title>
 </svelte:head>
 
 <section class="team-games" aria-labelledby="team-games-title">
@@ -32,7 +32,7 @@
     />
     <div>
       <h1 id="team-games-title" class="team-games__title">
-        Todos los partidos · {data.team.city}
+        Todos los partidos - {data.team.city}
         {data.team.name}
       </h1>
       <p class="team-games__sub tabular-nums">

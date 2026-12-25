@@ -38,7 +38,7 @@ export function formatGameStatus(
   if (game.status === 'live') {
     const periodLabel = formatPeriodLabel(game.period);
     const detail =
-      [periodLabel, game.clock].filter(Boolean).join(' · ') || undefined;
+      [periodLabel, game.clock].filter(Boolean).join(' - ') || undefined;
     return {
       text: 'EN VIVO',
       variant: 'live',

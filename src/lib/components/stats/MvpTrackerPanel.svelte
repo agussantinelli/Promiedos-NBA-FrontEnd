@@ -78,7 +78,7 @@
                 <span class="mvp-record tabular-nums">
                   {row.teamWins}-{row.teamLosses}
                   {#if row.conferenceRank}
-                    · #{row.conferenceRank} Conf
+                    - #{row.conferenceRank} Conf
                   {/if}
                 </span>
                 <span class="mvp-score-pill tabular-nums">

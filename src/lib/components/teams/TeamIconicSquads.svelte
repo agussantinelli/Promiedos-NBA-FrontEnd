@@ -28,7 +28,7 @@
           <div class="squad-card__top">
             <div>
               <span class="squad-card__season tabular-nums">
-                {squad.seasonLabel} · {squad.league}
+                {squad.seasonLabel} - {squad.league}
               </span>
               <h3 class="squad-card__title">{squad.nickname}</h3>
               <p class="squad-card__sub">{squad.teamNameAtTime}</p>

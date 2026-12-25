@@ -1,7 +1,7 @@
 <footer class="footer">
   <div class="footer__inner">
     <p class="footer__text">
-      Promiedos NBA · Resultados y estadísticas de la NBA en español
+      Promiedos NBA - Resultados y estadísticas de la NBA en español
     </p>
   </div>
 </footer>

@@ -96,7 +96,7 @@
             </span>
           </div>
           <p class="trophy-card__years tabular-nums">
-            {group.entries.map(formatAwardYear).join(' · ')}
+            {group.entries.map(formatAwardYear).join(' - ')}
           </p>
         </div>
       {/each}
@@ -280,7 +280,7 @@
             <span class="mini-pill">
               {appearance.role === 'SIXTH_MAN'
                 ? '6.º Hombre'
-                : `Titular${appearance.position ? ` · ${appearance.position}` : ''}`}
+                : `Titular${appearance.position ? ` - ${appearance.position}` : ''}`}
             </span>
             {#if appearance.isFinalsMvp}
               <span class="mini-pill mini-pill--gold">Finals MVP</span>

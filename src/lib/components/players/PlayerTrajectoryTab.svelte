@@ -56,7 +56,7 @@
                 </span>
                 <span class="tenure-card__meta tabular-nums">
                   {#if tenure.jerseyNumber !== null}
-                    #{tenure.jerseyNumber} ·
+                    #{tenure.jerseyNumber} -
                   {/if}
                   {tenure.isCurrent
                     ? 'Etapa actual'
@@ -93,9 +93,9 @@
                   {stint.startYear === stint.endYear
                     ? stint.startYear
                     : `${stint.startYear}–${stint.endYear}`}
-                  · {stint.league}
+                  - {stint.league}
                   {#if stint.championshipsCount > 0}
-                    · {stint.championshipsCount}× Campeón
+                    - {stint.championshipsCount}× Campeón
                   {/if}
                 </span>
                 {#if stint.highlights.length > 0}

@@ -32,7 +32,7 @@
   </div>
 
   <div class="playin-grid">
-    {#each [{ title: 'Play-In · Conferencia Oeste', conf: bracket.west }, { title: 'Play-In · Conferencia Este', conf: bracket.east }] as group (group.title)}
+    {#each [{ title: 'Play-In - Conferencia Oeste', conf: bracket.west }, { title: 'Play-In - Conferencia Este', conf: bracket.east }] as group (group.title)}
       <section class="bracket-panel" aria-label={group.title}>
         <h2 class="bracket-panel__title">{group.title}</h2>
         <div class="playin-tree">
@@ -56,7 +56,7 @@
   <section class="tree-shell" aria-label="Cuadro de Playoffs NBA">
     <div class="tree-bracket">
       <div class="tree-col">
-        <h3 class="tree-col__title">Oeste · 1.ª Ronda</h3>
+        <h3 class="tree-col__title">Oeste - 1.ª Ronda</h3>
         <div class="tree-slots">
           {#each bracket.west.firstRound as m (m.id)}
             <div class="tree-node tree-node--right">
@@ -129,7 +129,7 @@
       </div>
 
       <div class="tree-col">
-        <h3 class="tree-col__title">Este · 1.ª Ronda</h3>
+        <h3 class="tree-col__title">Este - 1.ª Ronda</h3>
         <div class="tree-slots">
           {#each bracket.east.firstRound as m (m.id)}
             <div class="tree-node tree-node--left">
@@ -171,10 +171,10 @@
 
     <section
       class="bracket-panel"
-      aria-label={`Play-In · Conferencia ${mobileBracketConf === 'West' ? 'Oeste' : 'Este'}`}
+      aria-label={`Play-In - Conferencia ${mobileBracketConf === 'West' ? 'Oeste' : 'Este'}`}
     >
       <h2 class="bracket-panel__title">
-        Play-In · Conferencia {mobileBracketConf === 'West' ? 'Oeste' : 'Este'}
+        Play-In - Conferencia {mobileBracketConf === 'West' ? 'Oeste' : 'Este'}
       </h2>
       <div class="mobile-playin-list">
         {#each activeMobileConf.playInMatchups as m, idx (m.id)}
@@ -185,7 +185,7 @@
 
     <section
       class="bracket-panel"
-      aria-label={`Playoffs · Conferencia ${mobileBracketConf === 'West' ? 'Oeste' : 'Este'}`}
+      aria-label={`Playoffs - Conferencia ${mobileBracketConf === 'West' ? 'Oeste' : 'Este'}`}
     >
       <h2 class="bracket-panel__title">
         Cuadro Conferencia {mobileBracketConf === 'West' ? 'Oeste' : 'Este'}

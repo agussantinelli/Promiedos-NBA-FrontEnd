@@ -146,7 +146,7 @@
             <div class="scheduled-info__item">
               <MapPin size={15} strokeWidth={2} aria-hidden="true" />
               <span>
-                {homeTeamDetail.arena} · {game.homeTeam.city}
+                {homeTeamDetail.arena} - {game.homeTeam.city}
               </span>
             </div>
           {/if}

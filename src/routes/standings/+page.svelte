@@ -156,7 +156,7 @@
 </script>
 
 <svelte:head>
-  <title>Posiciones · Promiedos NBA</title>
+  <title>Posiciones - Promiedos NBA</title>
 </svelte:head>
 
 <section class="standings-page" aria-labelledby="standings-title">
