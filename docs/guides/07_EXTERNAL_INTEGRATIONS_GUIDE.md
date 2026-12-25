@@ -100,28 +100,28 @@ Las migraciones (`db:migrate`) corren solas con Railway, **pero los seeds inicia
    > **Importante:** `PUBLIC_API_URL` y `PUBLIC_SENTRY_DSN` se inyectan en tiempo de compilación (`vite build`), por lo que tienen que estar cargadas en **Build variables** además de runtime si correspondiera.
 6. La configuración de despliegue ya vive en [`wrangler.toml`](../../wrangler.toml) (`main = ".svelte-kit/cloudflare/_worker.js"` + `[assets]` apuntando a `.svelte-kit/cloudflare` + `compatibility_flags = ["nodejs_compat"]`). Además, `pnpm build` genera `.svelte-kit/cloudflare/.assetsignore` para que Wrangler no intente subir `_worker.js` como asset estático público.
 7. Clickeá **`Save and Deploy`**.
-8. Al terminar el deploy, Cloudflare te da tu URL pública: `https://promiedos-nba-frontend.<tu-subdominio>.workers.dev`.
+8. Al terminar el deploy, Cloudflare te da tu URL pública: **`https://promiedos-nba.agustinsantinelli.workers.dev`**.
 
 ---
 
 ## 3. Conectar CORS entre Cloudflare y Railway
 
 1. Volvé a **Railway** → tarjeta **`Promiedos-NBA-BackEnd`** → pestaña **`Variables`**.
-2. Editá **`CORS_ORIGIN`** y reemplazá `http://localhost:5173` por la URL exacta de Cloudflare (sin `/` al final):
+2. Editá **`CORS_ORIGIN`** y reemplazá `http://localhost:5173` por la URL exacta de Cloudflare (**sin `/` al final**):
    ```env
-   CORS_ORIGIN=https://<proyecto>.pages.dev
+   CORS_ORIGIN=https://promiedos-nba.agustinsantinelli.workers.dev
    ```
    *(Si luego conectás dominio propio, poné ambos separados por coma: `https://promiedosnba.com,https://www.promiedosnba.com`.)*
-3. Railway re-deploya en segundos. Abrí `https://<proyecto>.pages.dev` y verificá que cargan partidos, posiciones y crónicas sin errores en consola.
+3. Railway re-deploya en segundos. Abrí **`https://promiedos-nba.agustinsantinelli.workers.dev`** y verificá que cargan partidos, posiciones, líderes y crónicas conectados contra **`https://promiedos-nba.up.railway.app`** sin errores en consola.
 
 ---
 
 ## 4. Dominio Propio + Google AdSense (Opcional / Fase 17)
 
 1. **Dominio propio:**
-   - En Cloudflare Pages → **Custom domains** → agregá `tudominio.com`.
+   - En Cloudflare Workers → **Domains** → **`+ Add Domain`** → agregá `tudominio.com`.
    - En Railway (`Promiedos-NBA-BackEnd` → **Settings → Networking → Custom Domain**) → agregá `api.tudominio.com` y creá el registro `CNAME` que te pide Railway en Cloudflare DNS (*DNS only* inicialmente para que Railway emita el certificado TLS).
-   - Actualizá `PUBLIC_API_URL=https://api.tudominio.com` en Cloudflare Pages y `CORS_ORIGIN=https://tudominio.com,https://www.tudominio.com` en Railway.
+   - Actualizá `PUBLIC_API_URL=https://api.tudominio.com` en Cloudflare (**Build variables** y runtime) y `CORS_ORIGIN=https://tudominio.com,https://www.tudominio.com` en Railway.
 2. **Google AdSense (cuando arranquemos Fase 17):**
    - Alta en [adsense.google.com](https://adsense.google.com) con tu dominio propio.
-   - Cargar `PUBLIC_ADSENSE_CLIENT_ID=ca-pub-xxxxxxxxxxxxxxxx` en Cloudflare Pages y publicar `static/ads.txt`.
+   - Cargar `PUBLIC_ADSENSE_CLIENT_ID=ca-pub-xxxxxxxxxxxxxxxx` en Cloudflare y publicar `static/ads.txt`.
