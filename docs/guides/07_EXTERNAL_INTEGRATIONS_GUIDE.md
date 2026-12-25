@@ -8,14 +8,11 @@ Esta guía te dice **exactamente qué clickear y qué pegar en cada pantalla** f
 
 ## Orden Exacto de Pasos (No saltear el orden)
 
-1. **Sentry** *(ya hecho ✅)* — Tenés los 2 DSNs guardados en tus `.env` locales.
-2. **Railway (1 Proyecto con 2 cosas adentro):**
-   - Primero creás la base **PostgreSQL**.
-   - Después sumás el **BackEnd** conectado a GitHub dentro del **mismo proyecto**.
-   - Cargás las tablas y los datos históricos desde tu PC.
+1. **Sentry** *(ya hecho ✅)* — Tenés los 2 DSNs configurados.
+2. **Railway (`https://promiedos-nba.up.railway.app`)** *(BackEnd + PostgreSQL ya online ✅)* — Solo falta correr los seeds 1 vez desde tu PC si aún no los corriste.
 3. **Cloudflare Pages (FrontEnd):**
    - Conectás el repo `Promiedos-NBA-FrontEnd`.
-   - Pegás la URL de Railway en `PUBLIC_API_URL`.
+   - Pegás `https://promiedos-nba.up.railway.app` en `PUBLIC_API_URL`.
 4. **Conectar ambos (CORS):**
    - Volvés a Railway y pegás la URL de Cloudflare en `CORS_ORIGIN`.
 5. **Dominio propio + Google AdSense** *(opcional en Fase 16; AdSense en Fase 17)*.
@@ -64,8 +61,12 @@ NBA_ATHLETE_OVERVIEW_BASE_URL=https://site.web.api.espn.com/apis/common/v3/sport
 
 ### Paso 1.4 — Generar la URL pública del BackEnd
 1. Seguí en la tarjeta **`Promiedos-NBA-BackEnd`** → pestaña **`Settings`** → sección **`Networking`** → **`Public Networking`** → clickeá **`Generate Domain`**.
-2. Railway te va a dar una URL HTTPS como: `https://promiedos-nba-backend-production.up.railway.app`.
-3. Copiala y guardala.
+2. URL pública HTTPS configurada: **`https://promiedos-nba.up.railway.app`**.
+3. Verificación `/health/ready`:
+   ```bash
+   curl -i https://promiedos-nba.up.railway.app/health/ready
+   ```
+   Responde **`200 OK`** con `{"status":"ready","database":"up"}`.
 
 ### Paso 1.5 — Cargar las tablas y datos históricos en la DB de Railway (1 sola vez)
 Las migraciones (`db:migrate`) corren solas con Railway, **pero los seeds iniciales (`db:seed`, `db:seed-history`, `db:sync-photos`) los corrés una vez desde tu PC**:
@@ -78,11 +79,6 @@ Las migraciones (`db:migrate`) corren solas con Railway, **pero los seeds inicia
    bun run db:seed-history
    bun run db:sync-photos
    ```
-3. Verificá que el BackEnd quedó vivo abriendo o consultando:
-   ```bash
-   curl -i https://<tu-url-railway>/health/ready
-   ```
-   Debe devolver **`200 OK`** con `{"status":"ready","database":"up"}`.
 
 ---
 
@@ -97,7 +93,7 @@ Las migraciones (`db:migrate`) corren solas con Railway, **pero los seeds inicia
    - **Build output directory:** `.svelte-kit/cloudflare`
 5. Desplegá la sección **Environment variables (Production)** y agregá:
    - `NODE_VERSION` = `22`
-   - `PUBLIC_API_URL` = `https://<tu-url-railway>` *(sin barra `/` al final)*
+   - `PUBLIC_API_URL` = `https://promiedos-nba.up.railway.app`
    - `PUBLIC_SENTRY_DSN` = `https://442fa4168ae4126f57c3d62b793085ab@o4512608748240896.ingest.us.sentry.io/4512658150195200`
 6. Clickeá **`Save and Deploy`**.
 7. *(Si hiciera falta por `@sentry/sveltekit` en SSR)*: una vez creado el proyecto en Cloudflare Pages, andá a **Settings → Functions → Compatibility flags** (Production y Preview) y asegurate de que **`nodejs_compat`** esté agregado (también lo declaramos en `wrangler.toml`).
