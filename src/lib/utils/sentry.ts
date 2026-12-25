@@ -18,14 +18,18 @@ export interface FrontendSentryAdapter {
 
 const defaultAdapter: FrontendSentryAdapter = {
   init(options) {
-    Sentry.init({
-      dsn: options.dsn,
-      environment: options.environment,
-      tracesSampleRate: 0.1,
-    });
+    if (typeof Sentry.init === 'function') {
+      Sentry.init({
+        dsn: options.dsn,
+        environment: options.environment,
+        tracesSampleRate: 0.1,
+      });
+    }
   },
   captureException(error, context) {
-    Sentry.captureException(error, context);
+    if (typeof Sentry.captureException === 'function') {
+      Sentry.captureException(error, context);
+    }
   },
 };
 
