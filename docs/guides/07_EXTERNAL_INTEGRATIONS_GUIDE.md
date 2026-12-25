@@ -2,137 +2,127 @@
 
 > **Documento:** `docs/guides/07_EXTERNAL_INTEGRATIONS_GUIDE.md` · **Aplica a:** `Promiedos-NBA-BackEnd` (Railway) + `Promiedos-NBA-FrontEnd` (Cloudflare Pages)
 
-Esta guía reúne **todo lo que tenés que configurar en plataformas externas** (cuentas, paneles web, variables de entorno, DNS y servicios cloud) para que el ecosistema completo funcione en local y en producción.
+Esta guía te dice **exactamente qué clickear y qué pegar en cada pantalla** fuera del código para dejar **Promiedos NBA** andando en producción.
 
 ---
 
-## Resumen de Integraciones
+## Orden Exacto de Pasos (No saltear el orden)
 
-| # | Servicio Externo | Para qué se usa | Cuándo | Estado |
-|---|---|---|---|---|
-| **1** | **Sentry** | Monitoreo de errores `5xx` (BE) y SSR/CSR (FE) | Fase 14 | ✅ Proyectos y DSNs listos en `.env` local |
-| **2** | **PostgreSQL Gestionado** | Base de datos relacional en producción (`sslmode=require`) | Fase 16 | ⬜ Por configurar |
-| **3** | **Railway** | Hosting productivo del BackEnd (Bun + Elysia) | Fase 16 | ⬜ Por configurar (cuenta paga lista) |
-| **4** | **Cloudflare Pages** | Hosting SSR/Edge del FrontEnd (SvelteKit 2) | Fase 16 | ⬜ Por configurar |
-| **5** | **Dominio y DNS (Cloudflare)** | Dominio web (`tudominio.com`) + subdominio API (`api.tudominio.com`) | Fase 16 | ⬜ Opcional / Recomendado |
-| **6** | **Google AdSense** | Monetización no invasiva (`ads.txt` + `PUBLIC_ADSENSE_CLIENT_ID`) | Fase 17 | ⬜ Pendiente de fase |
-
----
-
-## 1. Sentry (Observabilidad — Ya configurado en local)
-
-Ya creaste los dos proyectos en [sentry.io](https://sentry.io):
-- **`promiedos-nba-backend`** (Platform: **Bun**) → `SENTRY_DSN`
-- **`promiedos-nba-frontend`** (Platform: **SvelteKit**) → `PUBLIC_SENTRY_DSN`
-
-### Qué tenés que hacer al pasar a Producción (Fase 16)
-1. En **Railway** (BackEnd) → pestaña **Variables**, pegá `SENTRY_DSN` con el mismo DSN del proyecto Bun.
-2. En **Cloudflare Pages** (FrontEnd) → **Settings → Environment variables**, pegá `PUBLIC_SENTRY_DSN` con el mismo DSN del proyecto SvelteKit.
-3. *(Opcional en Sentry)* En **Settings → Alerts**, podés activar notificaciones por email cuando aparezca un error nuevo en `environment: production`.
+1. **Sentry** *(ya hecho ✅)* — Tenés los 2 DSNs guardados en tus `.env` locales.
+2. **Railway (1 Proyecto con 2 cosas adentro):**
+   - Primero creás la base **PostgreSQL**.
+   - Después sumás el **BackEnd** conectado a GitHub dentro del **mismo proyecto**.
+   - Cargás las tablas y los datos históricos desde tu PC.
+3. **Cloudflare Pages (FrontEnd):**
+   - Conectás el repo `Promiedos-NBA-FrontEnd`.
+   - Pegás la URL de Railway en `PUBLIC_API_URL`.
+4. **Conectar ambos (CORS):**
+   - Volvés a Railway y pegás la URL de Cloudflare en `CORS_ORIGIN`.
+5. **Dominio propio + Google AdSense** *(opcional en Fase 16; AdSense en Fase 17)*.
 
 ---
 
-## 2. PostgreSQL Gestionado (Base de Datos de Producción)
+## 1. Railway: Crear 1 Proyecto con PostgreSQL + BackEnd
 
-Podés crearlo dentro del **mismo proyecto de Railway** (`+ New → Database → Add PostgreSQL`, ideal por latencia mínima y facturación unificada) o en **Neon / Supabase**.
+En Railway **no hacés proyectos separados**: hacés **1 solo proyecto** (llamado `Promiedos-NBA`) y adentro del canvas ponés **2 servicios** (**PostgreSQL** + **Promiedos-NBA-BackEnd**).
 
-### Paso a paso (usando Railway PostgreSQL)
-1. Entrá a tu proyecto en [railway.app](https://railway.app) → **New → Database → Add PostgreSQL**.
-2. Abrí el servicio **PostgreSQL → Variables** y copiá la variable **`DATABASE_URL`** (o `DATABASE_PUBLIC_URL` si corrés migraciones desde tu PC).
-3. Verificá que la URL termine con `?sslmode=require` (si no, agregalo en producción).
-4. **Cargar esquema y datos históricos por única vez desde tu PC:**
-   ```bash
-   # En Promiedos-NBA-BackEnd (apuntando temporalmente a la DATABASE_URL pública de prod)
+### Paso 1.1 — Crear el proyecto y agregar PostgreSQL
+1. En el dashboard de Railway (`railway.com/dashboard`), clickeá el botón violeta **`+ New`** (arriba a la derecha).
+2. Elegí **`Database` → `Add PostgreSQL`**.
+   - Railway te crea automáticamente un proyecto nuevo con la tarjeta **Postgres** adentro.
+3. Arriba a la izquierda, clickeá el nombre genérico del proyecto → **`Settings`** (o el lápiz) y renombralo a **`Promiedos-NBA`**.
+
+### Paso 1.2 — Agregar el BackEnd dentro del MISMO proyecto
+1. Estando dentro del canvas del proyecto **`Promiedos-NBA`**, clickeá **`+ Create`** (arriba a la derecha del canvas) → **`GitHub Repo`**.
+2. Elegí **`agussantinelli/Promiedos-NBA-BackEnd`** (rama `main`).
+   - Railway detecta automáticamente `railway.json` y `Dockerfile` (`oven/bun:1.5-alpine`), el comando `preDeployCommand: "bun run db:migrate"`, el arranque `bun run start` y el healthcheck `/health/ready`.
+   - *Tip:* Si empieza a deployar antes de que cargues las variables, no pasa nada; apenas cargues las variables se re-deploya solo.
+
+### Paso 1.3 — Cargar las Variables de Entorno en el BackEnd
+1. En el canvas de Railway, hacé clic sobre la tarjeta **`Promiedos-NBA-BackEnd`** → pestaña **`Variables`** → **`Raw Editor`** (es más rápido pegar todo junto).
+2. Pegá estas variables (cambiando únicamente `SENTRY_DSN` por tu DSN del proyecto `promiedos-nba-backend` y dejando `CORS_ORIGIN` temporal hasta tener la URL de Cloudflare):
+
+```env
+NODE_ENV=production
+HOST=0.0.0.0
+DATABASE_URL=${{Postgres.DATABASE_URL}}
+CORS_ORIGIN=http://localhost:5173
+RATE_LIMIT_MAX=120
+RATE_LIMIT_WINDOW_MS=60000
+ENABLE_LIVE_SYNC=true
+SENTRY_DSN=https://579b635f466e045bc3c11195cdd69478@o4512608748240896.ingest.us.sentry.io/4512658132434944
+NBA_SCOREBOARD_URL=https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard
+NBA_STANDINGS_URL=https://site.api.espn.com/apis/v2/sports/basketball/nba/standings
+NBA_NEWS_RSS_URL=https://www.espn.com/espn/rss/nba/news
+NBA_ROSTER_BASE_URL=https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams
+NBA_GAME_SUMMARY_URL=https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary
+NBA_LEADERS_URL=https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete?region=us&lang=en&contentorigin=espn&isqualified=true&page=1&limit=50&sort=offensive.avgPoints:desc
+NBA_ATHLETE_OVERVIEW_BASE_URL=https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes
+```
+
+> **Nota:** `${{Postgres.DATABASE_URL}}` es una referencia mágica de Railway que conecta automáticamente el BackEnd con la tarjeta **Postgres** del mismo proyecto por red interna.
+
+### Paso 1.4 — Generar la URL pública del BackEnd
+1. Seguí en la tarjeta **`Promiedos-NBA-BackEnd`** → pestaña **`Settings`** → sección **`Networking`** → **`Public Networking`** → clickeá **`Generate Domain`**.
+2. Railway te va a dar una URL HTTPS como: `https://promiedos-nba-backend-production.up.railway.app`.
+3. Copiala y guardala.
+
+### Paso 1.5 — Cargar las tablas y datos históricos en la DB de Railway (1 sola vez)
+Las migraciones (`db:migrate`) corren solas con Railway, **pero los seeds iniciales (`db:seed`, `db:seed-history`, `db:sync-photos`) los corrés una vez desde tu PC**:
+1. En el canvas de Railway, hacé clic en la tarjeta **`Postgres`** → pestaña **`Variables`** → copiá el valor de **`DATABASE_PUBLIC_URL`** (la pública, porque `DATABASE_URL` interna solo funciona dentro de Railway).
+2. En tu terminal local dentro de `Promiedos-NBA-BackEnd`, ejecutá (reemplazando `<URL_PUBLICA_POSTGRES>`):
+   ```powershell
+   $env:DATABASE_URL="<URL_PUBLICA_POSTGRES>"
    bun run db:migrate
    bun run db:seed
    bun run db:seed-history
    bun run db:sync-photos
    ```
-   > ⚠️ Las 4 tareas son idempotentes. Para `db:migrate`, usá siempre conexión directa a PostgreSQL (nunca pooler en modo transaction).
-
----
-
-## 3. Railway (Deploy de `Promiedos-NBA-BackEnd`)
-
-### Paso a paso
-1. En tu proyecto de Railway → **New → GitHub Repo → `agussantinelli/Promiedos-NBA-BackEnd`** (rama `main`).
-2. En **Settings → Build & Deploy**:
-   - **Builder:** `Railpack` / `Nixpacks` o `Dockerfile` con `oven/bun`.
-   - **Install Command:** `bun install --frozen-lockfile`
-   - **Build Command:** `bun run build`
-   - **Pre-Deploy Command:** `bun run db:migrate`
-   - **Start Command:** `bun run start`
-   - **Healthcheck Path:** `/health/ready`
-3. En **Variables**, cargá todas estas claves (copiando las `NBA_*_URL` desde `.env.example`):
-   - `NODE_ENV=production`
-   - `HOST=0.0.0.0`
-   - `DATABASE_URL=${{Postgres.DATABASE_URL}}` *(referencia directa al servicio Postgres de Railway)*
-   - `CORS_ORIGIN=https://<tu-dominio-frontend>` *(por ahora el dominio `.pages.dev` hasta conectar dominio propio; **nunca `*`**)*
-   - `RATE_LIMIT_MAX=120`
-   - `RATE_LIMIT_WINDOW_MS=60000`
-   - `ENABLE_LIVE_SYNC=true`
-   - `SENTRY_DSN=<tu-dsn-backend>`
-   - Todas las `NBA_SCOREBOARD_URL`, `NBA_STANDINGS_URL`, `NBA_NEWS_RSS_URL`, `NBA_ROSTER_BASE_URL`, `NBA_GAME_SUMMARY_URL`, `NBA_LEADERS_URL`, `NBA_ATHLETE_OVERVIEW_BASE_URL`.
-4. En **Settings → Networking → Generate Domain**, generá la URL HTTPS pública (ej. `https://promiedos-nba-api.up.railway.app`).
-5. Probá desde terminal:
+3. Verificá que el BackEnd quedó vivo abriendo o consultando:
    ```bash
    curl -i https://<tu-url-railway>/health/ready
    ```
-   Debe responder `200 OK` con `{"status":"ready","database":"up"}`.
+   Debe devolver **`200 OK`** con `{"status":"ready","database":"up"}`.
 
 ---
 
-## 4. Cloudflare Pages (Deploy de `Promiedos-NBA-FrontEnd`)
+## 2. Cloudflare Pages: Subir el FrontEnd
 
-> Previamente en **Fase 16** vamos a cambiar `@sveltejs/adapter-auto` por `@sveltejs/adapter-cloudflare` en el código.
-
-### Paso a paso
-1. Entrá a [dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages → Create → Pages → Connect to Git**.
-2. Seleccioná el repositorio **`agussantinelli/Promiedos-NBA-FrontEnd`** (rama `main`).
-3. En **Build settings**:
+1. Entrá a [dash.cloudflare.com](https://dash.cloudflare.com).
+2. En el menú izquierdo clickeá **`Workers & Pages`** → botón **`Create`** → pestaña **`Pages`** → **`Import an existing Git repository`** (**`Connect to Git`**).
+3. Elegí **`agussantinelli/Promiedos-NBA-FrontEnd`** (rama `main`).
+4. En **Build settings**, completá exacto:
    - **Framework preset:** `SvelteKit`
    - **Build command:** `pnpm build`
    - **Build output directory:** `.svelte-kit/cloudflare`
-4. En **Settings → Variables and Secrets** (Production):
-   - `NODE_VERSION=22`
-   - `PUBLIC_API_URL=https://<tu-url-railway>` *(sin barra `/` al final)*
-   - `PUBLIC_SENTRY_DSN=<tu-dsn-frontend>`
-5. En **Settings → Functions → Compatibility flags** (Production y Preview):
-   - Agregar **`nodejs_compat`** (necesario si `@sentry/sveltekit` usa utilidades Node en SSR).
-6. Una vez desplegado, Cloudflare te da una URL `https://<proyecto>.pages.dev`.
-7. **Muy importante:** volvé a **Railway → Variables** y actualizá **`CORS_ORIGIN`** con esa URL exacta (o con tu dominio propio cuando lo conectes, separados por coma si usás ambos).
+5. Desplegá la sección **Environment variables (Production)** y agregá:
+   - `NODE_VERSION` = `22`
+   - `PUBLIC_API_URL` = `https://<tu-url-railway>` *(sin barra `/` al final)*
+   - `PUBLIC_SENTRY_DSN` = `https://442fa4168ae4126f57c3d62b793085ab@o4512608748240896.ingest.us.sentry.io/4512658150195200`
+6. Clickeá **`Save and Deploy`**.
+7. *(Si hiciera falta por `@sentry/sveltekit` en SSR)*: una vez creado el proyecto en Cloudflare Pages, andá a **Settings → Functions → Compatibility flags** (Production y Preview) y asegurate de que **`nodejs_compat`** esté agregado (también lo declaramos en `wrangler.toml`).
+8. Al terminar el deploy, Cloudflare te da tu URL pública: `https://<proyecto>.pages.dev`.
 
 ---
 
-## 5. Dominio Propio y DNS en Cloudflare (Recomendado para AdSense)
+## 3. Conectar CORS entre Cloudflare y Railway
 
-Para aprobar **Google AdSense** (Fase 17) y dar aspecto profesional, conviene usar un dominio propio (ej. `promiedosnba.com` o `.com.ar`):
-
-1. Registrá el dominio (en Cloudflare Registrar, NIC.ar, Namecheap, etc.) y delegá los **Nameservers** a Cloudflare.
-2. **FrontEnd (`promiedosnba.com` y `www`):**
-   - En Cloudflare Pages → **Custom domains → Set up a custom domain** → agregá `promiedosnba.com` (Cloudflare crea el CNAME automáticamente con SSL Full Strict).
-3. **BackEnd (`api.promiedosnba.com`):**
-   - En Railway → **Settings → Networking → Custom Domain** → agregá `api.promiedosnba.com`.
-   - Copiá el `CNAME` que te da Railway y crealo en **Cloudflare DNS** (recomendado dejar la nube gris *DNS only* inicialmente para que Railway emita su certificado TLS sin conflictos; luego podés activar proxy si querés).
-4. **Actualizar variables finales:**
-   - En Cloudflare Pages: `PUBLIC_API_URL=https://api.promiedosnba.com` (re-deployar para que tome efecto si corresponde).
-   - En Railway: `CORS_ORIGIN=https://promiedosnba.com,https://www.promiedosnba.com`.
+1. Volvé a **Railway** → tarjeta **`Promiedos-NBA-BackEnd`** → pestaña **`Variables`**.
+2. Editá **`CORS_ORIGIN`** y reemplazá `http://localhost:5173` por la URL exacta de Cloudflare (sin `/` al final):
+   ```env
+   CORS_ORIGIN=https://<proyecto>.pages.dev
+   ```
+   *(Si luego conectás dominio propio, poné ambos separados por coma: `https://promiedosnba.com,https://www.promiedosnba.com`.)*
+3. Railway re-deploya en segundos. Abrí `https://<proyecto>.pages.dev` y verificá que cargan partidos, posiciones y crónicas sin errores en consola.
 
 ---
 
-## 6. Google AdSense (Solo al llegar a Fase 17)
+## 4. Dominio Propio + Google AdSense (Opcional / Fase 17)
 
-1. Creá tu cuenta en [adsense.google.com](https://adsense.google.com) y da de alta tu dominio propio (`https://promiedosnba.com`).
-2. Copiá tu **Publisher ID** (`ca-pub-xxxxxxxxxxxxxxxx`).
-3. Cargalo en Cloudflare Pages como `PUBLIC_ADSENSE_CLIENT_ID=ca-pub-xxxxxxxxxxxxxxxx`.
-4. Copiá la línea que te pide Google en `Promiedos-NBA-FrontEnd/static/ads.txt` (`google.com, pub-xxxxxxxxxxxxxxxx, DIRECT, f08c47fec0942fa0`) y subila al repo.
-5. Desde el panel de AdSense, solicitá la **revisión del sitio** (puede demorar entre 2 y 14 días; requiere tener contenido visible, navegación clara y páginas legales/contacto).
-
----
-
-## 7. Checklist Rápido de Verificación Final
-
-- [ ] `GET https://api.<tudominio>/health/ready` → `200 OK` (`database: "up"`).
-- [ ] `curl -i -H "Origin: https://<tudominio>" https://api.<tudominio>/api/games/today` → `200 OK` + cabecera `access-control-allow-origin` exacta + cabeceras OWASP (`x-content-type-options`, `x-frame-options`, `strict-transport-security`).
-- [ ] FrontEnd cargando sin errores en consola (CSP limpia) ni errores en Sentry.
-- [ ] `GET https://<tudominio>/ads.txt` → `200 OK` *(a partir de Fase 17)*.
+1. **Dominio propio:**
+   - En Cloudflare Pages → **Custom domains** → agregá `tudominio.com`.
+   - En Railway (`Promiedos-NBA-BackEnd` → **Settings → Networking → Custom Domain**) → agregá `api.tudominio.com` y creá el registro `CNAME` que te pide Railway en Cloudflare DNS (*DNS only* inicialmente para que Railway emita el certificado TLS).
+   - Actualizá `PUBLIC_API_URL=https://api.tudominio.com` en Cloudflare Pages y `CORS_ORIGIN=https://tudominio.com,https://www.tudominio.com` en Railway.
+2. **Google AdSense (cuando arranquemos Fase 17):**
+   - Alta en [adsense.google.com](https://adsense.google.com) con tu dominio propio.
+   - Cargar `PUBLIC_ADSENSE_CLIENT_ID=ca-pub-xxxxxxxxxxxxxxxx` en Cloudflare Pages y publicar `static/ads.txt`.
