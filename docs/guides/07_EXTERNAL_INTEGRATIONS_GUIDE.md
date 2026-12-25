@@ -85,8 +85,11 @@ Las migraciones (`db:migrate`) corren solas con Railway, **pero los seeds inicia
 ## 2. Cloudflare Pages: Subir el FrontEnd
 
 1. Entrá a [dash.cloudflare.com](https://dash.cloudflare.com).
-2. En el menú izquierdo clickeá **`Workers & Pages`** → botón **`Create`** → pestaña **`Pages`** → **`Import an existing Git repository`** (**`Connect to Git`**).
-3. Elegí **`agussantinelli/Promiedos-NBA-FrontEnd`** (rama `main`).
+2. En el dashboard principal podés ir por cualquiera de estos dos caminos:
+   - **Opción A (desde el inicio):** en la tarjeta **`Ship something new`**, clickeá **`Create app`**.
+   - **Opción B (desde el menú izquierdo):** andá a **`Build` → `Compute`** (antes llamado *Workers & Pages*) → **`Create application`**.
+3. En la pantalla de creación, buscá la pestaña o enlace de **`Pages`** (por ej. **`Looking to deploy Pages? Get started`** o pestaña **`Pages`**) → **`Import an existing Git repository`** (**`Connect to Git`**).
+4. Elegí **`agussantinelli/Promiedos-NBA-FrontEnd`** (rama `main`).
 4. En **Build settings**, completá exacto:
    - **Framework preset:** `SvelteKit`
    - **Build command:** `pnpm build`
